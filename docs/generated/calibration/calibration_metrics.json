@@ -1,0 +1,504 @@
+{
+  "evaluation_timestamp": "2026-11-22T16:25:04.251457+00:00",
+  "splits": {
+    "validation_rows": 7385,
+    "validation_positives": 22,
+    "test_rows": 7973,
+    "test_positives": 20
+  },
+  "platt_parameters": {
+    "A": 0.6507828130983359,
+    "B": -4.525556155320796
+  },
+  "ece_threshold_proposed": 0.05,
+  "validation_metrics": {
+    "uncalibrated": {
+      "n_samples": 7385,
+      "n_bins": 10,
+      "ece": 0.074708,
+      "mce": 0.677744,
+      "brier_score": 0.008884,
+      "log_loss": 0.091651,
+      "bin_details": [
+        {
+          "bin_idx": 0,
+          "bin_range": [
+            0.0,
+            0.1
+          ],
+          "count": 7307,
+          "fraction_positives": 0.001505,
+          "mean_confidence": 0.074283,
+          "calibration_gap": 0.072778
+        },
+        {
+          "bin_idx": 1,
+          "bin_range": [
+            0.1,
+            0.2
+          ],
+          "count": 48,
+          "fraction_positives": 0.020833,
+          "mean_confidence": 0.116643,
+          "calibration_gap": 0.095809
+        },
+        {
+          "bin_idx": 2,
+          "bin_range": [
+            0.2,
+            0.3
+          ],
+          "count": 3,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.243963,
+          "calibration_gap": 0.243963
+        },
+        {
+          "bin_idx": 3,
+          "bin_range": [
+            0.3,
+            0.4
+          ],
+          "count": 3,
+          "fraction_positives": 0.666667,
+          "mean_confidence": 0.388598,
+          "calibration_gap": 0.278069
+        },
+        {
+          "bin_idx": 5,
+          "bin_range": [
+            0.5,
+            0.6
+          ],
+          "count": 2,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.571204,
+          "calibration_gap": 0.571204
+        },
+        {
+          "bin_idx": 6,
+          "bin_range": [
+            0.6,
+            0.7
+          ],
+          "count": 2,
+          "fraction_positives": 0.5,
+          "mean_confidence": 0.681143,
+          "calibration_gap": 0.181143
+        },
+        {
+          "bin_idx": 8,
+          "bin_range": [
+            0.8,
+            0.9
+          ],
+          "count": 4,
+          "fraction_positives": 0.5,
+          "mean_confidence": 0.854795,
+          "calibration_gap": 0.354795
+        },
+        {
+          "bin_idx": 9,
+          "bin_range": [
+            0.9,
+            1.0
+          ],
+          "count": 16,
+          "fraction_positives": 0.3125,
+          "mean_confidence": 0.990244,
+          "calibration_gap": 0.677744
+        }
+      ]
+    },
+    "platt": {
+      "n_samples": 7385,
+      "n_bins": 10,
+      "ece": 0.000721,
+      "mce": 0.350462,
+      "brier_score": 0.002865,
+      "log_loss": 0.016403,
+      "bin_details": [
+        {
+          "bin_idx": 0,
+          "bin_range": [
+            0.0,
+            0.1
+          ],
+          "count": 7370,
+          "fraction_positives": 0.002307,
+          "mean_confidence": 0.002131,
+          "calibration_gap": 0.000176
+        },
+        {
+          "bin_idx": 1,
+          "bin_range": [
+            0.1,
+            0.2
+          ],
+          "count": 4,
+          "fraction_positives": 0.5,
+          "mean_confidence": 0.157874,
+          "calibration_gap": 0.342126
+        },
+        {
+          "bin_idx": 4,
+          "bin_range": [
+            0.4,
+            0.5
+          ],
+          "count": 8,
+          "fraction_positives": 0.25,
+          "mean_confidence": 0.451479,
+          "calibration_gap": 0.201479
+        },
+        {
+          "bin_idx": 6,
+          "bin_range": [
+            0.6,
+            0.7
+          ],
+          "count": 3,
+          "fraction_positives": 0.333333,
+          "mean_confidence": 0.683796,
+          "calibration_gap": 0.350462
+        }
+      ]
+    },
+    "isotonic": {
+      "n_samples": 7385,
+      "n_bins": 10,
+      "ece": 0.0,
+      "mce": 0.0,
+      "brier_score": 0.002446,
+      "log_loss": 0.010831,
+      "bin_details": [
+        {
+          "bin_idx": 0,
+          "bin_range": [
+            0.0,
+            0.1
+          ],
+          "count": 7358,
+          "fraction_positives": 0.001631,
+          "mean_confidence": 0.001631,
+          "calibration_gap": 0.0
+        },
+        {
+          "bin_idx": 3,
+          "bin_range": [
+            0.3,
+            0.4
+          ],
+          "count": 22,
+          "fraction_positives": 0.363636,
+          "mean_confidence": 0.363636,
+          "calibration_gap": 0.0
+        },
+        {
+          "bin_idx": 4,
+          "bin_range": [
+            0.4,
+            0.5
+          ],
+          "count": 5,
+          "fraction_positives": 0.4,
+          "mean_confidence": 0.4,
+          "calibration_gap": 0.0
+        }
+      ]
+    }
+  },
+  "test_metrics": {
+    "uncalibrated": {
+      "n_samples": 7973,
+      "n_bins": 10,
+      "ece": 0.078676,
+      "mce": 0.861018,
+      "brier_score": 0.008892,
+      "log_loss": 0.093871,
+      "bin_details": [
+        {
+          "bin_idx": 0,
+          "bin_range": [
+            0.0,
+            0.1
+          ],
+          "count": 7652,
+          "fraction_positives": 0.000653,
+          "mean_confidence": 0.074505,
+          "calibration_gap": 0.073852
+        },
+        {
+          "bin_idx": 1,
+          "bin_range": [
+            0.1,
+            0.2
+          ],
+          "count": 230,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.125574,
+          "calibration_gap": 0.125574
+        },
+        {
+          "bin_idx": 2,
+          "bin_range": [
+            0.2,
+            0.3
+          ],
+          "count": 36,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.242905,
+          "calibration_gap": 0.242905
+        },
+        {
+          "bin_idx": 3,
+          "bin_range": [
+            0.3,
+            0.4
+          ],
+          "count": 17,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.362407,
+          "calibration_gap": 0.362407
+        },
+        {
+          "bin_idx": 4,
+          "bin_range": [
+            0.4,
+            0.5
+          ],
+          "count": 4,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.414424,
+          "calibration_gap": 0.414424
+        },
+        {
+          "bin_idx": 5,
+          "bin_range": [
+            0.5,
+            0.6
+          ],
+          "count": 1,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.529917,
+          "calibration_gap": 0.529917
+        },
+        {
+          "bin_idx": 6,
+          "bin_range": [
+            0.6,
+            0.7
+          ],
+          "count": 2,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.662078,
+          "calibration_gap": 0.662078
+        },
+        {
+          "bin_idx": 7,
+          "bin_range": [
+            0.7,
+            0.8
+          ],
+          "count": 1,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.707676,
+          "calibration_gap": 0.707676
+        },
+        {
+          "bin_idx": 8,
+          "bin_range": [
+            0.8,
+            0.9
+          ],
+          "count": 4,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.861018,
+          "calibration_gap": 0.861018
+        },
+        {
+          "bin_idx": 9,
+          "bin_range": [
+            0.9,
+            1.0
+          ],
+          "count": 26,
+          "fraction_positives": 0.576923,
+          "mean_confidence": 0.98898,
+          "calibration_gap": 0.412057
+        }
+      ]
+    },
+    "platt": {
+      "n_samples": 7973,
+      "n_bins": 10,
+      "ece": 0.002242,
+      "mce": 0.681143,
+      "brier_score": 0.001226,
+      "log_loss": 0.008316,
+      "bin_details": [
+        {
+          "bin_idx": 0,
+          "bin_range": [
+            0.0,
+            0.1
+          ],
+          "count": 7951,
+          "fraction_positives": 0.000629,
+          "mean_confidence": 0.002207,
+          "calibration_gap": 0.001578
+        },
+        {
+          "bin_idx": 1,
+          "bin_range": [
+            0.1,
+            0.2
+          ],
+          "count": 1,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.146736,
+          "calibration_gap": 0.146736
+        },
+        {
+          "bin_idx": 4,
+          "bin_range": [
+            0.4,
+            0.5
+          ],
+          "count": 1,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.499608,
+          "calibration_gap": 0.499608
+        },
+        {
+          "bin_idx": 5,
+          "bin_range": [
+            0.5,
+            0.6
+          ],
+          "count": 1,
+          "fraction_positives": 1.0,
+          "mean_confidence": 0.542807,
+          "calibration_gap": 0.457193
+        },
+        {
+          "bin_idx": 6,
+          "bin_range": [
+            0.6,
+            0.7
+          ],
+          "count": 1,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.681143,
+          "calibration_gap": 0.681143
+        },
+        {
+          "bin_idx": 7,
+          "bin_range": [
+            0.7,
+            0.8
+          ],
+          "count": 1,
+          "fraction_positives": 1.0,
+          "mean_confidence": 0.747328,
+          "calibration_gap": 0.252672
+        },
+        {
+          "bin_idx": 8,
+          "bin_range": [
+            0.8,
+            0.9
+          ],
+          "count": 3,
+          "fraction_positives": 0.666667,
+          "mean_confidence": 0.856279,
+          "calibration_gap": 0.189612
+        },
+        {
+          "bin_idx": 9,
+          "bin_range": [
+            0.9,
+            1.0
+          ],
+          "count": 14,
+          "fraction_positives": 0.785714,
+          "mean_confidence": 0.980347,
+          "calibration_gap": 0.194633
+        }
+      ]
+    },
+    "isotonic": {
+      "n_samples": 7973,
+      "n_bins": 10,
+      "ece": 0.005187,
+      "mce": 0.355507,
+      "brier_score": 0.002029,
+      "log_loss": 0.024807,
+      "bin_details": [
+        {
+          "bin_idx": 0,
+          "bin_range": [
+            0.0,
+            0.1
+          ],
+          "count": 7916,
+          "fraction_positives": 0.000632,
+          "mean_confidence": 0.003536,
+          "calibration_gap": 0.002904
+        },
+        {
+          "bin_idx": 1,
+          "bin_range": [
+            0.1,
+            0.2
+          ],
+          "count": 4,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.144155,
+          "calibration_gap": 0.144155
+        },
+        {
+          "bin_idx": 2,
+          "bin_range": [
+            0.2,
+            0.3
+          ],
+          "count": 2,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.261005,
+          "calibration_gap": 0.261005
+        },
+        {
+          "bin_idx": 3,
+          "bin_range": [
+            0.3,
+            0.4
+          ],
+          "count": 30,
+          "fraction_positives": 0.0,
+          "mean_confidence": 0.355507,
+          "calibration_gap": 0.355507
+        },
+        {
+          "bin_idx": 4,
+          "bin_range": [
+            0.4,
+            0.5
+          ],
+          "count": 21,
+          "fraction_positives": 0.714286,
+          "mean_confidence": 0.4,
+          "calibration_gap": 0.314286
+        }
+      ]
+    }
+  },
+  "calibration_decision": {
+    "chosen_calibrator": "platt",
+    "chosen_test_ece": 0.002242,
+    "threshold": 0.05,
+    "meets_threshold": true,
+    "recommended_risk_band_status": "CALIBRATED_UNVERIFIED_ADVISORY_ONLY",
+    "justification": "Chosen calibrator 'platt' achieved Test ECE of 0.0022 (threshold <= 0.0500), demonstrating order-of-magnitude error reduction."
+  }
+}

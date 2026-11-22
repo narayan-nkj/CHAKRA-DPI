@@ -13,8 +13,8 @@ statutory:
 risk_bands:
   priority_threshold: 0.85
   additional_review_threshold: 0.35
-  # Set to UNCALIBRATED per ADR-003. Changes to CALIBRATED_UNVERIFIED_ADVISORY_ONLY after Phase 10 / Phase 08 ECE calibration.
-  status: "UNCALIBRATED"
+  # Updated from UNCALIBRATED to CALIBRATED_UNVERIFIED_ADVISORY_ONLY per ADR-011 (Platt ECE 0.0022 <= 0.0500 threshold).
+  status: "CALIBRATED_UNVERIFIED_ADVISORY_ONLY"
 
 # Algorithmic fairness: protected demographic attributes blocklist (PRD Section 2.2 / NFR)
 protected_attributes_blocklist:

@@ -1,0 +1,42 @@
+{
+  "model_type": "RegularizedLogisticRegression",
+  "model_version": "1.0.0",
+  "features": [
+    "v_p",
+    "h_out",
+    "z_dormancy",
+    "m_local"
+  ],
+  "intercept": -2.519086382278504,
+  "coefficients": {
+    "v_p": 0.0,
+    "h_out": 0.011617599443373667,
+    "z_dormancy": 0.47534362115460194,
+    "m_local": -0.0488536125249745
+  },
+  "scaler": {
+    "means": {
+      "v_p": 0.0019027572293207795,
+      "h_out": 0.7216171262048864,
+      "z_dormancy": 12.022838511544496,
+      "m_local": 0.5336526563550822
+    },
+    "stds": {
+      "v_p": 0.025687318667033228,
+      "h_out": 1.1260597555688576,
+      "z_dormancy": 104.51297943496306,
+      "m_local": 0.16665923678643518
+    }
+  },
+  "enforce_sign_convention": true,
+  "alpha": 0.1,
+  "training_meta": {
+    "n_samples": 4461,
+    "n_positives": 14,
+    "class_weight": "balanced",
+    "alpha": 0.1,
+    "success": true,
+    "nit": 13,
+    "trained_at": "2026-11-22T16:19:41.335022+00:00"
+  }
+}

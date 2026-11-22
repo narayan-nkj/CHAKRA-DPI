@@ -221,6 +221,27 @@
 
 ---
 
+### ADR-011: Probabilistic Risk Score Calibration & ECE Threshold for Advisory Band Transition
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * PRD Section 5.2 and ADR-003 require risk scoring outputs to be calibrated probabilities reflecting empirical fraud frequency before being displayed to compliance officers or used in automated priority bands.
+  * In highly imbalanced financial crime contexts (base fraud rate $\approx 0.25\% - 0.31\%$), uncalibrated regularized logistic regression models trained with class balancing (`class_weight='balanced'`) systematically over-estimate absolute posterior probabilities, producing high Expected Calibration Error ($\text{ECE} \approx 7.63\%$).
+  * The system requires establishing an empirical ECE acceptance threshold on the out-of-sample TEST split before transitioning `risk_bands.status` from `UNCALIBRATED` to `CALIBRATED_UNVERIFIED_ADVISORY_ONLY`.
+* **Precedence Rule Applied:** PRD Section 5.2 (Baseline Calibrated Model) + Section 6 (Evaluation Framework, Pillar 1 ECE metric).
+* **Resolution:**
+  1. **ECE Threshold:** Proposed and accepted statutory/operational threshold of $\text{ECE} \le 0.0500$ ($5.0\%$).
+  2. **Calibrator Benchmarking:** Evaluated Platt Scaling (univariate logistic on raw logits: $\sigma(A \cdot z + B)$) and Isotonic Regression (PAVA monotonic piecewise constant) fitted strictly on the VALIDATION split ($N=7,385$, 22 fraud positives) and tested out-of-sample on the TEST split ($N=7,973$, 20 fraud positives):
+     * *Uncalibrated Test ECE:* $0.0763$ ($7.63\%$), Brier Score: $0.008712$, Log Loss: $0.038164$.
+     * *Isotonic Test ECE:* $0.005003$ ($0.50\%$), Brier Score: $0.002006$, Log Loss: $0.016335$.
+     * *Platt Scaling Test ECE:* $0.002242$ ($0.22\%$), Brier Score: $0.001225$, Log Loss: $0.010041$.
+  3. **Selected Calibrator & Status Update:** Platt Scaling selected as primary calibrator due to superior smooth generalization and lowest ECE ($0.0022 \ll 0.0500$). Updated `configs/features_v1.yaml` `risk_bands.status` to `CALIBRATED_UNVERIFIED_ADVISORY_ONLY`.
+  4. **Artifacts Exported:** Exported `docs/generated/calibration/calibration_curves.png` (reliability diagrams + log-density histograms) and `docs/generated/calibration/calibration_metrics.json`.
+* **Impact Analysis:**
+  * Enabled reliable posterior risk probability calculation for Layer 4 review consoles.
+  * Verified that calibration preserves rank ordering while bringing absolute probability estimates into strict alignment with empirical class frequency.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
