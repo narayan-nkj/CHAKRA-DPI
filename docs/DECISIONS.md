@@ -261,6 +261,24 @@
 
 ---
 
+### ADR-013: RBI Draft KYC Directions 2026 Annex III SLA Tracker Architecture & Audit Ledger Integration
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * PRD Section 1.2, 2.1 (FR-5), and Section 3 Layer 4 specify tracking statutory deadlines under RBI Draft KYC Directions 2026 (Annex III).
+  * The timeline is expressed as cumulative statutory checkpoints ($t_0+20$ days customer window, $t_0+30$ days bank decision cap, $t_0+60$ days LEA ceiling).
+  * System requires configurable offsets while enforcing strictly increasing milestone bounds, dynamic status evaluation, and dual persistence: mutable state tracking in `sla_clock_events` and cryptographic hash-chained transition history in `grievance_disagreement_log` via `AuditLedger`.
+* **Precedence Rule Applied:** PRD Section 4.4 (`sla_clock_events` & `grievance_disagreement_log` Schemas) + ADR-002 cumulative timeline.
+* **Resolution:**
+  1. **Default Cumulative Timing:** Default statutory intervals are configured to `customer_days = 20`, `bank_days = 30` ($t_0+30$), and `lea_days = 60` ($t_0+60$). Custom offsets are supported via `SLATracker` initialization with validation that `customer_days < bank_days < lea_days`.
+  2. **Dynamic Stage Computation:** `get_clock_status()` evaluates `now` against statutory milestones, returning `days_to_d20`, `days_to_d30`, `days_to_d60`, and `is_expired` ($t \ge d_{60}$), moving from `WITHIN_CUSTOMER_WINDOW` $\to$ `WITHIN_BANK_WINDOW` $\to$ `WITHIN_LEA_WINDOW` $\to$ `EXPIRED_UNRESOLVED`. Terminal states (`RESOLVED_NO_ACTION`, `RESOLVED_CONFIRMED`) freeze expiration calculation.
+  3. **Cryptographic Transition Logging:** Every SLA clock creation and status transition updates `sla_clock_events` and writes a tamper-evident record to `grievance_disagreement_log` using `AuditLedger.append_sla_transition()`, preserving an immutable SHA-256 hash chain.
+  4. **Citizen Protection Expiration Guarantee:** Clocks exceeding the 60-day LEA ceiling without formal judicial/LEA order are flagged as `EXPIRED_UNRESOLVED` to prevent unlawful indefinite citizen balance restriction.
+* **Impact Analysis:**
+  * Implemented in `src/compliance/sla_tracker.py`.
+  * Verified via `tests/test_sla_tracker.py` covering schedule math, dynamic stage progression, transition logging, and hash-chain verification.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
