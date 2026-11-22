@@ -70,8 +70,11 @@ class MockHSMService:
         self,
         kms_db_path: str = "data/kms/hsm_mock.db",
         rate_limit_per_window: int = 25000,
-        rate_window_seconds: int = 10
+        rate_window_seconds: int = 10,
+        db_path: Optional[str] = None
     ):
+        if db_path is not None:
+            kms_db_path = db_path
         self.kms_db_path = str(Path(kms_db_path).resolve())
         self.rate_limit_per_window = rate_limit_per_window
         self.rate_window_seconds = rate_window_seconds

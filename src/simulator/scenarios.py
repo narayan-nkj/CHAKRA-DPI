@@ -1005,12 +1005,17 @@ def run_scenario_pipeline(
     engine.write_ground_truth(account_labels, all_txns, output_dir=gt_dir)
 
     # 5. Generate scenario documentation catalogue
-    cat_path = "docs/generated/scenarios.md"
+    if data_dir == "data":
+        cat_path = "docs/generated/scenarios.md"
+        summary_path = "docs/generated/sim_summary.md"
+    else:
+        cat_path = os.path.join(data_dir, "scenarios.md")
+        summary_path = os.path.join(data_dir, "sim_summary.md")
+
     print(f"[*] Compiling scenario catalogue to '{cat_path}'...")
     engine.generate_scenario_catalogue(scenario_metrics, output_path=cat_path)
 
     # 6. Generate simulation summary report
-    summary_path = "docs/generated/sim_summary.md"
     print(f"[*] Compiling simulation summary to '{summary_path}'...")
     gen.generate_summary_report(bank_accounts, all_txns, output_path=summary_path)
 
