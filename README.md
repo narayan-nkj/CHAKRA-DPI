@@ -46,9 +46,46 @@ python3 src/init_dbs.py
 
 ---
 
-## 2. Architecture & Documentation
+## 2. How to Run the Nodal Officer War-Room Dashboard
+
+The CHAKRA-DPI dashboard can be launched in two operating modes:
+
+### 2.1 Standalone Mode (Direct SQLite / Single-Command Demo)
+Ideal for local demonstrations, evaluations, and offline laptop reviews without running a central server:
+```bash
+# Launch Streamlit dashboard on port 8501
+streamlit run ui/app.py
+
+# Or via Makefile target:
+make run-ui
+```
+Navigate to `http://localhost:8501` in your browser.
+
+### 2.2 Connected Service Mode (FastAPI + Streamlit)
+Simulates a multi-institution deployment where the central relay service runs independently:
+```bash
+# Terminal 1: Launch FastAPI Central Risk & Temporal Graph Service (port 8000)
+make run-api
+# (Or: uvicorn src.risk_service.api:app --host 0.0.0.0 --port 8000)
+
+# Terminal 2: Launch Streamlit Dashboard (port 8501)
+make run-ui
+```
+In the sidebar, switch **Operating Architecture** to `FastAPI Central Service`.
+
+### 2.3 Automated UI Smoke Testing
+Smoke-test all war-room views and interactive controls via `streamlit.testing.v1.AppTest`:
+```bash
+pytest tests/test_ui_smoke.py -v
+```
+Detailed instructions and a screenshot capture checklist are documented in [`docs/ui_guide.md`](docs/ui_guide.md).
+
+---
+
+## 3. Architecture & Documentation
 * [`docs/PRD.md`](docs/PRD.md): Technical requirements and system architecture (Single Source of Truth; WHAT & WHY).
 * [`docs/PROGRESS.md`](docs/PROGRESS.md): Master Phase and milestone progress tracker (Sequencing & Roadmap).
 * [`docs/DECISIONS.md`](docs/DECISIONS.md): Architecture Decision Records (ADR) and conflict log.
 * [`docs/data_dictionary.md`](docs/data_dictionary.md): Comprehensive schema & privacy boundary matrix.
+* [`docs/ui_guide.md`](docs/ui_guide.md): Nodal officer dashboard guide and screenshot capture checklist.
 * [`CLAUDE.md`](CLAUDE.md): Local project guidelines and operating standards (local only).

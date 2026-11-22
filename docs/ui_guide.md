@@ -1,0 +1,110 @@
+# CHAKRA-DPI: Nodal Officer War-Room Dashboard Guide
+
+**Version:** 1.0.0 (Phase 15 / PRD Section 8)  
+**Target Audience:** Bank Nodal Officers, SFIC Evaluators, Law Enforcement Liaison Officers  
+**Mandatory Legal Notice:** **ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.**  
+
+---
+
+## 1. Overview & Architecture
+
+The **CHAKRA-DPI War-Room Dashboard** (`ui/app.py`) provides an interactive, visual console for compliance and nodal officers to audit cross-bank financial contagion, inspect zero-PII boundary transformations, evaluate algorithmic risk evidence, and manage statutory deadlines under **PMLA Section 12AA** and **RBI Annex III**.
+
+```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │ ⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions │
+  └─────────────────────────────────────────────────────────────────┘
+                                   │
+      ┌────────────────────────────┴────────────────────────────┐
+      ▼                                                         ▼
+[View 1: Privacy Boundary]                              [View 2: Officer Desk]
+ Dual-Pane Raw vs Pseudonymous                           Case SYN-0042 Evidence
+ Live Zero-PII Leakage Scan                              Signed Feature Weights
+ Ephemeral Key Rotation                                  Human Concurrence Logs
+                                   │
+      ┌────────────────────────────┴────────────────────────────┐
+      ▼                                                         ▼
+[View 3: Vernacular Notices]                            [View 4: Governance Lab]
+ Multilingual Letters (EN/BN/HI)                         3-Pillar Validation
+ Surgical Disputed Lien Math                             PR-AUC & Calibration Curves
+ 60-Day Cumulative Statutory Clock                       Durga Puja Hard Negative Test
+```
+
+### Operational Modes
+1. **Standalone Mode (Default):** Runs directly on any laptop or demo workstation with one command (`streamlit run ui/app.py`). Queries isolated bank and central SQLite stores in-process without network overhead.
+2. **FastAPI Service Mode:** Connects to the live central service at `http://localhost:8000` to fetch real-time graph telemetry, coverage ratios, and case dossiers.
+
+---
+
+## 2. View 1: Scenario & Privacy Boundary Inspector
+
+View 1 establishes verifiable mathematical proof that **NO raw citizen identifiers, customer names, or account balances** ever cross from commercial bank firewalls into central risk intelligence.
+
+### Key Components
+1. **Scenario Selector:**
+   * **Konnagar ₹5,00,000 Scam (Case `SYN-0042`):** 5-hop rapid layering chain exiting to unjoined Bank D. Demonstrates surgical proportional lien (₹2,500 lien vs ₹85,000 balance).
+   * **Smurfing / Fan-Out Dispersal Ring:** 15-target automated fragmentation ring demonstrating elevated entropy ($H_{\text{out}}$).
+   * **Durga Puja Kirana Festival Surge:** 10x festive commerce spike demonstrating local merchant protection ($M_{\text{local}}$) and zero false alerts.
+   * **Unjoined Bank Leakage:** Inter-bank layering escaping into unjoined regional banks (Bank D, Bank E) demonstrating institutional blind-spot tagging.
+2. **Dual-Pane Boundary Window:**
+   * **LEFT PANE (Bank-Local Domain):** Displays raw core-banking records inside the firewall (`ACC_BANK_A_...`, `Synth_Rohit_De`, `₹5,00,000.00`, balance figures).
+   * **RIGHT PANE (Central Relay Domain):** Displays exact records ingested into the central multigraph (64-character HMAC token, compressed weight $w(e) = \log(1+\text{Amt})$, $\Delta t$ inter-arrival seconds, channel, epoch ID).
+3. **Cryptographic Boundary Policy Table:** Field-by-field audit detailing why each attribute is **BLOCKED**, **TRANSFORMED**, or **ALLOWED**.
+4. **Live Zero-PII Leakage Audit:** One-click automated deep scan querying 3.7+ million database cells across all central tables against 5,005 local accounts with real-time pass/fail metric cards.
+5. **Ephemeral Key Rotation Inspector:** Visualizes 24-hour epoch transitions, proving 0.0% string collision, active dual-key overlap bridging, and complete post-window forward secrecy.
+
+---
+
+## 3. Human Screenshot Capture Checklist
+
+For demonstration reports, SFIC submission slides, and audit dossiers, capture the following 7 standard high-resolution screenshots from `http://localhost:8501`:
+
+- [ ] **Screenshot 01 — Top Advisory Banner & System Telemetry Sidebar**
+  * *View:* Any view (default View 1).
+  * *Elements to show:* The persistent amber top banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.`), sidebar with Run ID (`RUN-CHAKRA-202611-PROD-DEV`), Model Version (`1.0.0`), Feature Engine (`feature_v1_graph_2hop`), and 100% feed freshness indicator.
+  * *File Name Suggestion:* `docs/screenshots/01_banner_and_sidebar.png`
+
+- [ ] **Screenshot 02 — Konnagar ₹5,00,000 Scam Dual-Pane Boundary Inspection**
+  * *View:* View 1 with `🚨 Konnagar ₹5,00,000 Scam (Case SYN-0042)` selected.
+  * *Elements to show:* Side-by-side comparison. Left pane showing raw accounts (`ACC_BANK_A_000042`, `Synth_Rohit_De`, `₹5,00,000.00`). Right pane showing 64-char HMAC tokens (`c3ab84...`) and log amounts (`13.1224`).
+  * *File Name Suggestion:* `docs/screenshots/02_konnagar_dual_pane_boundary.png`
+
+- [ ] **Screenshot 03 — FIPS 140-3 Allowed / Blocked Boundary Policy Table**
+  * *View:* View 1, scrolled down to the dark navy header `🔒 FIPS 140-3 HSM CRYPTOGRAPHIC ZERO-PII BOUNDARY SPECIFICATION`.
+  * *Elements to show:* Complete 8-row governance table showing Account Number (Blocked & Tokenized), Customer Name (Blocked), Balance (Blocked), Amount (Transformed log compression), and $\Delta t$ (Transformed relative delay).
+  * *File Name Suggestion:* `docs/screenshots/03_boundary_policy_table.png`
+
+- [ ] **Screenshot 04 — Real-Time Zero-PII Leakage Audit Verification**
+  * *View:* View 1, after clicking `🔍 Run Live Zero-PII Leakage Audit`.
+  * *Elements to show:* Green banner (`✅ ZERO-PII INTEGRITY VERIFIED (PASS)`), and the 5 metric cards: 5/5 Banks Audited, 5,005 Accounts, 0 Account Leaks, 0 Name Leaks, and latency (~700ms).
+  * *File Name Suggestion:* `docs/screenshots/04_live_pii_audit_passed.png`
+
+- [ ] **Screenshot 05 — Ephemeral Key Rotation & 24h Overlap Bridge Inspector**
+  * *View:* View 1 with `🔄 Ephemeral Key Rotation & Overlap Inspector` toggled ON.
+  * *Elements to show:* Epoch 1 Token vs Epoch 2 Token comparison, 0.0% String Collision metric, Active 24h Overlap metric, and 0.0% Post-Window Linkability.
+  * *File Name Suggestion:* `docs/screenshots/05_key_rotation_overlap_demo.png`
+
+- [ ] **Screenshot 06 — Durga Puja Kirana Festival Surge (Hard Negative)**
+  * *View:* View 1 with `🎪 Durga Puja Festival Surge (Kirana Hard Negative)` selected.
+  * *Elements to show:* Left pane showing Kolkata retail transactions (`₹1,200` to `₹8,500`), green badge `BENIGN RETAIL SURGE (HARD NEGATIVE)`, and governance note on 0.0% false alert rate in Priority band.
+  * *File Name Suggestion:* `docs/screenshots/06_durga_puja_hard_negative.png`
+
+- [ ] **Screenshot 07 — Unjoined Bank Exit (Institutional Blind-Spot Analysis)**
+  * *View:* View 1 with `👁️‍🗨️ Unjoined Bank Exit (Bank D / Bank E Blind Spot)` selected.
+  * *Elements to show:* Raw transactions exiting to Bank E, right pane showing `[BLOCKED: UNJOINED BANK_E]`, and provenance note on partial visibility warnings.
+  * *File Name Suggestion:* `docs/screenshots/07_unjoined_bank_blind_spot.png`
+
+---
+
+## 4. How to Launch & Verify
+
+```bash
+# 1. Run UI in standalone mode (single command)
+streamlit run ui/app.py
+
+# 2. Or run via Makefile target
+make run-ui
+
+# 3. Execute automated UI smoke test suite
+pytest tests/test_ui_smoke.py -v
+```
