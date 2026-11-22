@@ -343,6 +343,57 @@ One record per token per scoring event:
 | `ring_id` | `str` | Ground Truth | Cohesive ring grouping: `konnagar_scam`, `smurfing_fan_out`, `concentrator_fan_in`, `unjoined_leakage`, `dormant_awakening`, `durga_puja_surge`, `student_fee`, `normal`. |
 | `split` | `str` | Chronological Splitter | Partition assignment: `train` (60%), `val` (20%), or `test` (20%). |
 
+---
+
+## 10. Central Risk Service API Data Contracts (`src/risk_service/api.py`)
+
+All API interactions strictly adhere to zero-PII boundary validation and statutory advisory-only constraints.
+
+### 10.1 Ingest Edge Payload Contract (`POST /ingest/edges`)
+* **Privacy Pre-condition:** Rejects any payload containing raw bank columns (`account_id`, `synthetic_name`, `balance_inr`, `mu_90d`, `sigma_90d`) with HTTP 422.
+
+| Field Name | Data Type | Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `edge_id` | `str` | Format `EDGE-[0-9A-F]{16}` | Deterministic edge identifier. |
+| `src_token` | `str` | 64 lowercase hex characters | Pseudonymous sender token. |
+| `dst_token` | `str` | 64 lowercase hex characters | Pseudonymous receiver token. |
+| `log_amount` | `float` | $\ge 0.0$ | Compressed transfer volume $\ln(1 + \text{Amount})$. |
+| `amount_inr` | `float` (optional) | $\ge 0.0$ | Raw transfer amount used for statutory INR 1,000 thresholding. |
+| `delta_t_sec` | `float` (optional) | $\ge 0.0$ | Holding duration delta in seconds. |
+| `channel_id` | `str` | In `('UPI', 'IMPS', 'RTGS')` | Interbank payment rail. |
+| `source_bank_id` | `str` | Bank identifier (e.g. `BANK_A`) | Contributing participating institution. |
+| `epoch_id` | `str` | Non-empty string | Active KMS epoch key identifier. |
+| `event_ts` | `str` | ISO-8601 UTC timestamp | Transaction creation time. |
+
+### 10.2 Advisory Score Response Contract (`POST /score/{target_token}`)
+
+| Field Name | Data Type | Value Range / Constraints | Description |
+| :--- | :--- | :--- | :--- |
+| `advisory_only` | `bool` | Constant `true` | Constitutional invariant: output is strictly non-autonomous advisory intelligence. |
+| `disclaimer` | `str` | Statutory text string | Mandatory citizen protection disclaimer. |
+| `case_id` | `str` | `SYN-XXXX` sequence (`SYN-0042` for Konnagar) | Unique advisory case reference. |
+| `target_token` | `str` | 64 lowercase hex | Evaluated pseudonymous token. |
+| `score_p` | `float` | $[0.0, 1.0]$ | Baseline probability score. |
+| `calibrated_score_p`| `float` (optional)| $[0.0, 1.0]$ | Platt-calibrated posterior probability. |
+| `score_band` | `str` | `PRIORITY`, `ADDITIONAL_REVIEW`, `NO_ELEVATED_ALERT` | Tri-band triage recommendation. |
+| `feature_values` | `dict` | Float map (`v_p`, `h_out`, `z_dormancy`, `m_local`) | Raw computed feature metrics. |
+| `feature_contributions` | `dict` | Float map ($C_i = w_i \cdot x_i$) | Signed linear additive attributions. |
+| `intercept` | `float` | Real number | Population prior log-odds baseline ($b$). |
+| `raw_logit` | `float` | Real number | Total log-odds: $b + \sum C_i$. |
+| `reason_codes` | `list[dict]` | Standardized code list | Human-readable compliance justification codes. |
+| `linked_tokens` | `list[str]` | 64-hex token strings | Connected tokens in the 2-hop ego neighborhood. |
+| `coverage_ratio` | `str` | Format `X of Y` (e.g. `2 of 5`) | Ratio of participating banks in the flow. |
+| `participating_banks_count` | `int` | $\ge 1$ | Count of distinct participating banks in path. |
+| `total_banks_count` | `int` | Ecosystem total (5) | Total banks in clearing ecosystem. |
+| `stale_feed_flag` | `int` | `0` or `1` | Flag indicating upstream bank feed delay $> 300\text{s}$. |
+| `feed_freshness` | `dict` | Float map per bank | Seconds elapsed since latest edge per bank. |
+| `partial_visibility_warning` | `str` (optional) | Text string or `null` | Alert when path touches unjoined institutions (e.g. BANK_D, BANK_E). |
+| `model_version` | `str` | Semantic version string | Deployed model artifact identifier. |
+| `feature_version` | `str` | Schema identifier | Feature extraction schema version. |
+| `run_id` | `str` | Execution identifier | Central relay run identifier. |
+| `created_at` | `str` | ISO-8601 UTC timestamp | Advisory generation timestamp. |
+
+
 
 
 

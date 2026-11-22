@@ -242,6 +242,25 @@
 
 ---
 
+### ADR-012: Advisory Case Identifier Sequencing, Konnagar SYN-0042 Mapping, and Constitutional Route Safety
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * PRD Section 4.3 and PRD Section 8 require the live Konnagar ₹5,00,000 scam case to be identified as `CASE SYN-0042` in review consoles.
+  * Live API scoring generates incremental advisory case records persisted into `advisory_cases` in `risk_relay.db`.
+  * The system requires an unambiguous case sequence (`SYN-0001`, `SYN-0002`...) while ensuring that whenever the Konnagar scam target token is evaluated, it deterministically maps to `SYN-0042` without collision.
+  * Additionally, constitutional safeguards require total absence of automated freeze/lien/debit routes in the central API layer.
+* **Precedence Rule Applied:** PRD Section 8 (War-Room Desk Specifications) + Section 4.3 (advisory_cases Schema) + Section 1.2 (Advisory-Only Governance Boundary).
+* **Resolution:**
+  1. **Deterministic Konnagar Case Mapping:** In `src/risk_service/api.py`, target tokens belonging to the Konnagar scenario (e.g. `7327003b7520c87f...`, corresponding to `ACC_BANK_C_002001` hop 2) are deterministically assigned `case_id = "SYN-0042"`.
+  2. **Sequential Generation:** For non-Konnagar tokens, sequential case IDs (`SYN-0001`, `SYN-0002`...) are assigned from the database sequence, with index `42` explicitly skipped/reserved.
+  3. **Alias Query Support:** `GET /cases/{case_id}` transparently resolves both un-prefixed IDs (`SYN-0042`) and prefixed aliases (`CASE-SYN-0042`).
+  4. **Constitutional Route Safety:** Invariant middleware strictly denies and returns HTTP 404 for any route matching prohibited operational keywords (`/freeze`, `/lien`, `/block`, `/debit`, `/hold`, `/restrict`), ensuring zero automated citizen account interference.
+* **Impact Analysis:**
+  * Validated via `tests/test_api.py::test_konnagar_mule_scores_priority_and_case_syn0042` and `test_absence_of_autonomous_freeze_or_lien_routes`.
+  * Ensures seamless compatibility with Streamlit War-Room Desk (Page 2) case inspections.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
