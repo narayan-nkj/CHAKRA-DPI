@@ -1,0 +1,19 @@
+{
+  "template_version": "1.0.0",
+  "language": "EN",
+  "title": "ADVISORY NOTICE CONCERNING PROVISIONAL DISPUTED TRANSACTION LIEN",
+  "statutory_authority": "Reserve Bank of India (Draft KYC Amendment Directions 2026, Annex III)",
+  "review_disclaimer": "Statutory notice under RBI Draft KYC Directions 2026 (Annex III). Advisory-only intelligence; strictly requires human review.",
+  "salutation": "Dear Account Holder,",
+  "proportional_lien_explanation": "In accordance with RBI citizen protection mandates, an advisory lien has been provisionally applied solely to the specific disputed inflow amount. To prevent citizen hardship and protect legitimate livelihood, your remaining balance remains completely unrestricted and accessible.",
+  "dispute_rights": "You have the statutory right under Annex III to submit an explanation, invoices, or supporting evidence within the customer response window. If no illicit velocity is confirmed, all restrictions will be immediately revoked.",
+  "appeal_instructions": "To submit your explanation or dispute this notice, please visit your local home branch or submit documents through the secure banking portal quoting your Case ID.",
+  "reason_code_descriptions": {
+    "RC_HIGH_PASS_THROUGH_VELOCITY": "Rapid pass-through velocity: Inbound funds were disbursed onward within a brief temporal window.",
+    "RC_DORMANCY_SPIKE": "Sudden activity surge: Transaction volume exceeds previous baseline by >3 standard deviations.",
+    "RC_HIGH_FAN_OUT_DISPERSAL": "Fan-out dispersal: Funds were fragmented into multiple outbound counterparties in rapid succession.",
+    "RC_LOCAL_MERCHANT_PROTECTION": "Merchant mitigation: Repeat local patron history confirms legitimate commercial activity.",
+    "RC_LOW_MERCHANT_STABILITY": "Low merchant retention: Inbound funds swept out without customary retail retention.",
+    "RC_BASELINE_NORMAL": "Standard activity: Transaction patterns conform to baseline expectations."
+  }
+}

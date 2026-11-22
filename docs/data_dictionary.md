@@ -190,7 +190,7 @@ Tracks statutory 60-day deadlines mandated under RBI Draft KYC Directions 2026 (
 | `d20_explanation_due` | `TEXT` | `NOT NULL` | **OUTSIDE Bank (Audit Ledger)** | $T_0 + 20\text{ days}$: Customer notice & explanation window deadline. |
 | `d30_bank_decision_due` | `TEXT` | `NOT NULL` | **OUTSIDE Bank (Audit Ledger)** | $T_0 + 30\text{ days}$: Bank internal determination cap ($D_{20} + 10\text{ days}$). |
 | `d60_lea_hard_cap` | `TEXT` | `NOT NULL` | **OUTSIDE Bank (Audit Ledger)** | $T_0 + 60\text{ days}$: Statutory ceiling ($D_{30} + 30\text{ days}$). |
-| `current_status` | `TEXT` | `NOT NULL` | **OUTSIDE Bank (Audit Ledger)** | `ACTIVE`, `CUSTOMER_EXPLAINED`, `RESOLVED`, `EXPIRED`. |
+| `current_status` | `TEXT` | `NOT NULL` | **OUTSIDE Bank (Audit Ledger)** | `WITHIN_CUSTOMER_WINDOW`, `WITHIN_BANK_WINDOW`, `WITHIN_LEA_WINDOW`, `RESOLVED_NO_ACTION`, `RESOLVED_CONFIRMED`, `EXPIRED_UNRESOLVED`. |
 | `extension_note` | `TEXT` | `NULLABLE` | **OUTSIDE Bank (Audit Ledger)** | Documented extension rationale if applicable. |
 
 ### Table: `grievance_disagreement_log`
