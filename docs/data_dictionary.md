@@ -258,4 +258,50 @@ Transaction-level ground-truth annotations for precision-recall evaluation.
 | `cold_start` | `bool` | `True` or `False` | Flag indicating fallback to commercial peer-cohort metrics (<14 days). |
 | `source_bank_id` | `str` | `BANK_A` ... `BANK_E` | Canonical institutional identifier for graph edge routing. |
 
+---
+
+## 8. Temporal Graph Engine & In-Memory Multigraph Schema (`src/risk_service/graph_engine.py`)
+
+**CENTRAL RISK RELAY IN-MEMORY GRAPH ($G_t = (V, E_t)$):**  
+Operates exclusively on pseudonymous HMAC-SHA-256 tokens and scaled amounts ($w(e) = \log(1 + \text{Amount})$). Zero account numbers, synthetic customer names, or raw bank-vault balances enter this engine.
+
+### In-Memory Multigraph Edge Attributes (`nx.MultiDiGraph`)
+Edges represent directional cross-bank fund movements active within the rolling window $\Delta T$ (default 3,600s).
+
+| Attribute | Type | Description |
+| :--- | :--- | :--- |
+| `edge_id` | `str` | Unique deterministic identifier ($\text{HMAC}(\text{txn\_id})$). |
+| `amount_inr` | `float` | Inferred or explicit transaction value ($\ge \text{INR } 1,000$). |
+| `log_amount` | `float` | Monotonically scaled edge weight: $w(e) = \log(1 + \text{Amount})$. |
+| `delta_t_sec` | `float` | Interval since the sending account's preceding inbound credit ($\tau_{\text{hold}}$). |
+| `channel_id` | `str` | Payment system rail (`UPI`, `IMPS`, `RTGS`). |
+| `source_bank_id` | `str` | Canonical institutional identifier of origin bank. |
+| `epoch_id` | `str` | Active token rotation epoch UUID. |
+| `event_ts` | `str` | Canonical ISO-8601 UTC timestamp of transaction execution. |
+| `event_unix` | `float` | Floating-point POSIX epoch timestamp used for min-heap expiration. |
+
+### Node Feature Vector (`NodeFeatures`)
+Computed per pseudonymous token $u \in V$ over the active sliding window:
+
+| Feature Name | Type | Mathematical Formula / Definition | Reference |
+| :--- | :--- | :--- | :--- |
+| `token` | `str` | 64-character hexadecimal HMAC token. | PRD Section 3 Layer 2 |
+| `v_p` | `float` | $V_p(u, \Delta T) = \left(\frac{\min(W_{\text{in}}, W_{\text{out}})}{W_{\text{in}} + \epsilon}\right) \cdot \exp(-\lambda \cdot \overline{\tau}_{\text{hold}}(u))$ | PRD Section 5.1, Eq 1 |
+| `h_out` | `float` | $H_{\text{out}}(u) = -\sum_{v \in N_{\text{out}}(u)} p_{uv} \log_2(p_{uv})$ where $p_{uv} = \frac{w(u, v)}{W_{\text{out}}}$ | PRD Section 5.1, Eq 2 |
+| `h_in` | `float` | $H_{\text{in}}(u) = -\sum_{s \in N_{\text{in}}(u)} q_{su} \log_2(q_{su})$ where $q_{su} = \frac{w(s, u)}{W_{\text{in}}}$ | Fan-in counterpart |
+| `in_degree` | `int` | Number of incoming edges to token $u$ in active window. | Network topology |
+| `out_degree` | `int` | Number of outgoing edges from token $u$ in active window. | Network topology |
+| `in_volume_inr` | `float` | Total raw inbound volume in INR over active window. | Flow aggregation |
+| `out_volume_inr` | `float` | Total raw outbound volume in INR over active window. | Flow aggregation |
+| `log_in_volume` | `float` | $W_{\text{in}}(u) = \sum_{e \in E_{\text{in}}(u)} \log(1 + \text{Amount}_e)$. | PRD Section 5.1 |
+| `log_out_volume` | `float` | $W_{\text{out}}(u) = \sum_{e \in E_{\text{out}}(u)} \log(1 + \text{Amount}_e)$. | PRD Section 5.1 |
+| `mean_holding_time_sec` | `float` | $\overline{\tau}_{\text{hold}}(u) = \frac{1}{\|E_{\text{out}}(u)\|} \sum_{e \in E_{\text{out}}(u)} \Delta t_e$. | PRD Section 5.1 |
+| `distinct_upstream_2hop` | `int` | Count of unique predecessor tokens within 2 hops. | Multi-hop analysis |
+| `distinct_downstream_2hop` | `int` | Count of unique successor tokens within 2 hops. | Multi-hop analysis |
+| `inbound_volume_2hop_inr` | `float` | Aggregate volume entering 1-hop predecessors from 2-hop ancestors. | Multi-hop analysis |
+| `outbound_volume_2hop_inr` | `float` | Aggregate volume exiting 1-hop successors toward 2-hop descendants. | Multi-hop analysis |
+| `feature_version` | `str` | Identifier string matching configuration schema (`features_v1`). | PRD Section 5.1 |
+| `as_of_ts` | `str` | ISO-8601 UTC timestamp of feature evaluation. | Temporal auditability |
+
+
 
