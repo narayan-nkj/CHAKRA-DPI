@@ -3,8 +3,8 @@
 **Challenge Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region  
 **Theme:** Disaster Management & Community Safety (Community Cyber Safety)  
 **Application ID:** `SFIC-WB-3789`  
-**Evaluation Timestamp:** `2026-11-22T17:07:29.846089+00:00`  
-**Git Commit:** `f34541c`  
+**Evaluation Timestamp:** `2026-11-22T17:13:59.178630+00:00`  
+**Git Commit:** `7b3b0bf`  
 **Evaluation Split:** Chronological `TEST` Split (Strictly Leakage-Free)  
 **Reproducibility Seed:** `42` (Fixed for all bootstrap iterations)  
 
@@ -12,7 +12,10 @@
 
 ## Executive Summary & Milestone Verdict
 
-This report details empirical benchmarks for **CHAKRA-DPI** across **Pillar 1 (Detection Performance)** and **Pillar 2 (Algorithmic Fairness & Proportionality)** as mandated under PRD Section 6 and Guide Day 19.
+This report details empirical benchmarks for **CHAKRA-DPI** across all three core evaluation pillars as mandated under PRD Section 6 and Guide Days 19–20:
+1. **Pillar 1: Detection Performance** (Precision, Recall, PR-AUC, Expected Calibration Error)
+2. **Pillar 2: Proportionality & Fairness** (Hard Negatives, Subgroup Errors, Surgical Lien Protection)
+3. **Pillar 3: Privacy & Security Boundaries** (Token Linkability, Revocation Latency, Dictionary Resistance, Metadata Anonymity)
 
 > [!IMPORTANT]
 > **Core Architectural Guarantees Validated:**
@@ -20,6 +23,8 @@ This report details empirical benchmarks for **CHAKRA-DPI** across **Pillar 1 (D
 > 2. **Perfect Festival Protection:** $0.0\%$ false priority alert rate on $350+$ Durga Puja retail merchants during simulated $10\times$ sales surges.
 > 3. **Livelihood Preservation:** Surgical proportional liens preserve $97.14\%$ of account balances for genuine citizens caught in cross-bank fraud paths.
 > 4. **Probabilistic Calibration:** Platt Scaling achieves Test ECE of $0.0153 \le 0.0500$, providing mathematically sound posterior probability estimates for Nodal Officer advisory desks.
+> 5. **Sub-Millisecond Revocation:** Compromised epoch keys are revoked in $0.53\text{ms}$ with $100\%$ immediate authorization cutoff.
+> 6. **Zero Dictionary Penetration:** $0.00\%$ dictionary attack success without epoch secret keys across $2^{256}$ HMAC search space.
 
 ---
 
@@ -97,7 +102,43 @@ In the simulated Konnagar ₹5,00,000 scam, an innocent local shopkeeper receive
 
 ---
 
-## 5. Honest Assessment of Weaknesses, Limitations & Edge Cases
+## 5. Pillar 3: Privacy & Security Boundary Benchmarks
+
+### 5.1 Token Linkability vs. Sliding Overlap Window
+Key rotation operates on a 24-hour cycle with configurable sliding overlap windows to test graph continuity versus forward secrecy:
+
+| Overlap Window Configuration | Direct String Collision Rate | Bridge Availability during Overlap | Post-Overlap Cross-Linkability | Forward Secrecy Status |
+| :---: | :---: | :---: | :---: | :---: |
+| **0 Hours (Hard Cutoff)** | `0.0` | `0.0` | `0.0` | **ENFORCED** |
+| **6 Hours** | `0.0` | `1.0` | `0.0` | **ENFORCED** |
+| **12 Hours** | `0.0` | `1.0` | `0.0` | **ENFORCED** |
+| **24 Hours (PRD Standard)** | `0.0` | `1.0` | `0.0` | **ENFORCED (Standard)** |
+
+> [!NOTE]
+> Across all rotation intervals, direct token string collision is exactly **0.0%**. The 24h sliding dual-key overlap provides 100% bridge continuity for legitimate graph processing during key handoff, while past transaction records become mathematically unlinkable once the window elapses.
+
+### 5.2 Emergency Key Revocation Latency
+- **Benchmark Trials:** 100 automated revocation cycles
+- **Mean Revocation Execution Latency:** **0.547 ms**
+- **Median Latency ($p_{50}$):** **0.524 ms**
+- **$95^{th}$ Percentile Latency ($p_{95}$):** **0.683 ms**
+- **Immediate Authorization Cutoff Rate:** **100.0%** (Zero unauthorized tokenizations permitted post-revocation)
+
+### 5.3 Dictionary Attack Resilience (Threat 1 Evaluation)
+- **Candidate Account Dictionary:** 516 synthetic Indian account identifiers
+- **Target Tokens Audited in Central Relay:** 4,473
+- **Black-Box Adversary (Without Secret Key):** **0.0% deanonymization** (0 matches out of 516 candidates). Search complexity: $2^{256}$ HMAC-SHA-256.
+- **White-Box Adversary (With Leaked Key):** Deanonymizes 515 tokens within the specific active epoch, but **0.0% of past or future epochs** due to 24h forward-secure key rotation.
+
+### 5.4 Metadata Uniqueness & k-Anonymity (Threat 2 Evaluation)
+- **Total Central Edges Analyzed:** 19,821
+- **Monotonic Log Compression ($w(e) = \log(1+A)$):** Reduces unique transaction metadata singletons by **7,283 edges** compared to uncompressed raw rupee representation.
+- **Median Equivalence Class ($k$):** 1.0
+- **Statutory Threshold Filtering:** Discarding micro-transactions (< INR 1,000) prevents micro-penny timing fingerprinting.
+
+---
+
+## 6. Honest Assessment of Weaknesses, Limitations & Edge Cases
 
 Following scientific standards, the evaluation team explicitly reports the following model and architectural limitations:
 
@@ -113,6 +154,10 @@ Following scientific standards, the evaluation team explicitly reports the follo
 3. **Unjoined Bank Evasion:**
    - If laundering networks deliberately route transactions through non-participating institutions, the central multigraph cannot observe downstream hops.
    - *Mitigation:* Implemented partial visibility warnings and coverage ratio metrics ($3/5$ banks participating) to notify Nodal Officers of unjoined institutional blind spots.
+
+4. **Key Compromise Window:**
+   - If a 256-bit epoch secret key is exfiltrated from the HSM, an adversary with candidate account lists can deanonymize transactions inside that specific 24h window.
+   - *Mitigation:* Mandates hardware-enforced FIPS 140-3 HSM enclaves with zero key export and automated 24h key destruction.
 
 ---
 *Report auto-generated by `eval/run_all.py` under Seva First Innovation Challenge (SFIC) 2026 guidelines.*

@@ -13,6 +13,7 @@ import pytest
 
 from eval.evaluate_detection import DetectionEvaluator, compute_bootstrap_cis, compute_metrics_dict
 from eval.evaluate_fairness import FairnessEvaluator, compute_cohort_bootstrap_ci
+from eval.evaluate_privacy import PrivacyEvaluator
 from eval.run_all import run_all_evaluations
 
 
@@ -137,4 +138,58 @@ def test_run_all_evaluations_end_to_end(tmp_path):
     assert "Unjoined Banks Blind-Spot Analysis" in content
     assert "Pillar 2: Algorithmic Fairness" in content
     assert "Citizen Protection & Proportional Lien Arithmetic" in content
+    assert "Pillar 3: Privacy & Security Boundary Benchmarks" in content
     assert "Honest Assessment of Weaknesses" in content
+
+
+def test_privacy_evaluator_linkability_and_overlap():
+    """Verify Pillar 3 linkability decay and forward secrecy guarantees."""
+    evaluator = PrivacyEvaluator()
+    res = evaluator.evaluate_linkability_vs_overlap()
+
+    assert "overlap_configurations" in res
+    overlaps = res["overlap_configurations"]
+
+    # In 24h standard overlap:
+    o24 = overlaps["overlap_24h"]
+    assert o24["direct_token_collision_rate"] == 0.0
+    assert o24["bridge_availability_during_window"] == 1.0
+    assert o24["post_overlap_linkability"] == 0.0
+    assert o24["forward_secrecy_guaranteed"] is True
+
+
+def test_privacy_evaluator_revocation_latency():
+    """Verify emergency key revocation latency is sub-millisecond with 100% cutoff."""
+    evaluator = PrivacyEvaluator()
+    res = evaluator.evaluate_revocation_latency(n_trials=20)
+
+    assert res["immediate_cutoff_enforcement_pct"] == 100.0
+    assert res["revocation_latency_ms"]["mean"] < 10.0  # Sub-10ms requirement
+
+
+def test_privacy_evaluator_dictionary_attack_resilience():
+    """Verify dictionary attack fails completely without key, but is contained with key."""
+    evaluator = PrivacyEvaluator()
+    res = evaluator.evaluate_dictionary_attack()
+
+    black_box = res["without_key_adversary"]
+    assert black_box["matched_accounts_count"] == 0
+    assert black_box["deanonymization_success_rate_pct"] == 0.0
+
+    white_box = res["with_leaked_key_compromise"]
+    assert white_box["matched_accounts_in_epoch"] > 0
+
+
+def test_privacy_evaluator_metadata_k_anonymity():
+    """Verify log amount compression reduces transaction fingerprinting singletons."""
+    evaluator = PrivacyEvaluator()
+    res = evaluator.evaluate_metadata_uniqueness()
+
+    assert res["total_edges_analyzed"] > 0
+    chakra_repr = res["chakra_compressed_representation"]
+    raw_repr = res["uncompressed_raw_representation"]
+
+    # Compressed log amount must have fewer singletons than uncompressed raw rupee
+    assert chakra_repr["singleton_unique_edges_k1"] <= raw_repr["singleton_unique_edges_k1"]
+    assert res["privacy_gain"]["singleton_reduction_count"] >= 0
+

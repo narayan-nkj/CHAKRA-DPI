@@ -1,0 +1,83 @@
+{
+  "evaluation_pillar": "Pillar 3: Privacy & Security Boundaries",
+  "evaluated_at": "2026-11-22T17:13:59.178405+00:00",
+  "linkability_vs_overlap": {
+    "evaluated_accounts": 100,
+    "overlap_configurations": {
+      "overlap_0h": {
+        "overlap_hours": 0,
+        "direct_token_collision_rate": 0.0,
+        "bridge_availability_during_window": 0.0,
+        "post_overlap_linkability": 0.0,
+        "forward_secrecy_guaranteed": true
+      },
+      "overlap_6h": {
+        "overlap_hours": 6,
+        "direct_token_collision_rate": 0.0,
+        "bridge_availability_during_window": 1.0,
+        "post_overlap_linkability": 0.0,
+        "forward_secrecy_guaranteed": true
+      },
+      "overlap_12h": {
+        "overlap_hours": 12,
+        "direct_token_collision_rate": 0.0,
+        "bridge_availability_during_window": 1.0,
+        "post_overlap_linkability": 0.0,
+        "forward_secrecy_guaranteed": true
+      },
+      "overlap_24h": {
+        "overlap_hours": 24,
+        "direct_token_collision_rate": 0.0,
+        "bridge_availability_during_window": 1.0,
+        "post_overlap_linkability": 0.0,
+        "forward_secrecy_guaranteed": true
+      }
+    },
+    "conclusion": "Tokens generated across rotated epochs share 0.0% string collision. The 24h sliding overlap allows legitimate graph correlation during rotation, while complete forward secrecy is established once the overlap window elapses."
+  },
+  "revocation_latency": {
+    "n_trials": 100,
+    "revocation_latency_ms": {
+      "mean": 0.547,
+      "p50": 0.524,
+      "p95": 0.683,
+      "p99": 1.033
+    },
+    "immediate_cutoff_enforcement_pct": 100.0,
+    "statutory_compliance": "PASS: Emergency key revocation propagates in sub-millisecond time (<5ms)."
+  },
+  "dictionary_attack_simulation": {
+    "dictionary_candidates_count": 516,
+    "target_pseudonymous_tokens_in_relay": 4473,
+    "without_key_adversary": {
+      "matched_accounts_count": 0,
+      "deanonymization_success_rate_pct": 0.0,
+      "brute_force_complexity": "2^256 HMAC-SHA256 space",
+      "assessment": "COMPUTATIONALLY INFEASIBLE: Zero dictionary matches without key entropy."
+    },
+    "with_leaked_key_compromise": {
+      "matched_accounts_in_epoch": 515,
+      "relay_tokens_deanonymized_ratio": 0.1151,
+      "containment_mechanism": "Temporal forward secrecy confines compromise strictly to that 24h epoch window.",
+      "assessment": "HIGH RISK: Key compromise enables dictionary mapping. Mandates FIPS 140-3 HSM."
+    }
+  },
+  "metadata_uniqueness_k_anonymity": {
+    "total_edges_analyzed": 19821,
+    "chakra_compressed_representation": {
+      "unique_metadata_classes": 11235,
+      "singleton_unique_edges_k1": 10465,
+      "uniqueness_ratio_k1_pct": 52.8,
+      "median_k_anonymity": 1.0,
+      "p90_k_anonymity": 1.0
+    },
+    "uncompressed_raw_representation": {
+      "singleton_unique_edges_k1": 17748,
+      "uniqueness_ratio_k1_pct": 89.54
+    },
+    "privacy_gain": {
+      "singleton_reduction_count": 7283,
+      "fingerprinting_resistance": "Monotonic log compression and integer delta-t reduce metadata uniqueness by eliminating decimal micro-cents."
+    }
+  }
+}

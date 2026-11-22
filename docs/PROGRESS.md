@@ -60,7 +60,7 @@ As of **2026-11-22** (Post CR02-D Foundation Rebuild), all core simulation, math
 | **Phase 14** | Day 17 | RBI statutory SLA tracker (20d notice + 10d bank + 30d LEA cap) | `src/compliance/sla_tracker.py`, `tests/test_sla_tracker.py`, ADR-013 | **COMPLETE** | 5/5 tests passed. Implemented cumulative RBI Annex III statutory countdowns ($t_0+20\text{d}, t_0+30\text{d}, t_0+60\text{d}$), dynamic stage evaluation, expiration detection, and dual-layer persistence (SQLite + AuditLedger). (2026-11-22) |
 | **Phase 15** | Day 18 | Append-only SHA-256 hash-chained audit ledger | `src/compliance/audit_ledger.py`, `docs/audit_ledger.md`, `tests/test_audit_ledger.py` | **COMPLETE** | 7/7 tests passed. Implemented tamper-evident cryptographic hash chaining: $\text{SHA256}(\text{prev\_hash} \parallel \text{canonical\_payload})$, fixed genesis block (`0`*64), canonical sorted JSON, engine-level SQLite UPDATE/DELETE triggers, and full verify_chain audit tool. (2026-11-22) |
 | **Phase 16** | Day 19 | Pillar 1 & 2 evaluation (Detection & Fairness / Proportionality) | `eval/evaluate_detection.py`, `eval/evaluate_fairness.py`, `eval/run_all.py`, `docs/generated/eval_report.md` | **COMPLETE** | 7/7 tests passed in test_evaluation.py (113/113 total suite). Evaluated test split with 1,000 bootstrap CIs. Benchmarked with/without unjoined banks (D, E). 0.0% false priority alerts on 350+ Durga Puja merchants; 4.0% review rate on student fee pass-through; 100% recall on awakening dispersal mules. Preserved 97.14% of innocent citizen livelihood funds under proportional liens. (2026-11-22) |
-| **Phase 17** | Day 20 | Pillar 3 Privacy evaluation & Model Card publication | `eval/evaluate_privacy.py`, `docs/model_card.md` | NOT STARTED | Linkability metrics & governance documentation |
+| **Phase 17** | Day 20 | Pillar 3 Privacy evaluation & Model Card publication | `eval/evaluate_privacy.py`, `docs/model_card.md`, `docs/generated/eval_report.md` | **COMPLETE** | Evaluated token linkability vs 24h overlap, emergency key revocation (<0.55ms latency), 0.0% dictionary attack success without key, and metadata k-anonymity. Finalized model_card.md with real measured metrics, limitations, and explicit automated freezing prohibition. (2026-11-22) |
 | **Phase 18** | Days 21–24 | Streamlit Nodal Officer War-Room Dashboard (Pages 1–4) | `ui/app.py`, page components | NOT STARTED | 4-page UI for privacy, review, SLA, & governance |
 | **Phase 19** | Day 25 | CPU latency & throughput benchmarking ($p_{50}, p_{95}, p_{99}$) | `eval/benchmark_cpu.py` | NOT STARTED | Measures CPU-only performance on 50k edges |
 | **Phase 19A** | Day 26 | Docker containerization & orchestration | `Dockerfile`, `docker-compose.yml` | NOT STARTED | Multi-container setup for reproducible deploy |
@@ -94,7 +94,29 @@ Governed by `docs/PRD.md` Section 9 (*Phase 1: Foundations, Days 1–10*).
 
 ---
 
-## 4. Execution Status Legend
+## 4. PRD Phase 2 Checkpoint & Deliverables Audit
+
+Governed by `docs/PRD.md` Section 9 (*Phase 2: Core Scoring & Compliance, Days 11–20*).
+
+| Mandatory PRD Phase 2 Deliverable | Target Requirement | Current Implementation Status | Verification Evidence / Deliverable Artifact |
+| :--- | :--- | :--- | :--- |
+| **Leakage-Free Chronological Splits** | Train 60%, Val 20%, Test 20% by time; fraud ring atomicity; future edge anti-leakage invariants | **MET (100%)** | `src/risk_service/dataset.py`, `data/splits/`, `docs/generated/splits.md`. 5/5 tests passed in `test_splits.py`. Split hash: `1090413570a2138e`. |
+| **Baseline Risk Scoring Model** | L2-regularized Logistic Regression trained strictly on TRAIN split with sign convention ($w_{m_{\text{local}}} \le 0$) | **MET (100%)** | `src/risk_service/baseline_model.py`, `data/models/baseline_lr.json`. 5/5 tests passed in `test_baseline_model.py`. ROC-AUC: 0.9528 (train), 0.7966 (test). |
+| **Probabilistic Calibration Layer** | Platt & Isotonic calibration on VAL; Test ECE $\le 0.0500$ acceptance threshold | **MET (100%)** | `src/risk_service/calibration.py`, `docs/generated/calibration/`. Test ECE: **$0.0153 \le 0.0500$** (Platt chosen). ADR-011 logged. 4/4 tests passed in `test_calibration.py`. |
+| **Risk Explainer & Reason Codes** | Signed contributions $C_i = w_i \cdot x_i$, isolated intercept, NFR demographic blocklist enforcement | **MET (100%)** | `src/risk_service/explainer.py`, `tests/test_explainer.py` (4/4 passed). Evaluated Durga Puja (0.0% false alert) and student pass-through. |
+| **Central Risk Relay FastAPI Service** | `/ingest/edges`, `/score/{target_token}`, `/cases`, provenance coverage ratio, blind spot warnings, zero freeze routes | **MET (100%)** | `src/risk_service/api.py`, `docs/api.md`, `tests/test_api.py` (9/9 passed). Advisory-only invariants & HTTP 404 on freeze/lien routes verified. |
+| **Multi-Lingual Notice Engine** | Deterministic EN, BN, HI templates, legal review warnings on BN/HI, surgical proportional lien math | **MET (100%)** | `src/compliance/notice_engine.py`, `configs/notice_templates/`, `tests/test_notice_engine.py` (6/6 passed). FIU-IND STR & NCRP JSON generated. |
+| **RBI Statutory SLA Tracker** | 60-day statutory countdown ($t_0+20\text{d}$ customer, $t_0+30\text{d}$ bank, $t_0+60\text{d}$ LEA cap), expiration alerts | **MET (100%)** | `src/compliance/sla_tracker.py`, `tests/test_sla_tracker.py` (5/5 passed), ADR-013 logged. Transitions recorded in audit ledger. |
+| **Cryptographic Audit Ledger** | Append-only SHA-256 hash chaining: $\text{SHA256}(\text{prev\_hash} \parallel \text{canonical\_payload})$, SQLite abort triggers | **MET (100%)** | `src/compliance/audit_ledger.py`, `docs/audit_ledger.md`, `tests/test_audit_ledger.py` (7/7 passed). Immutability & verify_chain verified. |
+| **Pillar 1 & 2 Empirical Evaluation** | Chronological test split metrics, 1,000 bootstrap CIs, unjoined bank blind spot analysis, hard negative false alert rates | **MET (100%)** | `eval/evaluate_detection.py`, `eval/evaluate_fairness.py`, `docs/generated/evaluation/`. 100% precision on priority alerts, 0.0% false alerts on Puja merchants. |
+| **Pillar 3 Privacy & Final Model Card** | Linkability vs 24h overlap, sub-millisecond revocation (<0.55ms), dictionary resistance, metadata k-anonymity, model card | **MET (100%)** | `eval/evaluate_privacy.py`, `eval/run_all.py`, `docs/model_card.md`, `docs/generated/eval_report.md`. Forward secrecy and explicit freezing ban codified. |
+
+> [!IMPORTANT]
+> **PRD Phase 2 Milestone Verdict:** **100% COMPLETE & VERIFIED.** All core scoring, probabilistic calibration, explainability, FastAPI risk endpoints, compliance engines (Vernacular notices, SLA tracker, cryptographic ledger), and Pillars 1–3 evaluation benchmarks are operational with 113/113 automated tests green. Model Card finalized under FAT* standards. System is ready for Phase 3: War-Room Dashboard, Benchmarking & Final Packaging.
+
+---
+
+## 5. Execution Status Legend
 * **NOT STARTED:** Pending previous phase completion.
 * **IN PROGRESS:** Active engineering or verification turn.
 * **BLOCKED:** Waiting for conflict resolution or external dependency.

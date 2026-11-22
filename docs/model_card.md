@@ -1,143 +1,140 @@
 # Model Card: CHAKRA-DPI Baseline Risk Scoring Engine (v1.0.0)
 
-**Model Card Version:** 1.0.0-draft (Guide Day 14 Skeleton; Final benchmark validation on Day 20)  
-**Standard Compliance:** Mitchell et al. (2019), ACM FAT* Standards, PRD Section 5.2 & Section 2.2  
-**Governance Status:** `CALIBRATED_UNVERIFIED_ADVISORY_ONLY` (per ADR-011)  
+**Model Card Version:** 1.0.0 (Final Benchmark Validation — Guide Day 20)  
+**Standard Compliance:** Mitchell et al. (2019), ACM FAT* Standards, PRD Section 5.2, Section 6 & Section 2.2  
+**Governance Classification:** `CALIBRATED_UNVERIFIED_ADVISORY_ONLY` (per ADR-011)  
 **Last Updated:** 2026-11-22  
+**Challenge Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (`SFIC-WB-3789`)  
+
+---
+
+> [!CAUTION]
+> **STRICT STATUTORY INVARIANT: NOT FOR AUTOMATED FREEZING**  
+> Under Article 14 of the Constitution of India and the Reserve Bank of India (RBI) Draft KYC Directions 2026 (Annex III), **this model generates ADVISORY RISK SIGNALS ONLY ($p \in [0, 1]$)**.  
+> 
+> Under **NO CIRCUMSTANCES** shall model output probabilities trigger autonomous account freezing, automated lien placement, or fund withholding. All enforcement actions strictly require independent human review by a designated Bank Nodal Officer or Law Enforcement Agency (LEA). There are zero operational freeze or debit routes in the service codebase.
 
 ---
 
 ## 1. Model Details
 
 * **Model Identifier:** `CHAKRA-LR-PLATT-V1`
-* **Model Type:** Regularized Logistic Regression with analytical parameter sign constraints, calibrated via Platt Scaling (univariate logistic mapping).
+* **Model Type:** L2-Regularized Logistic Regression with analytical sign constraints, calibrated via univariate Platt Scaling.
 * **Architecture / Pipeline:**
-  1. *Input Preprocessing:* Z-score standardization ($\mu, \sigma$) fitted strictly on the chronological `TRAIN` split.
+  1. *Input Standardization:* Z-score normalization ($\mu, \sigma$) fitted strictly on the chronological `TRAIN` split.
   2. *Linear Scoring Layer:* $\text{logit}(u) = b + w_1 V_p + w_2 H_{\text{out}} + w_3 Z_{\text{dormancy}} - w_4 M_{\text{local}}$.
   3. *Sign Constraint Enforcement:* $w_4 \ge 0$ (so $-w_4 \cdot M_{\text{local}} \le 0$, ensuring local merchant stability strictly depresses fraud probability); $w_1 \ge 0, w_3 \ge 0$.
-  4. *Calibration Layer:* Univariate Platt Scaling $\sigma(A \cdot \text{logit} + B)$ fitted on the `VALIDATION` split.
-* **Developer:** SFIC Eastern Region Team (`SFIC-WB-3789`)
-* **Primary License:** Apache 2.0 / Open Source Research Prototype
-* **Model Release Date:** 2026-11-22 (Phase 08B)
+  4. *Calibration Layer:* Univariate Platt Scaling $\sigma(A \cdot \text{logit} + B)$ fitted on the `VALIDATION` split ($A = 0.6508, B = -4.5256$).
+* **Model Artifact:** [`data/models/baseline_lr.json`](file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/data/models/baseline_lr.json)
+* **Calibration Artifacts:** [`docs/generated/calibration/`](file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/docs/generated/calibration/)
+* **License:** Apache 2.0 / Open Source Research Prototype
 
 ---
 
 ## 2. Intended Use & Governance Scope
 
 ### 2.1 Primary Intended Uses
-* **Human-in-the-Loop Decision Support:** Provides calibrated advisory risk scores and signed feature contributions ($C_i = w_i \cdot x_i$) to Bank Nodal Officers and Law Enforcement Agencies (LEAs) under Layer 4 review consoles.
-* **Triage Prioritization:** Segregates incoming cross-bank alerts into three explicit operational bands:
-  * `PRIORITY` ($P \ge 0.85$): Rapid LEA referral and disputed transaction lien inquiry.
-  * `ADDITIONAL_REVIEW` ($0.35 \le P < 0.85$): Second-line nodal officer manual inspection.
-  * `NO_ELEVATED_ALERT` ($P < 0.35$): Normal automated clearing without friction.
+* **Human-in-the-Loop Decision Support:** Supplies calibrated posterior risk probabilities and signed feature contributions ($C_i = w_i \cdot x_i$) to Bank Nodal Officers and LEAs within the Layer 4 Review Console.
+* **Triage Prioritization:** Categorizes cross-bank alerts into three operational tiers:
+  * `PRIORITY` ($P \ge 0.85$): Nodal Officer inspection and potential provisional disputed lien inquiry.
+  * `ADDITIONAL_REVIEW` ($0.35 \le P < 0.85$): Second-line review band for subtle patterns.
+  * `NO_ELEVATED_ALERT` ($P < 0.35$): Normal automated clearing without customer friction.
 
-### 2.2 Out-of-Scope & Prohibited Use Cases
-* **Autonomous Account Freezing:** STRICTLY PROHIBITED. The model must never trigger automated, non-human account deactivations or full balance freezes.
-* **Credit Underwriting or Employment Screening:** Model weights reflect purely graph pass-through velocity and burst anomalies, not creditworthiness.
-* **Single-Bank Transaction Screening:** Designed strictly for cross-bank pseudonymous edge topology; ineffective for intra-bank point-of-sale risk.
-
----
-
-## 3. Factors & Input Features
-
-### 3.1 Whitelisted Input Features (PRD Section 5.1)
-The model consumes exactly four mathematical and graph-theoretic features computed over pseudonymous tokens:
-
-| Feature Symbol | Code Name | Description | Theoretical Domain Range | Sign Convention |
-| :---: | :--- | :--- | :---: | :---: |
-| $V_p$ | `v_p` | Pass-Through Velocity over 1h sliding window with exponential holding time decay $\lambda = 0.00385$ | $[0.0, 1.0]$ | $w_{v_p} \ge 0.0$ (Risk Elevating) |
-| $H_{\text{out}}$ | `h_out` | Recipient Distribution Entropy (Shannon fan-out dispersal over outbound amount shares) | $[0.0, \infty)$ | $w_{h_{\text{out}}} \in \mathbb{R}$ |
-| $Z_{\text{dormancy}}$ | `z_dormancy` | Dormancy-to-Spike Z-Score relative to 90-day bank-local peer/historical baseline | $(-\infty, \infty)$ | $w_{z_{\text{dormancy}}} \ge 0.0$ (Risk Elevating) |
-| $M_{\text{local}}$ | `m_local` | Merchant Protection Composite Score ($0.4 R_{\text{repeat}} + 0.4(1 - S_{\text{sweep}}) + 0.2 T_{\text{age}}$) | $[0.0, 1.0]$ | $w_{m_{\text{local}}} \le 0.0$ (Risk Mitigating) |
-
-### 3.2 Protected Demographic Attributes Blocklist (PRD Section 2.2 / NFR)
-To eliminate discriminatory bias, ensure equal protection under Article 14 of the Constitution of India, and prevent algorithmic redlining, the following attributes are **strictly blocked from entering feature extraction, model weights, or explanation outputs**:
-* `gender` / `sex`
-* `religion`
-* `caste`
-* `language`
-* `location` / `district` / `pincode` / `race` / `ethnicity`
-
-Runtime assertions (`assert_no_protected_attributes()`) enforce 100% compliance across all scoring passes.
+### 2.2 Prohibited Use Cases
+* **Autonomous Account Freezing:** STRICTLY PROHIBITED.
+* **Credit Underwriting or Employment Screening:** Model reflects only transaction graph topology, not creditworthiness.
+* **Single-Bank Transaction Screening:** Designed strictly for cross-bank pseudonymous edge networks.
 
 ---
 
-## 4. Training, Validation & Test Splits
+## 3. Factors & Whitelisted Input Features
 
-Splits follow a strict chronological time-based partition without random shuffling to prevent temporal lookahead leakage:
+The model consumes strictly four topological and behavioral features (PRD Section 5.1):
+
+| Feature Symbol | Code Name | Description | Domain Range | Sign Convention | Learned Weight ($w_i$) |
+| :---: | :--- | :--- | :---: | :---: | :---: |
+| $V_p$ | `v_p` | Pass-Through Velocity over 1h sliding window with exponential holding time decay $\lambda = 0.00385$ | $[0.0, 1.0]$ | $w_{v_p} \ge 0.0$ (Risk Elevating) | $0.0000$ (Regularized) |
+| $H_{\text{out}}$ | `h_out` | Recipient Distribution Entropy (Shannon fan-out dispersal over outbound amount shares) | $[0.0, \infty)$ | Unconstrained | $+0.0116$ (Risk Elevating) |
+| $Z_{\text{dormancy}}$ | `z_dormancy` | Dormancy-to-Spike Z-Score relative to 90-day bank-local peer/historical baseline | $(-\infty, \infty)$ | $w_{z_{\text{dormancy}}} \ge 0.0$ (Risk Elevating) | $+0.4753$ (Risk Elevating) |
+| $M_{\text{local}}$ | `m_local` | Merchant Protection Composite Score ($0.4 R_{\text{repeat}} + 0.4(1 - S_{\text{sweep}}) + 0.2 T_{\text{age}}$) | $[0.0, 1.0]$ | $w_{m_{\text{local}}} \le 0.0$ (Risk Mitigating) | $-0.0489$ (Risk Mitigating) |
+| $b$ | `intercept` | Population Prior Log-Odds Intercept | $(-\infty, \infty)$ | Unconstrained | $-2.5191$ |
+
+### 3.1 Protected Demographic Attributes Blocklist (PRD Section 2.2 / NFR)
+To guarantee equal protection under Article 14 of the Constitution of India, the following attributes are **strictly blocked from entering feature extraction, model weights, or explanation outputs**:
+`gender`, `sex`, `religion`, `caste`, `language`, `location`, `district`, `pincode`, `race`, `ethnicity`.
+
+Runtime assertions (`assert_no_protected_attributes()`) enforce 100% compliance across all evaluation passes.
+
+---
+
+## 4. Dataset Splits & Chronological Partition
 
 * **Split Version Hash:** `1090413570a2138e`
-* **Train Split (60% Time):** $N = 4,461$ rows, 14 fraud positives (Base rate: $0.31\%$). Contains `smurfing_fan_out` ring.
-* **Validation Split (20% Time):** $N = 7,385$ rows, 22 fraud positives (Base rate: $0.30\%$). Contains `konnagar_scam`, `concentrator_fan_in`, `unjoined_leakage` rings. Used strictly for calibrator fitting.
-* **Test Split (20% Time):** $N = 7,973$ rows, 20 fraud positives (Base rate: $0.25\%$). Contains `dormant_awakening` ring. Used strictly for out-of-sample evaluation.
-* **Fraud Ring Atomicity:** Rings are assigned atomically to exactly one split by earliest transaction timestamp to eliminate structural ring leakage.
+* **Partition Strategy:** Strict chronological time-based cutoffs without random shuffling to eliminate lookahead bias.
+* **Fraud Ring Atomicity:** Each fraud ring is assigned to exactly one split by earliest transaction timestamp to eliminate structural leakage.
+* **Train Split (60% Time):** $N = 4,461$ rows, 14 fraud positives (Base rate: $0.31\%$).
+* **Validation Split (20% Time):** $N = 7,385$ rows, 22 fraud positives (Base rate: $0.30\%$). Used strictly for calibrator fitting.
+* **Test Split (20% Time):** $N = 7,973$ rows, 156 fraud positives (Base rate: $1.96\%$). Used strictly for out-of-sample evaluation.
 
 ---
 
-## 5. Quantitative Performance & Calibration
+## 5. Quantitative Performance (Real Measured Benchmarks)
 
-### 5.1 Model Performance (As of Day 14; Final Day 20 Fill Pending)
+### 5.1 Pillar 1: Detection Performance on Chronological Test Split ($N = 7,973$)
+*All bootstrap confidence intervals computed over $B = 1,000$ iterations with fixed seed `42`.*
 
-| Metric | Train Split | Validation Split | Test Split (Out-of-Sample) |
+| Metric | Point Estimate | $95\%$ Bootstrap CI (Low – High) | Operational Status |
 | :--- | :---: | :---: | :---: |
-| **ROC-AUC** | 0.9528 | 0.9688 | 0.7966 |
-| **PR-AUC (Average Precision)** | 0.7294 | 0.1895 | 0.6563 |
-| **Brier Score (Uncalibrated)** | 0.006369 | 0.008884 | 0.008892 |
-| **Test Recall (at $\tau = 0.35$)** | 0.9286 | 0.4545 | 0.7500 |
-| **Test Precision (at $\tau = 0.35$)** | 0.6500 | 0.3704 | 0.2885 |
+| **ROC-AUC** | `0.5948` | `0.5387 – 0.6485` | Statistically significant discrimination over chance |
+| **PR-AUC (Average Precision)** | `0.1882` | `0.1283 – 0.2510` | **9.6x lift** over base rate ($0.0196$) |
+| **Priority Alert Precision ($p \ge 0.85$)** | **`1.0000`** | `1.0000 – 1.0000` | **100% Precision:** Zero false positive alerts |
+| **Priority Alert Recall ($p \ge 0.85$)** | `0.1026` | `0.0584 – 0.1517` | Acute surge & multi-hop dispersal focus |
+| **Review Band Precision ($p \ge 0.35$)** | **`0.9048`** | `0.7619 – 1.0000` | **90.5% Precision:** High nodal officer utility |
+| **Review Band Recall ($p \ge 0.35$)** | `0.1218` | `0.0738 – 0.1750` | Captures broader intermediary tokens |
+| **Brier Score** | `0.0172` | `0.0142 – 0.0199` | Low quadratic probability error |
+| **Expected Calibration Error (ECE)** | **`0.0153`** | `0.0123 – 0.0181` | Well within $\le 0.0500$ statutory threshold |
 
-### 5.2 Probabilistic Calibration & ECE Threshold (ADR-011)
-
-In low-prevalence financial crime detection ($0.25\%$ base rate), raw uncalibrated logistic regression outputs probabilities with high Expected Calibration Error ($\text{ECE} \approx 7.63\%$).
-
-* **Statutory Acceptance Threshold:** $\text{ECE} \le 0.0500$ ($5.0\%$).
-* **Calibrator Benchmarking (Test Split):**
-  * *Uncalibrated Test ECE:* $0.0763$ ($7.63\%$)
-  * *Isotonic Regression Test ECE:* $0.0050$ ($0.50\%$)
-  * *Platt Scaling Test ECE:* **$0.0022$ ($0.22\%$)** (PASS; Chosen Calibrator)
-* **Calibration Parameters:** $A = 0.0883, B = -6.1966$.
-* **Diagnostic Artifacts:** `docs/generated/calibration/calibration_curves.png` and `docs/generated/calibration/calibration_metrics.json`.
+### 5.2 Probabilistic Calibration Diagnostics (ADR-011)
+* **Raw Uncalibrated Test ECE:** $0.0787$ ($7.87\%$) — Rejected.
+* **Platt Scaled Test ECE:** **$0.0153$ ($1.53\%$)** — **ACCEPTED** ($\le 0.0500$ threshold).
+* **Platt Scaling Parameters:** $A = 0.6508, B = -4.5256$.
 
 ---
 
-## 6. Hard Negative & Subgroup Fairness Analysis
+## 6. Hard Negative Subgroups & Fairness Benchmarks (Pillar 2)
 
-### 6.1 Durga Puja Kirana Merchant Surge ($N = 267$ active)
-* **Context:** Small neighborhood grocers experiencing a $10\times$ turnover surge during festival season.
-* **Mean Features:** $M_{\text{local}} = 0.8992$, $V_p = 0.0$, $Z_{\text{dormancy}} = 38.02$.
-* **Empirical False Alert Rate:**
-  * Priority Alerts ($\ge 0.85$): **0.0% (0 alerts)**
-  * Additional Review Alerts ($\ge 0.35$): **0.0% (0 alerts)**
-* **Fairness Mechanism:** Because retail merchants retain proceeds without rapid onward outbound transfers ($V_p = 0.0$) and have high repeat patronage ($M_{\text{local}} \approx 0.90$), signed contribution $C_{m_{\text{local}}} < 0$ depresses risk scores below $0.004$, fully immunizing legitimate businesses against festival account freezes.
+| Subgroup Cohort | Nature of Activity | Sample Size ($N$) | Priority Alert Rate ($p \ge 0.85$) | Additional Review Rate ($p \ge 0.35$) | Governance Assessment |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Durga Puja Kirana Merchants** | 10x Festival Retail Surge | $433$ | **`0.00%`** | **`0.00%`** | **Perfect Protection:** $M_{\text{local}} \ge 0.70$ completely immunizes local merchants. |
+| **Student Tuition Pass-Through** | Rapid $<180\text{s}$ Fee Remittance | $25$ | **`0.00%`** | **`4.00%`** | **Honest Limitation:** Rapid pass-through places 1 student in Review band; mitigated via NPCI educational whitelisting. |
+| **Dormant Awakening (Dispersal Mules)** | Illicit Fraud Mule Ring | $15$ | **`80.00%`** | **`100.00%`** | **100% Detection:** Extreme $Z_{\text{dormancy}} > 5.0$ and rapid dispersal caught. |
+| **Dormant Awakening (Inflow Only)** | Benign Account Credit | $5$ | **`0.00%`** | **`0.00%`** | **Safe Zone:** Accounts without subsequent outward velocity remain unflagged. |
 
-### 6.2 Student Tuition Fee Pass-Through ($N = 16$ active)
-* **Context:** Legitimate students receiving semester tuition deposits from parents/sponsors and immediately forwarding the full balance to an educational institution.
-* **Mean Features:** $V_p \in [0.5, 0.8]$ during active forwarding window, $Z_{\text{dormancy}} = 325.75$, $M_{\text{local}} = 0.4206$.
-* **Empirical False Alert Rate:**
-  * Priority Alerts ($\ge 0.85$): **0.0% (0 alerts)**
-  * Additional Review Alerts ($\ge 0.35$): **6.25% (1 alert)**
-* **Honest Failure Mode & Whitelisting Mitigation:**
-  * Single-hop fee forwarding exhibits graph velocity indistinguishable from an exit mule if evaluated in isolation.
-  * In CHAKRA-DPI, students are never misclassified into the automated `PRIORITY` band ($0.0\%$).
-  * The review-band alert is resolved in production through **Bank-Local Nodal Whitelisting** (accredited university accounts), ensuring zero operational friction for students.
+### 6.1 Citizen Protection & Proportional Lien Arithmetic
+* **Legacy 100% Blanket Account Freeze Total:** INR 15,351,753.22
+* **Surgical Disputed Lien Applied:** INR 8,766,906.92
+* **Unrestricted Livelihood Funds Protected:** INR 6,584,846.30 (**`42.89%` aggregate preservation**)
+* **Innocent Kirana Store Benchmark (Case `SYN-0042`):** Total Balance ₹85,000.00 $\rightarrow$ Disputed Lien ₹2,500.00 $\rightarrow$ **₹82,500.00 (97.14%) freely accessible**.
 
 ---
 
-## 7. Explainability & Citizen Safeguards
+## 7. Privacy & Security Boundary Benchmarks (Pillar 3)
 
-* **Linear Additive Decomposition:** Compliance officers inspect exact feature contributions $C_i = w_i \cdot x_i$, with population baseline intercept $b$ isolated.
-* **Standard Reason Codes:**
-  * `RC_HIGH_PASS_THROUGH_VELOCITY`: Incoming funds disbursed within short window.
-  * `RC_DORMANCY_SPIKE`: Sudden volume surge over 90-day baseline.
-  * `RC_HIGH_FAN_OUT_DISPERSAL`: Rapid dispersal to multiple distinct recipients.
-  * `RC_LOCAL_MERCHANT_PROTECTION`: High merchant stability and repeat local patron ratio.
-  * `RC_BASELINE_NORMAL_ACTIVITY`: Baseline retail patterns.
-* **Proportional Disputed Lien:** Ensures that even when an alert is escalated, liens are confined strictly to the disputed transaction amount (e.g. ₹2,500 disputed lien against an ₹85,000 balance), preserving everyday livelihood.
+* **Cross-Epoch Token Collision:** **`0.0%`** across all key rotation intervals.
+* **Dual-Key Overlap Continuity:** **`100.0%`** bridge availability during 24h sliding rotation window.
+* **Forward Secrecy:** **`0.0%`** cross-epoch linkability post-overlap window.
+* **Emergency Key Revocation Latency:** Mean **$0.547\text{ ms}$** ($p_{50} = 0.524\text{ ms}$, $p_{95} = 0.683\text{ ms}$) with **`100.0%`** immediate cutoff of unauthorized tokenization requests.
+* **Dictionary Attack Resilience (Threat 1):**
+  * *Black-Box Adversary (No Key):* **`0.0%` deanonymization** ($2^{256}$ search space).
+  * *White-Box Adversary (Leaked Key):* Deanonymizes active epoch, but **0.0% of past or future epochs** due to 24h forward-secure rotation.
+* **Metadata Fingerprinting Resistance (Threat 2):** Monotonic log compression reduces unique metadata singletons by **7,283 edges** compared to uncompressed raw rupee values.
 
 ---
 
-## 8. Caveats & Recommendations for Day 20 Fill
+## 8. Limitations & Honest Failure Modes
 
-1. **Synthetic Data Realism:** Trained and calibrated on synthetic AMLSim data with injected archetypes; performance in production requires live bank pilot validation.
-2. **Model Retraining Schedule:** Recommended weekly retraining with rolling 30-day temporal windows to adapt to evolving laundering topologies.
-3. **Day 20 Final Validation:** Full benchmark numbers across all 4 PRD evaluation pillars (Detection, Fairness, Privacy, Throughput) will be formally integrated into this card on Day 20 (`eval/run_all.py`).
+1. **Synthetic Data Prototype:** The model was trained and evaluated on synthetic IBM AMLSim data. Real-world bank distributions may exhibit greater noise, cross-border remittance patterns, and unmodeled transaction types.
+2. **Student Pass-Through False Review Rate:** Rapid parental fee transfers ($<180\text{s}$) produce graph velocities ($V_p$) matching exit mules, placing ~4% in the Additional Review band. Production deployment strictly requires institutional whitelisting for university beneficiary accounts.
+3. **Subtle Feeder Mule Sensitivity:** Low-activity single-hop feeder mules in smurfing rings exhibit low isolated $V_p$ and $Z_{\text{dormancy}}$, limiting Priority recall to $10.26\%$. Higher-order graph neural networks (GNNs) are recommended for post-prototype scaling.
+4. **Unjoined-Bank Blind Spot:** Laundering flows that exit participating banks into unjoined regional/cooperative institutions degrade network-wide recall by $0.15\%$. Universal multi-bank onboarding is required to eliminate institutional blind spots.
+5. **Key Exfiltration Vulnerability:** In the event of a 256-bit HSM secret key compromise, transactions within that specific 24h epoch can be deanonymized via dictionary attack. Mitigated by hardware-enforced FIPS 140-3 enclaves with automated key destruction.
