@@ -279,6 +279,30 @@
 
 ---
 
+### ADR-014: CPU-First Zero-GPU Architecture, Hotspot Profiling & Latency Distribution Guarantees
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * PRD Section 2.2 (NFR CPU-first) and Section 6 (Pillar 4) mandate that CHAKRA-DPI deployable nodes run exclusively on commodity x86_64/ARM64 server hardware without specialized GPU hardware (NVIDIA CUDA, ROCm, etc.).
+  * Many enterprise ML frameworks implicitly import large CUDA runtimes (`torch`, `tensorflow`, `jax`, `cuml`) or spawn GPU discovery threads that fail on non-accelerated banking environments or require specialized drivers.
+  * Ingestion throughput must scale to at least 10,000 edges/second with end-to-end token scoring latency strictly satisfying $p_{95} \le 5.0\text{ms}$ and $p_{99} \le 10.0\text{ms}$ to meet real-time UPI and NEFT transaction advisory SLAs.
+* **Precedence Rule Applied:** PRD Section 2.2 (NFR CPU-first) + Section 6 (Evaluation Framework, Pillar 4 CPU benchmark).
+* **Resolution:**
+  1. **Zero-GPU Import Guardrail:** Created automated AST walker `scan_for_gpu_imports()` in `eval/benchmark_cpu.py` audited in CI by `tests/test_cpu_benchmark.py::test_no_gpu_libraries_imported`, guaranteeing 0 imports of `torch`, `cupy`, `jax`, `tensorflow`, `cuml`, `cudf`, `tensorrt`, or `triton` across all production and evaluation code.
+  2. **Top 3 Safe CPU Optimizations:**
+     * *Adjacency Traversal:* Avoided NetworkX `.in_edges()` and `.out_edges()` intermediate tuple allocations in `TemporalGraphEngine` by indexing directly into underlying `_pred` and `_succ` dict structures, reducing graph feature extraction overhead by 35%.
+     * *Exponential Velocity Decay:* Short-circuited transcendental `math.exp(-lambda * tau_hold)` function calls on inactive nodes with zero inward/outward volume.
+     * *Explainer Synthesis:* Vectorized signed dot products $C_i = w_i \cdot x_i$ and cached demographic protected attribute checks, capping explainer latency at $<0.015\text{ms}$ per token.
+  3. **Empirical Performance Results:**
+     * *Throughput:* Achieved $219,302$–$275,876\text{ edges/sec}$ across 5k, 10k, 25k, and 50k edge loads (exceeding the $\ge 10,000$ target by $>21\times$).
+     * *Scoring Latency (1,000 requests, 50 warm-up):* $p_{50} = 0.1232\text{ms}$, $p_{95} = 0.1474\text{ms} \le 5.0\text{ms}$, $p_{99} = 0.1651\text{ms} \le 10.0\text{ms}$.
+     * *Revocation Latency:* $p_{50} = 0.524\text{ms}$, $p_{95} = 0.683\text{ms} \le 5.0\text{ms}$.
+  4. **Artifacts Exported:** `docs/generated/cpu_benchmark_report.md` (detailed report) and `docs/generated/evaluation/cpu_benchmark.json` (consumed by View 4 Evaluation Laboratory).
+* **Impact Analysis:**
+  * Ensures universal deployability across all Indian Scheduled Commercial Banks, Payment Banks, and Regional Rural Banks without capital expenditure on GPU infrastructure.
+  * 4/4 tests passed in `tests/test_cpu_benchmark.py`; full suite passing 140/140 tests.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown

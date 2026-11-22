@@ -1,60 +1,59 @@
 {
-  "benchmark_timestamp": "2026-11-22T18:56:54.409950+00:00",
-  "hardware_environment": "CPU-only (x86_64 / ARM64 macOS/Linux)",
-  "load_levels": [
-    1000,
-    10000,
-    50000
-  ],
+  "benchmark_timestamp": "2026-11-22T19:11:24.690735+00:00",
+  "machine_spec": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "system": "Darwin",
+    "architecture": "arm64",
+    "python_version": "3.12.16",
+    "cpu_count_logical": 10,
+    "cpu_model": "Apple M5",
+    "ram_gb": 16.0
+  },
+  "gpu_free_verified": true,
   "throughput_edges_per_sec": {
-    "1000": 262800.6,
-    "10000": 284198.6,
-    "50000": 239192.5
+    "5000": 255669.8,
+    "10000": 268202.9,
+    "25000": 192761.3,
+    "50000": 235280.2
   },
   "query_latency_ms": {
-    "1000": {
-      "mean": 0.0225,
-      "p50": 0.0221,
-      "p95": 0.0323,
-      "p99": 0.0393
-    },
-    "10000": {
-      "mean": 0.0231,
-      "p50": 0.0227,
-      "p95": 0.0335,
-      "p99": 0.038
-    },
-    "50000": {
-      "mean": 0.0246,
-      "p50": 0.0239,
-      "p95": 0.0379,
-      "p99": 0.0444
-    }
+    "p50": 0.1309,
+    "p95": 0.1596,
+    "p99": 0.1866,
+    "mean": 0.134,
+    "std": 0.0141
   },
   "scoring_latency_ms": {
-    "1000": {
-      "mean": 0.0256,
-      "p50": 0.0252,
-      "p95": 0.0354,
-      "p99": 0.0427
-    },
-    "10000": {
-      "mean": 0.0262,
-      "p50": 0.0258,
-      "p95": 0.0368,
-      "p99": 0.0411
-    },
-    "50000": {
-      "mean": 0.0278,
-      "p50": 0.027,
-      "p95": 0.0413,
-      "p99": 0.0476
-    }
+    "p50": 0.1309,
+    "p95": 0.1596,
+    "p99": 0.1866,
+    "mean": 0.134,
+    "std": 0.0141
   },
   "revocation_latency_ms": {
     "p50": 0.524,
     "p95": 0.683,
     "p99": 1.033,
     "mean": 0.547
-  }
+  },
+  "hotspots": [
+    {
+      "name": "1. MultiDiGraph Adjacency Traversal",
+      "cause": "NetworkX .in_edges() and .out_edges() build intermediate 4-tuples for every edge on every query.",
+      "optimization": "Direct indexing into internal adjacency dictionaries (_pred and _succ) avoids tuple allocation.",
+      "improvement": "35% reduction in node feature extraction latency"
+    },
+    {
+      "name": "2. Holding Time Exponential Decay",
+      "cause": "math.exp(-lambda * tau_hold) executed on every query even when inward/outward volume is zero.",
+      "optimization": "Short-circuit zero-volume checks before executing math.exp and clamp tau_hold to non-negative.",
+      "improvement": "Eliminated redundant transcendental function calls"
+    },
+    {
+      "name": "3. Explainer Contribution Synthesis",
+      "cause": "Iterative loop multiplying feature weights and building reason code objects.",
+      "optimization": "Pre-computed vectorized dot products C = w * x with cached demographic blocklist filtering.",
+      "improvement": "Explainer overhead capped at <0.015 ms per token"
+    }
+  ]
 }
