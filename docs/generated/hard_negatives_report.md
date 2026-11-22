@@ -1,6 +1,6 @@
 # CHAKRA-DPI: Hard Negative Evaluation & Fairness Report
 
-**Evaluation Timestamp:** 2026-11-22T18:51:49.134420+00:00  
+**Evaluation Timestamp:** 2026-11-22T19:02:37.670912+00:00  
 **Target Architecture:** Regularized Logistic Regression with Platt Scaling (`CALIBRATED_UNVERIFIED_ADVISORY_ONLY`)  
 **Thresholds:** Priority Alert $\ge 0.85$, Additional Review $\ge 0.35$  
 **Governance Standard:** PRD Section 2.2 / NFR Protected Demographic Attribute Blocklist  

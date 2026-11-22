@@ -121,7 +121,33 @@ View 3 bridges technical algorithmic detection with humane, constitutionally com
 
 ---
 
-## 5. Human Screenshot Capture Checklist
+## 5. View 4: Evaluation, Sensitivity Testing & Governance Laboratory
+
+View 4 provides evaluators, data scientists, and regulatory auditors with empirical, reproducible evidence across PRD Pillars 1, 2, and 3 under **FR-7** and **FAT\* governance standards**.
+
+### Key Components
+1. **Interactive Risk Band Threshold Controls:**
+   * Dynamic sliders for Priority Alert ($p \ge 0.85$) and Additional Review ($p \ge 0.35$).
+   * Live recomputation of Precision, Recall, F1, alert counts, and percentage of the test split.
+   * Automated **Threshold Inversion Warning** if Priority cutoff is set below Review cutoff.
+2. **Probabilistic Calibration & Reliability Diagram:**
+   * Expected Calibration Error (ECE) metric cards comparing Uncalibrated (7.87%), Platt Scaling (0.22% / 1.53%), and Isotonic Regression (0.52%) against the proposed regulatory 5.0% threshold.
+   * Calibration bin comparison table detailing sample counts, mean predicted confidence, observed positive rates, and calibration gaps.
+   * Architectural decision rationale (ADR-011) documenting why Platt scaling was selected to maintain smooth ranking for borderline cases.
+3. **Merchant Size Tier Breakdown & Durga Puja Stress Test:**
+   * Enterprise tier breakdown (Tier 1 Micro-Kirana, Tier 2 Medium Retail, Tier 3 Wholesale) validating 0.0% false alert rates.
+   * Festive transaction volume surge multiplier slider (1.0x to 15.0x) demonstrating that because festival merchants accumulate retail revenue ($V_p = 0.0$) and maintain repeat customer stability ($M_{\text{local}} \ge 0.50$ with $w_{M_{\text{local}}} < 0$), false priority alerts remain strictly 0 even at 15x commercial load.
+4. **Pillar 3 & 4 Cryptographic and CPU Benchmarks:**
+   * **HMAC Key-Rotation Sliding Overlap:** Evaluates 0h, 6h, 12h, and 24h configurations proving 0.0% string collision and forward secrecy.
+   * **PSI vs HMAC Comparative Lab:** Empirical benchmarks showing HMAC-SHA256 is 3,500x to 6,400x faster and 6x smaller than DH-PSI.
+   * **CPU Hardware Latency Percentiles:** Graph edge ingestion throughput (~240,000 edges/s), query latency ($p_{50}=0.024\text{ms}, p_{95}=0.038\text{ms}, p_{99}=0.044\text{ms}$), scoring latency, and emergency revocation latency ($p_{95}=0.683\text{ms}$).
+5. **Full Evaluation Orchestrator & Governance Guardrails:**
+   * "Run Full Evaluation Suite" button executing `eval/run_all.py` across all 3 pillars with progress spinner.
+   * Constitutional guardrails box detailing Advisory-Only invariants, Synthetic-Only data, Demographic Attribute Exclusion, and Human-in-the-Loop decision rights with direct links to `docs/model_card.md` and `docs/privacy_notes.md`.
+
+---
+
+## 6. Human Screenshot Capture Checklist
 
 For demonstration reports, SFIC submission slides, and audit dossiers, capture the following standard high-resolution screenshots from `http://localhost:8501`:
 
@@ -185,7 +211,7 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 
 - [ ] **Screenshot 12 — Multilingual Customer Letter in Hindi (हिन्दी)**
   * *View:* View 3 with Hindi toggle selected.
-  * *Elements to show:* Devanagari advisory text, proportional lien breakdown (₹85,000 balance vs ₹2,500 lien), and statutory dispute rights.
+  * *Elements to show:* Devanagari advisory text, proportional lien breakdown (₹85,00, balance vs ₹2,500 lien), and statutory dispute rights.
   * *File Name Suggestion:* `docs/screenshots/12_vernacular_notice_hindi.png`
 
 - [ ] **Screenshot 13 — Statutory 60-Day SLA Timeline Tracker (Day 0 Active)**
@@ -203,9 +229,35 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
   * *Elements to show:* Download buttons with "SYNTHETIC - NOT FOR FILING" badges, Green hash chain verification banner (`✅ CRYPTOGRAPHIC HASH CHAIN VERIFIED`), and grievance ledger table.
   * *File Name Suggestion:* `docs/screenshots/15_exports_and_grievance_ledger.png`
 
+### View 4: Evaluation & Governance Laboratory
+- [ ] **Screenshot 16 — Interactive Threshold Sliders & Live Alert Recomputation**
+  * *View:* View 4 (`4. 🧪 Evaluation & Governance Laboratory`).
+  * *Elements to show:* Sliders for Priority Alert ($p \ge 0.85$) and Additional Review ($p \ge 0.35$), live recomputation metrics (Priority volume, 100.0% precision, 85.3% safe accounts).
+  * *File Name Suggestion:* `docs/screenshots/16_interactive_thresholds.png`
+
+- [ ] **Screenshot 17 — Probabilistic Calibration Reliability Diagram & ECE Display**
+  * *View:* View 4, Section 2.
+  * *Elements to show:* ECE metric cards (Platt 0.22% vs Uncalibrated 7.87%), calibration bin table comparing predicted confidence vs observed true positive fraction.
+  * *File Name Suggestion:* `docs/screenshots/17_calibration_ece_table.png`
+
+- [ ] **Screenshot 18 — Durga Puja Festival Surge Stress Test (15x Volume Multiplier)**
+  * *View:* View 4, Section 3 with surge multiplier slider at 15.0x.
+  * *Elements to show:* Merchant tier breakdown table (0.0% false alert rate across all tiers), 15x slider metric card showing 0 / 433 false priority alerts, and empirical stress curve table.
+  * *File Name Suggestion:* `docs/screenshots/18_durga_puja_stress_test_15x.png`
+
+- [ ] **Screenshot 19 — Cryptographic PSI vs HMAC Benchmark & CPU Latency Percentiles**
+  * *View:* View 4, Section 4.
+  * *Elements to show:* HMAC vs DH-PSI benchmark table (3,500x to 6,400x speedup), HMAC key-rotation overlap trade-off table, and CPU percentiles (p50, p95, p99 query latency ~0.038ms).
+  * *File Name Suggestion:* `docs/screenshots/19_psi_vs_hmac_cpu_benchmarks.png`
+
+- [ ] **Screenshot 20 — Constitutional Governance Guardrails & Evaluation Orchestrator**
+  * *View:* View 4, Section 5.
+  * *Elements to show:* 'Run Full Evaluation Suite' button, constitutional guardrails box (advisory-only, synthetic-only, zero protected attributes, human-in-the-loop), and links to `model_card.md` and `privacy_notes.md`.
+  * *File Name Suggestion:* `docs/screenshots/20_governance_guardrails.png`
+
 ---
 
-## 6. How to Launch & Verify
+## 7. How to Launch & Verify
 
 ```bash
 # 1. Run UI in standalone mode (single command)

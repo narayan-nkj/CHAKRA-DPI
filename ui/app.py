@@ -18,6 +18,7 @@ from ui.data_service import DataService
 from ui.views.view1_privacy import render_view1
 from ui.views.view2_war_room import render_view2
 from ui.views.view3_notices import render_view3
+from ui.views.view4_eval_lab import render_view4
 
 # Initialize session state variables
 if "view1_scenario_selector" not in st.session_state:
@@ -173,15 +174,4 @@ elif active_view.startswith("3."):
     render_view3(data_service)
 
 elif active_view.startswith("4."):
-    st.markdown("""
-    <div style="margin-bottom: 24px;">
-        <h2 style="margin: 0; color: #0F172A; font-size: 26px; font-weight: 700;">
-            🧪 Evaluation & Governance Laboratory
-        </h2>
-        <p style="margin: 4px 0 0 0; color: #475569; font-size: 15px;">
-            Empirical validation metrics across PRD Pillars 1, 2, and 3: Detection, Fairness, and Privacy.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.info("📌 **Scheduled for Phase 18 (Day 24):** Interactive threshold controls ($p \\ge 0.85$), Platt/Isotonic calibration curves, Durga Puja stress tests (0.0% false priority alerts), and emergency revocation latency monitors.")
+    render_view4(data_service)

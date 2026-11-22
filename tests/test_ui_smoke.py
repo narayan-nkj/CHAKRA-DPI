@@ -376,3 +376,151 @@ def test_ui_view3_grievance_submission_and_hash_chain():
     success_text = " ".join(s.value for s in at.success)
     assert "DISAGREEMENT COMMITTED TO AUDIT LEDGER" in success_text
 
+
+def test_ui_view4_loads_and_governance_panel():
+    """Verify View 4 loads cleanly with all constitutional governance guardrails and links."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 4
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("4. 🧪 Evaluation & Governance Laboratory").run()
+    assert not at.exception
+
+    # Verify persistent banner remains
+    md_text = " ".join(md.value for md in at.markdown)
+    assert "ADVISORY ONLY - SYNTHETIC DATA" in md_text
+
+    # Verify governance guardrails are enumerated
+    assert "Constitutional Governance Guardrails" in md_text
+    assert "Advisory Only (No Automated Action)" in md_text
+    assert "Zero Real Citizen Data (Synthetic Only)" in md_text
+    assert "No Protected Demographic Attributes" in md_text
+    assert "Human-in-the-Loop Safeguards" in md_text
+    assert "model_card.md" in md_text
+    assert "privacy_notes.md" in md_text
+
+
+def test_ui_view4_interactive_thresholds_and_inversion_warning():
+    """Verify interactive threshold controls recompute metrics live and warn on inversion."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 4
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("4. 🧪 Evaluation & Governance Laboratory").run()
+    assert not at.exception
+
+    # Locate threshold sliders
+    pri_slider = at.slider(key="view4_priority_slider")
+    rev_slider = at.slider(key="view4_review_slider")
+    assert pri_slider is not None
+    assert rev_slider is not None
+
+    # Normal thresholds: priority = 0.85, review = 0.35
+    metrics = {m.label: m.value for m in at.metric}
+    assert "Priority Alert Volume" in metrics
+    assert "Priority Precision" in metrics
+    assert "Safe Accounts (No Alert)" in metrics
+    # Priority precision at 0.85 should be 100.0%
+    assert metrics["Priority Precision"] == "100.0%"
+
+    # Trigger threshold inversion: priority = 0.50, review = 0.70
+    pri_slider.set_value(0.50)
+    rev_slider.set_value(0.70).run()
+    assert not at.exception
+
+    # Verify threshold inversion warning banner appeared
+    assert len(at.error) > 0
+    error_text = " ".join(e.value for e in at.error)
+    assert "THRESHOLD INVERSION WARNING" in error_text
+
+
+def test_ui_view4_calibration_metrics_and_diagram():
+    """Verify reliability diagram and ECE values for Platt vs Isotonic vs Uncalibrated."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 4
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("4. 🧪 Evaluation & Governance Laboratory").run()
+    assert not at.exception
+
+    metrics = {m.label: m.value for m in at.metric}
+    assert "Raw Uncalibrated ECE" in metrics
+    assert "Platt Scaled ECE (Chosen)" in metrics
+    assert "Isotonic Regression ECE" in metrics
+    assert "Brier Score (Platt)" in metrics
+
+    # Platt ECE should be <= 5.0%
+    platt_val = float(metrics["Platt Scaled ECE (Chosen)"].rstrip("%"))
+    assert platt_val <= 5.0
+    assert float(metrics["Raw Uncalibrated ECE"].rstrip("%")) > 5.0
+
+
+def test_ui_view4_durga_puja_stress_test():
+    """Verify merchant tier breakdown and festival volume stress test slider up to 15x."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 4
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("4. 🧪 Evaluation & Governance Laboratory").run()
+    assert not at.exception
+
+    puja_slider = at.slider(key="view4_puja_mult_slider")
+    assert puja_slider is not None
+
+    # Test baseline 1x surge
+    metrics = {m.label: m.value for m in at.metric}
+    assert "False Priority Alerts at 1.0x Surge" in metrics
+    assert metrics["False Priority Alerts at 1.0x Surge"] == "0 / 433"
+
+    # Fast forward to 15x festival commercial surge
+    puja_slider.set_value(15.0).run()
+    assert not at.exception
+
+    metrics_15x = {m.label: m.value for m in at.metric}
+    assert "False Priority Alerts at 15.0x Surge" in metrics_15x
+    assert metrics_15x["False Priority Alerts at 15.0x Surge"] == "0 / 433"
+
+
+def test_ui_view4_crypto_and_cpu_benchmarks():
+    """Verify HMAC overlap trade-off, PSI vs HMAC table, and CPU percentiles display."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 4
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("4. 🧪 Evaluation & Governance Laboratory").run()
+    assert not at.exception
+
+    md_text = " ".join(md.value for md in at.markdown)
+    assert "HMAC Key-Rotation Sliding Overlap Trade-Off" in md_text
+    assert "Comparative Compute Lab: HMAC-SHA256 vs DH-PSI" in md_text
+    assert "CPU Hardware Latency & Throughput Percentiles" in md_text
+
+    # Verify CPU percentiles cards
+    metrics = {m.label: m.value for m in at.metric}
+    assert "Ingestion Throughput (50k Load)" in metrics
+    assert "Node Query Latency (p95)" in metrics
+    assert "End-to-End Scoring Latency (p95)" in metrics
+    assert "Emergency Revocation Latency (p95)" in metrics
+
+
+def test_ui_view4_run_evaluation_button():
+    """Verify evaluation orchestrator button is wired and present on View 4."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 4
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("4. 🧪 Evaluation & Governance Laboratory").run()
+    assert not at.exception
+
+    # Locate run evaluation button
+    run_btn = at.button(key="view4_run_eval_btn")
+    assert run_btn is not None
+    assert "Run Full Evaluation Suite" in run_btn.label
+
+
