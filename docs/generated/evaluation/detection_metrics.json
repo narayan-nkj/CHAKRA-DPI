@@ -1,0 +1,123 @@
+{
+  "evaluation_pillar": "Pillar 1: Detection Performance",
+  "evaluated_at": "2026-11-22T17:07:29.281587+00:00",
+  "model_version": "1.0.0",
+  "test_split_metrics": {
+    "point_estimates": {
+      "n_samples": 7973.0,
+      "n_positives": 156.0,
+      "prevalence": 0.01956603536937163,
+      "roc_auc": 0.5948,
+      "pr_auc": 0.1882,
+      "precision_priority": 1.0,
+      "recall_priority": 0.1026,
+      "f1_priority": 0.186,
+      "precision_review": 0.9048,
+      "recall_review": 0.1218,
+      "f1_review": 0.2147,
+      "brier_score": 0.017174,
+      "log_loss": 0.106012,
+      "ece": 0.01529,
+      "mce": 0.853264
+    },
+    "bootstrap_ci_95": {
+      "roc_auc": {
+        "low": 0.5387,
+        "high": 0.6485,
+        "median": 0.5938
+      },
+      "pr_auc": {
+        "low": 0.1283,
+        "high": 0.251,
+        "median": 0.1889
+      },
+      "precision_priority": {
+        "low": 1.0,
+        "high": 1.0,
+        "median": 1.0
+      },
+      "recall_priority": {
+        "low": 0.0584,
+        "high": 0.1517,
+        "median": 0.1037
+      },
+      "f1_priority": {
+        "low": 0.1104,
+        "high": 0.2635,
+        "median": 0.1878
+      },
+      "precision_review": {
+        "low": 0.7619,
+        "high": 1.0,
+        "median": 0.9137
+      },
+      "recall_review": {
+        "low": 0.0738,
+        "high": 0.175,
+        "median": 0.1214
+      },
+      "f1_review": {
+        "low": 0.1364,
+        "high": 0.2945,
+        "median": 0.2141
+      },
+      "ece": {
+        "low": 0.0123,
+        "high": 0.0181,
+        "median": 0.0153
+      },
+      "brier_score": {
+        "low": 0.0142,
+        "high": 0.0199,
+        "median": 0.0172
+      }
+    },
+    "n_bootstraps": 1000,
+    "seed": 42
+  },
+  "unjoined_bank_comparison": {
+    "participating_banks_only": {
+      "banks": [
+        "BANK_A",
+        "BANK_B",
+        "BANK_C"
+      ],
+      "n_samples": 7973.0,
+      "n_positives": 156.0,
+      "roc_auc": 0.5948,
+      "pr_auc": 0.1882,
+      "recall_priority": 0.1026,
+      "recall_review": 0.1218,
+      "precision_priority": 1.0,
+      "f1_priority": 0.186,
+      "ece": 0.01529
+    },
+    "network_wide_including_unjoined": {
+      "banks": [
+        "BANK_A",
+        "BANK_B",
+        "BANK_C",
+        "BANK_D",
+        "BANK_E"
+      ],
+      "n_samples": 8150.0,
+      "n_positives": 158.0,
+      "unjoined_mules_unobserved": 2,
+      "roc_auc": 0.5961,
+      "pr_auc": 0.186,
+      "recall_priority": 0.1013,
+      "recall_review": 0.1203,
+      "precision_priority": 1.0,
+      "f1_priority": 0.1839,
+      "ece": 0.015203,
+      "systemic_recall_degradation": 0.0015
+    },
+    "leakage_scenario_analysis": {
+      "unjoined_leakage_tokens": 7,
+      "unjoined_leakage_mules": 7,
+      "unjoined_leakage_review_alerts": 0,
+      "non_leakage_roc_auc": 0.5859,
+      "non_leakage_pr_auc": 0.1764
+    }
+  }
+}
