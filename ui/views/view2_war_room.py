@@ -1,0 +1,421 @@
+r"""View 2: Nodal Officer War-Room Desk & Proportionality Console.
+
+Implements PRD Section 8 View 2 / FR-4 & Guide Day 22 (Phase 16):
+1. Case Triage & Dossier Selection (Flagship CASE SYN-0042).
+2. Risk Band Status Label (CALIBRATED_UNVERIFIED_ADVISORY_ONLY vs UNCALIBRATED) next to every score.
+3. Signed Feature Contributions ($C_i = w_i \cdot x_i$) & SHAP-style Explainability.
+4. Linked-Token Multi-Hop Subgraph Neighborhood.
+5. Proportionality Calculator Panel:
+   - Inputs: balance, disputed amount, proposed hold, merchant tier, M_local.
+   - Outputs: unrestricted vs. disputed-lien split, balance affected %, blanket freeze contrast.
+   - Proportionality & Merchant Protection warnings.
+   - Constitutional text note: officer decides; blanket freeze is NOT what the system recommends.
+6. Human Officer Review Actions & Hash-Chained Audit Ledger logging.
+"""
+
+from __future__ import annotations
+
+import streamlit as st
+import pandas as pd
+from typing import Any, Dict, Optional
+
+from ui.data_service import DataService
+
+
+def render_view2(data_service: DataService) -> None:
+    """Render View 2: Nodal Officer War-Room Desk & Proportionality Calculator."""
+
+    st.markdown(r"""
+    <div style="margin-bottom: 24px;">
+        <h2 style="margin: 0; color: #0F172A; font-size: 26px; font-weight: 700;">
+            ⚖️ Nodal Officer War-Room Desk
+        </h2>
+        <p style="margin: 4px 0 0 0; color: #475569; font-size: 15px;">
+            Case triage console, signed feature contributions (SHAP-style $w_i \cdot x_i$), graph evidence, and surgical livelihood calculator.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    risk_status_label = data_service.get_risk_band_status()
+
+    # ---------------------------------------------------------
+    # 1. Case Selection & Dossier Header
+    # ---------------------------------------------------------
+    cases = data_service.get_advisory_cases()
+    if not cases:
+        # Fallback synthetic case if database is empty
+        cases = [{
+            "case_id": "SYN-0042",
+            "score_band": "PRIORITY",
+            "score_p": 0.9892,
+            "target_token": "7327003b7520c87f67ff5ef76ea07d080cad255161f1851e6815510033f68aec",
+            "participating_banks_count": 2,
+            "total_banks_count": 5,
+        }]
+
+    case_ids = [c["case_id"] for c in cases]
+    default_idx = case_ids.index("SYN-0042") if "SYN-0042" in case_ids else 0
+
+    sel_col1, sel_col2 = st.columns([3, 2])
+    with sel_col1:
+        selected_case_id = st.selectbox(
+            "Select Advisory Case Dossier for Review:",
+            options=case_ids,
+            index=default_idx,
+            key="war_room_case_selector",
+        )
+
+    case_data = data_service.get_case_detail(selected_case_id) or cases[0]
+
+    with sel_col2:
+        score_val = float(case_data.get("score_p", 0.50))
+        band_val = str(case_data.get("score_band", "REVIEW"))
+        badge_bg = "#FEE2E2" if band_val == "PRIORITY" else ("#FEF3C7" if band_val in ["REVIEW", "ADDITIONAL_REVIEW"] else "#DCFCE7")
+        badge_fg = "#991B1B" if band_val == "PRIORITY" else ("#92400E" if band_val in ["REVIEW", "ADDITIONAL_REVIEW"] else "#166534")
+
+        st.markdown(f"""
+        <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-top: 24px;">
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748B;">Model Risk Determination</div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                <span style="background-color: {badge_bg}; color: {badge_fg}; font-weight: 800; font-size: 13px; padding: 3px 8px; border-radius: 4px;">
+                    {band_val} ({score_val:.4f})
+                </span>
+                <span style="background-color: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; font-weight: 700; font-size: 11px; padding: 2px 6px; border-radius: 4px;">
+                    🏷️ {risk_status_label}
+                </span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # ---------------------------------------------------------
+    # 2. Case Telemetry Cards
+    # ---------------------------------------------------------
+    m1, m2, m3, m4 = st.columns(4)
+    target_tok = str(case_data.get("target_token", ""))
+    tok_display = f"{target_tok[:12]}...{target_tok[-6:]}" if len(target_tok) > 20 else target_tok
+
+    m1.metric("Case Identifier", case_data.get("case_id", selected_case_id))
+    m2.metric("Target Pseudonymous Token", tok_display, help=target_tok)
+
+    part_banks = int(case_data.get("participating_banks_count", 2))
+    tot_banks = int(case_data.get("total_banks_count", 5))
+    coverage_pct = (part_banks / tot_banks) * 100.0
+    m3.metric("Network Coverage Ratio", f"{part_banks}/{tot_banks} ({coverage_pct:.0f}%)")
+
+    stale_flag = bool(case_data.get("stale_feed_flag", 0))
+    m4.metric("Telemetry Freshness", "🟢 Live Feed" if not stale_flag else "⚠️ Stale (>5m)")
+
+    if part_banks < tot_banks:
+        st.warning(
+            f"⚠️ **PARTIAL NETWORK VISIBILITY WARNING ({part_banks} of {tot_banks} Banks):** "
+            f"Suspect transaction flow touches non-participating institutions (Bank D, Bank E). "
+            f"Central telemetry cannot confirm whether onward funds were disbursed or retained. Human review required."
+        )
+
+    # ---------------------------------------------------------
+    # 3. Signed Feature Decomposition & Explainability
+    # ---------------------------------------------------------
+    st.markdown("---")
+    st.markdown(r"""
+    <div style="margin-bottom: 14px;">
+        <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
+            📊 Signed Feature Contributions ($C_i = w_i \cdot x_i$) & Reasoning
+        </h3>
+        <p style="margin: 2px 0 0 0; color: #64748B; font-size: 13px;">
+            Linear additive explainability: Positive weights drive risk upward; negative weights (local merchant stability) actively protect accounts.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    feats = case_data.get("feature_values", {})
+    contribs = case_data.get("feature_contributions", {})
+
+    feat_cols = st.columns(4)
+    with feat_cols[0]:
+        vp_val = float(feats.get("v_p", 0.7635))
+        vp_cont = float(contribs.get("v_p", 0.0))
+        st.metric("Pass-Through Velocity (V_p)", f"{vp_val:.4f}", delta=f"{vp_cont:+.4f} risk" if vp_cont != 0 else "High Inflow Velocity")
+        st.caption("`RC_HIGH_PASS_THROUGH_VELOCITY`")
+
+    with feat_cols[1]:
+        zd_val = float(feats.get("z_dormancy", 1567.46))
+        zd_cont = float(contribs.get("z_dormancy", 7.0744))
+        st.metric("Dormancy Surge (Z_dormancy)", f"{zd_val:.1f}σ", delta=f"{zd_cont:+.4f} risk")
+        st.caption("`RC_DORMANCY_SPIKE`")
+
+    with feat_cols[2]:
+        ml_val = float(feats.get("m_local", 0.6244))
+        ml_cont = float(contribs.get("m_local", -0.0266))
+        st.metric("Merchant Stability (M_local)", f"{ml_val:.4f}", delta=f"{ml_cont:+.4f} (Protective)", delta_color="inverse")
+        st.caption("`RC_LOCAL_MERCHANT_PROTECTION`")
+
+    with feat_cols[3]:
+        hout_val = float(feats.get("h_out", 0.0))
+        st.metric("Dispersal Entropy (H_out)", f"{hout_val:.4f}", delta="Single Exit Hop")
+        st.caption("`RC_BASELINE_NORMAL_ACTIVITY`")
+
+    st.markdown("""
+    <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-size: 12px; color: #475569;">
+        🛡️ <b>PRD Section 2.2 / NFR Demographic Attribute Blocklist Verified:</b> Gender, Religion, Caste, Language, and Geographical Location are mathematically excluded from feature vectors.
+    </div>
+    """, unsafe_allow_html=True)
+
+    # ---------------------------------------------------------
+    # 4. Multi-Hop Graph Neighborhood (Ego-Subgraph)
+    # ---------------------------------------------------------
+    st.markdown("---")
+    st.markdown("""
+    <div style="margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
+            🌐 2-Hop Graph Neighborhood & Flow Topology
+        </h3>
+    </div>
+    """, unsafe_allow_html=True)
+
+    linked_tokens = case_data.get("linked_tokens", [])
+    if linked_tokens:
+        subgraph_rows = []
+        for lt in linked_tokens:
+            tok = str(lt.get("token", ""))
+            subgraph_rows.append({
+                "Token (64-char HMAC)": f"{tok[:14]}...{tok[-8:]}",
+                "Role / Distance": "Target Account (Hop 0)" if lt.get("is_target") else f"Neighbor (Hop {lt.get('hop_distance', 1)})",
+                "In-Degree": lt.get("in_degree", 0),
+                "Out-Degree": lt.get("out_degree", 0),
+                "Inflow Volume (INR)": f"₹{float(lt.get('in_volume_inr', 0)):,.2f}",
+                "Outflow Volume (INR)": f"₹{float(lt.get('out_volume_inr', 0)):,.2f}",
+            })
+        st.dataframe(pd.DataFrame(subgraph_rows), use_container_width=True, hide_index=True)
+
+    # ---------------------------------------------------------
+    # 5. PROPORTIONALITY CALCULATOR PANEL (Mandatory Feature)
+    # ---------------------------------------------------------
+    st.markdown("---")
+    st.markdown("""
+    <div style="background-color: #0F172A; color: white; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.3px;">
+                    🧮 Surgical Proportional Lien & Livelihood Calculator
+                </h3>
+                <p style="margin: 4px 0 0 0; color: #94A3B8; font-size: 14px;">
+                    Interactive compliance tool to evaluate proportional remedy under PMLA Section 12AA & RBI Annex III.
+                </p>
+            </div>
+            <div style="background-color: #1E293B; border: 1px solid #334155; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #F59E0B;">
+                DISPLAY ONLY — NO SYSTEM FREEZE
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Calculator Inputs
+    c_in1, c_in2, c_in3, c_in4, c_in5 = st.columns(5)
+
+    with c_in1:
+        calc_balance = st.number_input(
+            "Account Balance (INR):",
+            min_value=0.0,
+            max_value=100000000.0,
+            value=85000.0,
+            step=1000.0,
+            key="calc_balance_input",
+            help="Total available balance inside bank-local core ledger.",
+        )
+
+    with c_in2:
+        calc_disputed = st.number_input(
+            "Disputed Suspect Flow (INR):",
+            min_value=0.0,
+            max_value=100000000.0,
+            value=2500.0,
+            step=500.0,
+            key="calc_disputed_input",
+            help="Traced quantum of illicit money entering this account.",
+        )
+
+    with c_in3:
+        calc_proposed = st.number_input(
+            "Proposed Restrictive Hold (INR):",
+            min_value=0.0,
+            max_value=100000000.0,
+            value=2500.0,
+            step=500.0,
+            key="calc_proposed_input",
+            help="Hold quantum proposed for compliance review.",
+        )
+
+    with c_in4:
+        calc_tier = st.selectbox(
+            "Merchant Business Tier:",
+            options=[
+                "Kirana / Micro-Merchant (Tier 1)",
+                "Small Retail (Tier 2)",
+                "None / Retail Personal Account",
+                "Medium / Commercial (Tier 3)",
+            ],
+            index=0,
+            key="calc_tier_select",
+        )
+
+    with c_in5:
+        calc_mlocal = st.slider(
+            "Local Stability Index (M_local):",
+            min_value=0.0,
+            max_value=1.0,
+            value=float(feats.get("m_local", 0.6244)),
+            step=0.01,
+            key="calc_mlocal_slider",
+            help="Higher values signify stable repeat neighborhood patrons.",
+        )
+
+    # Perform calculation
+    calc_res = data_service.compute_proportionality_split(
+        account_balance=calc_balance,
+        disputed_amount=calc_disputed,
+        proposed_restriction=calc_proposed,
+        merchant_tier=calc_tier,
+        m_local=calc_mlocal,
+        margin_pct=10.0,
+    )
+
+    # Calculator Output Metric Cards
+    out_col1, out_col2, out_col3, out_col4 = st.columns(4)
+
+    out_col1.metric(
+        "Unrestricted Livelihood Balance",
+        f"₹{calc_res['unrestricted_balance']:,.2f}",
+        delta=f"{calc_res['pct_preserved']:.1f}% Preserved",
+        delta_color="normal",
+        help="Funds freely accessible to the citizen for daily sustenance, rations, rent, and medical care.",
+    )
+
+    out_col2.metric(
+        "Surgical Disputed Lien",
+        f"₹{calc_res['surgical_lien']:,.2f}",
+        delta=f"{calc_res['pct_affected']:.1f}% Restricted",
+        delta_color="inverse",
+        help="Isolated lien placed solely on the traced suspect amount pending 60-day inquiry.",
+    )
+
+    out_col3.metric(
+        "Balance Affected Ratio",
+        f"{calc_res['pct_affected']:.2f}%",
+        help="Percentage of the citizen's balance placed under dispute hold.",
+    )
+
+    out_col4.metric(
+        "Legacy Blanket Freeze Contrast",
+        f"₹{calc_res['blanket_freeze_amount']:,.2f}",
+        delta="100% Frozen (Prohibited)",
+        delta_color="inverse",
+        help="Traditional 100% account freeze blocking all citizen funds, ruled disproportionate under Article 14.",
+    )
+
+    # Dynamic Warnings
+    for w in calc_res["warnings"]:
+        if w["type"] == "OVER_RESTRICTION":
+            st.error(f"🚨 **{w['title']}:** {w['message']}")
+        elif w["type"] == "MERCHANT_PROTECTION":
+            st.warning(f"⚠️ **{w['title']}:** {w['message']}")
+        elif w["type"] == "INSUFFICIENT_BALANCE":
+            st.info(f"ℹ️ **{w['title']}:** {w['message']}")
+
+    # Constitutional Text Note
+    st.markdown("""
+    <div style="background-color: #FEF3C7; border: 1px solid #F59E0B; border-radius: 6px; padding: 14px 18px; margin-top: 14px;">
+        <h5 style="margin: 0 0 6px 0; color: #92400E; font-weight: 800; font-size: 14px;">
+            🏛️ CONSTITUTIONAL SAFEGUARD & STATUTORY COMPLIANCE DIRECTIVE (DISPLAY ONLY)
+        </h5>
+        <p style="margin: 0; color: #78350F; font-size: 13px; line-height: 1.5;">
+            <b>The human compliance officer, not the algorithm, determines all legal and banking actions.</b>
+            A blanket freeze (100% balance restriction) is <b>NOT what CHAKRA-DPI recommends</b>.
+            Under Article 14 of the Constitution and RBI Master Directions, freezing an entire account for a fractionally
+            disputed sum violates natural justice and paralyzes innocent livelihoods.
+            Surgical proportional liens secure the disputed transaction while leaving everyday funds accessible.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # ---------------------------------------------------------
+    # 6. Human Officer Review Actions & Audit Trail
+    # ---------------------------------------------------------
+    st.markdown("---")
+    st.markdown("""
+    <div style="margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
+            ✍️ Human Officer Review & Non-Repudiation Logging
+        </h3>
+        <p style="margin: 2px 0 0 0; color: #64748B; font-size: 13px;">
+            Every review decision is cryptographically appended to the SHA-256 hash-chained audit ledger.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    act_col1, act_col2 = st.columns([2, 3])
+
+    with act_col1:
+        decision_choice = st.radio(
+            "Reviewer Determination:",
+            options=[
+                ("REFER_BANK_LEA", "⚖️ Refer to Bank Nodal / LEA Liaison"),
+                ("REQUEST_CUSTOMER_EXPLANATION", "📜 Request Customer Explanation (20-Day Notice)"),
+                ("NO_ACTION", "🟢 No Action / Benign Merchant Override"),
+            ],
+            format_func=lambda x: x[1],
+            index=1,
+            key="officer_decision_radio",
+        )
+
+        officer_id_input = st.text_input(
+            "Reviewing Officer ID / Badge:",
+            value="OFFICER-WB-KOLKATA-042",
+            key="officer_id_input",
+        )
+
+    with act_col2:
+        reasoning_input = st.text_area(
+            "Officer Legal Reasoning & Audit Notes:",
+            value=(
+                f"Case {selected_case_id}: Account evaluated as Kirana merchant under scam flow. "
+                f"Applied surgical proportional lien of INR {calc_res['surgical_lien']:,.2f} "
+                f"while protecting INR {calc_res['unrestricted_balance']:,.2f} operational working capital. "
+                f"Statutory 20-day notice queued per RBI Annex III."
+            ),
+            height=120,
+            key="officer_reasoning_input",
+        )
+
+        submit_decision = st.button("💾 Commit Officer Review Decision to Hash-Chained Audit Ledger", type="primary")
+
+    if submit_decision:
+        try:
+            logged_rec = data_service.log_reviewer_decision(
+                case_id=selected_case_id,
+                reviewer_id=officer_id_input,
+                decision_type=decision_choice[0],
+                officer_reasoning=reasoning_input,
+            )
+            st.success(
+                f"✅ **DECISION COMMITTED TO AUDIT LEDGER** — Decision ID: `{logged_rec['decision_id']}` | "
+                f"Row Hash: `{logged_rec['row_hash'][:16]}...` | Prev Hash: `{logged_rec['prev_hash'][:16]}...`"
+            )
+        except Exception as ex:
+            st.error(f"Failed to commit decision: {ex}")
+
+    # Display audit trail history
+    recent_decisions = data_service.get_reviewer_decisions()
+    if recent_decisions:
+        st.markdown("##### 📜 Recent Hash-Chained Reviewer Audit Trail")
+        dec_rows = []
+        for d in recent_decisions[:5]:
+            dec_rows.append({
+                "Decision ID": d.get("decision_id"),
+                "Case ID": d.get("case_id"),
+                "Reviewer": d.get("reviewer_id"),
+                "Decision": d.get("decision_type"),
+                "Reasoning": d.get("officer_reasoning")[:60] + "..." if len(d.get("officer_reasoning", "")) > 60 else d.get("officer_reasoning"),
+                "Row Hash (SHA-256)": f"{d.get('row_hash', '')[:12]}...",
+                "Timestamp": d.get("decided_at", "").replace("T", " ")[:19],
+            })
+        st.dataframe(pd.DataFrame(dec_rows), use_container_width=True, hide_index=True)

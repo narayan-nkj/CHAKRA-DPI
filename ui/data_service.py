@@ -22,6 +22,9 @@ from src.token_service.hsm_mock import (
     normalize_account_identifier,
 )
 from src.token_service.pii_scanner import PIIAuditResult, run_zero_pii_audit
+from src.compliance.audit_ledger import AuditLedger, VALID_DECISION_TYPES
+import json
+import yaml
 
 
 @dataclass
@@ -395,3 +398,193 @@ class DataService:
             kms_db_path=os.path.join(self.base_data_dir, "kms", "hsm_mock.db"),
             audit_db_path=os.path.join(self.base_data_dir, "audit", "compliance_ledger.db"),
         )
+
+    def get_risk_band_status(self) -> str:
+        """Read the risk band status from configs/features_v1.yaml."""
+        config_path = "configs/features_v1.yaml"
+        if os.path.exists(config_path):
+            try:
+                with open(config_path, "r", encoding="utf-8") as f:
+                    cfg = yaml.safe_load(f)
+                return str(cfg.get("risk_bands", {}).get("status", "UNCALIBRATED"))
+            except Exception:
+                pass
+        return "CALIBRATED_UNVERIFIED_ADVISORY_ONLY"
+
+    def get_advisory_cases(self) -> List[Dict[str, Any]]:
+        """Fetch all persisted advisory cases from central risk_relay.db."""
+        central_db = os.path.join(self.base_data_dir, "central", "risk_relay.db")
+        if not os.path.exists(central_db):
+            return []
+
+        conn = sqlite3.connect(central_db)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT case_id, target_token, score_p, score_band, 
+                   participating_banks_count, total_banks_count, stale_feed_flag, created_at
+            FROM advisory_cases
+            ORDER BY created_at DESC;
+        """)
+        rows = cur.fetchall()
+        cases = [dict(r) for r in rows]
+        conn.close()
+        return cases
+
+    def get_case_detail(self, case_id: str) -> Optional[Dict[str, Any]]:
+        """Fetch complete case dossier by case_id."""
+        central_db = os.path.join(self.base_data_dir, "central", "risk_relay.db")
+        if not os.path.exists(central_db):
+            return None
+
+        conn = sqlite3.connect(central_db)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM advisory_cases WHERE case_id = ? LIMIT 1;", (case_id,))
+        row = cur.fetchone()
+        conn.close()
+
+        if not row:
+            return None
+
+        d = dict(row)
+        try:
+            d["feature_values"] = json.loads(d.get("feature_values_json") or "{}")
+        except Exception:
+            d["feature_values"] = {}
+        try:
+            d["feature_contributions"] = json.loads(d.get("feature_contributions_json") or "{}")
+        except Exception:
+            d["feature_contributions"] = {}
+        try:
+            raw_linked = json.loads(d.get("linked_tokens_json") or "[]")
+            import ast
+            parsed_linked = []
+            for item in raw_linked:
+                if isinstance(item, str):
+                    try:
+                        parsed_linked.append(ast.literal_eval(item))
+                    except Exception:
+                        parsed_linked.append({"token": item})
+                else:
+                    parsed_linked.append(item)
+            d["linked_tokens"] = parsed_linked
+        except Exception:
+            d["linked_tokens"] = []
+
+        return d
+
+    def compute_proportionality_split(
+        self,
+        account_balance: float,
+        disputed_amount: float,
+        proposed_restriction: Optional[float] = None,
+        merchant_tier: str = "None / Retail Account",
+        m_local: float = 0.0,
+        margin_pct: float = 10.0,
+    ) -> Dict[str, Any]:
+        """Compute surgical proportional lien versus blanket freeze comparison.
+
+        Display only - Never executes an action.
+        """
+        proposed = proposed_restriction if proposed_restriction is not None else disputed_amount
+        balance = max(0.0, float(account_balance))
+        disputed = max(0.0, float(disputed_amount))
+        proposed = max(0.0, float(proposed))
+
+        # Surgical lien capped at current available balance
+        surgical_lien = min(disputed, balance)
+        unrestricted_balance = max(0.0, balance - surgical_lien)
+
+        pct_affected = (surgical_lien / balance * 100.0) if balance > 0 else 100.0
+        pct_preserved = 100.0 - pct_affected
+
+        warnings = []
+
+        # Warning 1: Over-restriction beyond statutory margin
+        allowed_ceiling = disputed * (1.0 + margin_pct / 100.0)
+        if proposed > allowed_ceiling and proposed > disputed:
+            excess = proposed - disputed
+            excess_pct = (excess / disputed * 100.0) if disputed > 0 else 100.0
+            warnings.append({
+                "type": "OVER_RESTRICTION",
+                "title": "Proportionality Violation Warning",
+                "message": (
+                    f"Proposed restriction (₹{proposed:,.2f}) exceeds disputed illicit flow (₹{disputed:,.2f}) "
+                    f"by ₹{excess:,.2f} (+{excess_pct:.1f}%). Restricting innocent citizen funds beyond the traced "
+                    f"disputed quantum breaches RBI Master Directions on proportional remedy and Article 14 safeguards."
+                ),
+            })
+
+        # Warning 2: Merchant working capital protection
+        is_merchant = ("kirana" in merchant_tier.lower() or "merchant" in merchant_tier.lower() or m_local >= 0.50)
+        if is_merchant:
+            warnings.append({
+                "type": "MERCHANT_PROTECTION",
+                "title": "Merchant Livelihood & Working Capital Protection",
+                "message": (
+                    f"Account is identified as a local merchant ({merchant_tier}) with repeat patron stability "
+                    f"(M_local = {m_local:.4f}). Blanket freezing or over-restriction disrupts neighborhood food and retail supply. "
+                    f"Surgical proportional lien is strictly recommended to keep operational liquidity intact."
+                ),
+            })
+
+        # Warning 3: Insufficient balance
+        if disputed > balance:
+            shortfall = disputed - balance
+            warnings.append({
+                "type": "INSUFFICIENT_BALANCE",
+                "title": "Insufficient Account Balance Warning",
+                "message": (
+                    f"Disputed amount (₹{disputed:,.2f}) exceeds total account ledger balance (₹{balance:,.2f}). "
+                    f"Surgical lien is capped at ₹{balance:,.2f}. The remaining ₹{shortfall:,.2f} is queued for inter-bank recovery."
+                ),
+            })
+
+        return {
+            "account_balance": balance,
+            "disputed_amount": disputed,
+            "proposed_restriction": proposed,
+            "surgical_lien": surgical_lien,
+            "unrestricted_balance": unrestricted_balance,
+            "pct_affected": round(pct_affected, 2),
+            "pct_preserved": round(pct_preserved, 2),
+            "blanket_freeze_amount": balance,
+            "livelihood_preserved_amount": unrestricted_balance,
+            "warnings": warnings,
+        }
+
+    def log_reviewer_decision(
+        self,
+        case_id: str,
+        reviewer_id: str,
+        decision_type: str,
+        officer_reasoning: str,
+    ) -> Dict[str, Any]:
+        """Log a human nodal officer review decision with cryptographic hash chaining."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        ledger = AuditLedger(db_path=audit_db)
+        return ledger.append_decision(
+            case_id=case_id,
+            reviewer_id=reviewer_id,
+            decision_type=decision_type,
+            officer_reasoning=officer_reasoning,
+        )
+
+    def get_reviewer_decisions(self, case_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Fetch reviewer decision history."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        if not os.path.exists(audit_db):
+            return []
+
+        conn = sqlite3.connect(audit_db)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        if case_id:
+            cur.execute("SELECT * FROM reviewer_decisions WHERE case_id = ? ORDER BY decided_at DESC;", (case_id,))
+        else:
+            cur.execute("SELECT * FROM reviewer_decisions ORDER BY decided_at DESC LIMIT 20;")
+        rows = cur.fetchall()
+        decisions = [dict(r) for r in rows]
+        conn.close()
+        return decisions

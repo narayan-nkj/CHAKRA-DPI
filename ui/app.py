@@ -16,6 +16,7 @@ import streamlit as st
 
 from ui.data_service import DataService
 from ui.views.view1_privacy import render_view1
+from ui.views.view2_war_room import render_view2
 
 # Initialize session state variables
 if "view1_scenario_selector" not in st.session_state:
@@ -165,18 +166,7 @@ if active_view.startswith("1."):
     render_view1(data_service)
 
 elif active_view.startswith("2."):
-    st.markdown("""
-    <div style="margin-bottom: 24px;">
-        <h2 style="margin: 0; color: #0F172A; font-size: 26px; font-weight: 700;">
-            ⚖️ Nodal Officer War-Room Desk
-        </h2>
-        <p style="margin: 4px 0 0 0; color: #475569; font-size: 15px;">
-            Case triage console, signed feature contributions (SHAP-style linear additive weights), and human action logs.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.info("📌 **Scheduled for Phase 18 (Days 21–22):** Interactive case dossier, linked-token subgraph visualization, signed feature decomposition ($+V_p, +Z_{\\text{dormancy}}, -M_{\\text{local}}$), and officer concurrence/disagreement audit logging.")
+    render_view2(data_service)
 
 elif active_view.startswith("3."):
     st.markdown("""

@@ -55,12 +55,44 @@ View 1 establishes verifiable mathematical proof that **NO raw citizen identifie
 
 ---
 
-## 3. Human Screenshot Capture Checklist
+## 3. View 2: Nodal Officer War-Room Desk & Proportionality Calculator
 
-For demonstration reports, SFIC submission slides, and audit dossiers, capture the following 7 standard high-resolution screenshots from `http://localhost:8501`:
+View 2 serves as the primary investigative and compliance adjudication interface for authorized nodal officers under **PMLA Section 12AA** and **RBI Annex III**.
 
+### Key Components
+1. **Case Triage & Metadata Dossier:**
+   * **Case Identifier:** Examines flagged incidents (default flagship `CASE SYN-0042`).
+   * **Target Token:** 64-character SHA-256 HMAC hash preserving bank customer anonymity.
+   * **Risk Band Status Label:** Displays current model governance tier (`CALIBRATED_UNVERIFIED_ADVISORY_ONLY` vs `UNCALIBRATED`) directly next to the score.
+   * **Network Coverage Ratio:** Reports participating bank coverage (e.g. 2/5 banks) with automatic partial visibility warnings if illicit flows touch unjoined institutions.
+2. **Signed Feature Contributions ($C_i = w_i \cdot x_i$):**
+   * **Linear Additive Decomposition:** Isolates the exact mathematical push of each graph metric: $+V_p$ (Velocity), $+Z_{\text{dormancy}}$ (Dormancy volume spike), $+H_{\text{out}}$ (Dispersal entropy), and $-M_{\text{local}}$ (Local merchant stability factor).
+   * **Demographic Attribute Blocklist:** Verifies that gender, religion, caste, language, and location are excluded from risk calculations.
+3. **2-Hop Subgraph Neighborhood:**
+   * Tabulates the multi-hop topological flow surrounding the suspect token, showing distance, degree, and transaction volumes.
+4. **Surgical Proportional Lien & Livelihood Calculator:**
+   * **Interactive Controls:** Account Ledger Balance (default ₹85,000), Disputed Flow (default ₹2,500), Proposed Restrictive Hold, and Merchant Business Tier.
+   * **Output Metrics (Display Only):**
+     * **Unrestricted Livelihood Balance:** ₹82,500.00 (97.14% preserved for rent, rations, and daily survival).
+     * **Surgical Disputed Lien:** ₹2,500.00 (2.86% restricted, isolated exclusively to the traced illicit flow).
+     * **Legacy Blanket Freeze Contrast:** ₹85,000.00 (100% frozen — unconstitutional under Article 14).
+   * **Dynamic Proportionality Warnings:**
+     * Triggers violation alert if proposed hold exceeds the disputed flow by >10%.
+     * Triggers merchant protection alert if account is a high-repeat-patron local kirana.
+   * **Officer Constitutional Safeguard Directive:** Explicitly notes that the human officer decides, and that a blanket freeze is NOT what the system recommends.
+5. **Human Officer Review & Hash-Chained Audit Ledger:**
+   * Nodal officers log their findings (`REFER_BANK_LEA`, `REQUEST_CUSTOMER_EXPLANATION`, `NO_ACTION`).
+   * Appends immutable records to `compliance_ledger.db` with cryptographic SHA-256 hash chaining.
+
+---
+
+## 4. Human Screenshot Capture Checklist
+
+For demonstration reports, SFIC submission slides, and audit dossiers, capture the following 10 standard high-resolution screenshots from `http://localhost:8501`:
+
+### View 1: Privacy Boundary Inspector
 - [ ] **Screenshot 01 — Top Advisory Banner & System Telemetry Sidebar**
-  * *View:* Any view (default View 1).
+  * *View:* View 1.
   * *Elements to show:* The persistent amber top banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.`), sidebar with Run ID (`RUN-CHAKRA-202611-PROD-DEV`), Model Version (`1.0.0`), Feature Engine (`feature_v1_graph_2hop`), and 100% feed freshness indicator.
   * *File Name Suggestion:* `docs/screenshots/01_banner_and_sidebar.png`
 
@@ -94,9 +126,25 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
   * *Elements to show:* Raw transactions exiting to Bank E, right pane showing `[BLOCKED: UNJOINED BANK_E]`, and provenance note on partial visibility warnings.
   * *File Name Suggestion:* `docs/screenshots/07_unjoined_bank_blind_spot.png`
 
+### View 2: Nodal Officer War-Room Desk
+- [ ] **Screenshot 08 — Case SYN-0042 Dossier, Score & Risk Band Status Label**
+  * *View:* View 2 (`2. ⚖️ Nodal Officer War-Room Desk`).
+  * *Elements to show:* Case ID `SYN-0042`, Priority tier badge with score `0.9892`, `CALIBRATED_UNVERIFIED_ADVISORY_ONLY` status label pill, and partial visibility warning (2/5 banks).
+  * *File Name Suggestion:* `docs/screenshots/08_case_syn0042_dossier.png`
+
+- [ ] **Screenshot 09 — Signed Feature Contributions & Demographic Blocklist**
+  * *View:* View 2, middle section.
+  * *Elements to show:* Feature contribution metrics ($V_p, Z_{\text{dormancy}}, M_{\text{local}}, H_{\text{out}}$), protective negative weight on merchant stability, reason codes, and demographic blocklist verification banner.
+  * *File Name Suggestion:* `docs/screenshots/09_signed_feature_contributions.png`
+
+- [ ] **Screenshot 10 — Surgical Proportionality Calculator & Over-Restriction Warning**
+  * *View:* View 2, lower section.
+  * *Elements to show:* Proportionality calculator metrics (₹82,500 Unrestricted vs ₹2,500 Lien), 2.94% affected ratio, legacy freeze contrast (₹85,000), dynamic warning alerts, and constitutional safeguard directive note.
+  * *File Name Suggestion:* `docs/screenshots/10_proportionality_calculator.png`
+
 ---
 
-## 4. How to Launch & Verify
+## 5. How to Launch & Verify
 
 ```bash
 # 1. Run UI in standalone mode (single command)
