@@ -303,5 +303,46 @@ Computed per pseudonymous token $u \in V$ over the active sliding window:
 | `feature_version` | `str` | Identifier string matching configuration schema (`features_v1`). | PRD Section 5.1 |
 | `as_of_ts` | `str` | ISO-8601 UTC timestamp of feature evaluation. | Temporal auditability |
 
+---
+
+## 9. Machine Learning Feature Table & Chronological Dataset Splits Schema (`src/risk_service/dataset.py`)
+
+**OFFLINE MODEL TRAINING & EVALUATION BOUNDARY:**  
+These feature tables are assembled exclusively within the offline modeling and validation pipeline (`src/risk_service/dataset.py`). Ground-truth annotations (`is_mule`, `is_fraud`, `scenario_label`, `ring_id`) are joined from `data/ground_truth/` and are **never written into or stored in** Central Risk Relay (`risk_relay.db`).
+
+### Feature Table Columns (`data/splits/{train,val,test}.parquet` and `.csv`)
+One record per token per scoring event:
+
+| Column Name | Data Type | Source / Derivation | Description |
+| :--- | :--- | :--- | :--- |
+| `token` | `str` | Central Risk Relay / Mock HSM | 64-character pseudonymous HMAC-SHA-256 token. |
+| `scoring_ts` | `str` | Transaction execution time | ISO-8601 UTC timestamp of the scoring event ($t$). |
+| `scoring_unix` | `float` | POSIX timestamp | Floating-point timestamp for temporal ordering and anti-leakage filtering. |
+| `edge_id` | `str` | Pseudonymous edge reference | Deterministic edge identifier (`EDGE-XXXX`). |
+| `v_p` | `float` | `TemporalGraphEngine` | Pass-Through Velocity: flow ratio discounted by holding time decay $\exp(-\lambda \overline{\tau}_{\text{hold}})$. |
+| `h_out` | `float` | `TemporalGraphEngine` | Recipient Distribution Shannon Entropy: $H_{\text{out}}(u) = -\sum p_{uv} \log_2(p_{uv})$. |
+| `h_in` | `float` | `TemporalGraphEngine` | Sender Fan-In Shannon Entropy: $H_{\text{in}}(u) = -\sum q_{su} \log_2(q_{su})$. |
+| `z_dormancy` | `float` | `BankVault` / local features | Dormancy-to-spike z-score: $(V_{24\text{h}} - \mu_{90\text{d}}) / (\sigma_{90\text{d}} + 1.0)$. |
+| `m_local` | `float` | `BankVault` / local features | Composite merchant protection metric $\in [0, 1]$. |
+| `in_degree` | `int` | `TemporalGraphEngine` | Count of inward edges incident to token inside active rolling window. |
+| `out_degree` | `int` | `TemporalGraphEngine` | Count of outward edges incident to token inside active rolling window. |
+| `in_volume_inr` | `float` | `TemporalGraphEngine` | Cumulative inbound transaction volume in INR. |
+| `out_volume_inr` | `float` | `TemporalGraphEngine` | Cumulative outbound transaction volume in INR. |
+| `log_in_volume` | `float` | `TemporalGraphEngine` | $W_{\text{in}} = \sum \log(1 + \text{Amount})$. |
+| `log_out_volume` | `float` | `TemporalGraphEngine` | $W_{\text{out}} = \sum \log(1 + \text{Amount})$. |
+| `mean_holding_time_sec` | `float` | `TemporalGraphEngine` | Average holding duration across outgoing transfers inside window. |
+| `distinct_upstream_2hop` | `int` | `TemporalGraphEngine` | Unique tokens reachable within 2 upstream hops. |
+| `distinct_downstream_2hop` | `int` | `TemporalGraphEngine` | Unique tokens reachable within 2 downstream hops. |
+| `inbound_volume_2hop_inr` | `float` | `TemporalGraphEngine` | 2-hop upstream aggregate fund volume in INR. |
+| `outbound_volume_2hop_inr` | `float` | `TemporalGraphEngine` | 2-hop downstream aggregate fund volume in INR. |
+| `cold_start` | `int` | `BankVault` | Binary flag: `1` if account age $< 14$ days (peer-cohort fallback); `0` otherwise. |
+| `source_bank_id` | `str` | Bank Vault | Originating bank identifier (`BANK_A` ... `BANK_E`). |
+| `is_mule` | `int` | Ground Truth (`labels.csv`) | Account-level label: `1` if account belongs to a fraud ring; `0` if normal/benign. |
+| `is_fraud` | `int` | Ground Truth (`txn_labels.csv`) | Transaction-level label: `1` if specific transaction is illicit; `0` if normal. |
+| `scenario_label` | `str` | Ground Truth | Specific behavioral scenario identifier. |
+| `ring_id` | `str` | Ground Truth | Cohesive ring grouping: `konnagar_scam`, `smurfing_fan_out`, `concentrator_fan_in`, `unjoined_leakage`, `dormant_awakening`, `durga_puja_surge`, `student_fee`, `normal`. |
+| `split` | `str` | Chronological Splitter | Partition assignment: `train` (60%), `val` (20%), or `test` (20%). |
+
+
 
 

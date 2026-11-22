@@ -1,0 +1,24 @@
+{
+  "split_version_hash": "1090413570a2138e",
+  "created_at": "2026-11-22T16:07:36.465769+00:00",
+  "train_cutoff_ts": "2026-11-18T00:03:43+00:00",
+  "val_cutoff_ts": "2026-11-20T00:00:22+00:00",
+  "total_rows": 19819,
+  "train_rows": 4461,
+  "val_rows": 7385,
+  "test_rows": 7973,
+  "train_positives": 14,
+  "val_positives": 22,
+  "test_positives": 20,
+  "train_pos_rate": 0.0031,
+  "val_pos_rate": 0.003,
+  "test_pos_rate": 0.0025,
+  "ring_assignments": {
+    "concentrator_fan_in": "val",
+    "dormant_awakening": "test",
+    "konnagar_scam": "val",
+    "smurfing_fan_out": "train",
+    "unjoined_leakage": "val"
+  },
+  "straddle_logs": []
+}

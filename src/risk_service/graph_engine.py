@@ -274,7 +274,8 @@ class TemporalGraphEngine:
         - Degree & volumes: in/out degree, raw volume, log volume.
         - 2-hop structural aggregation: distinct upstream/downstream tokens, 2-hop volume.
         """
-        ref_iso, _ = self.parse_timestamp(as_of_ts or self.current_window_end or time.time())
+        ref_iso, ref_unix = self.parse_timestamp(as_of_ts or self.current_window_end or time.time())
+        cutoff_unix = ref_unix - self.rolling_window_sec
 
         # Zero-state fallback if node is absent from active multigraph
         if not self.graph.has_node(token):
@@ -298,9 +299,19 @@ class TemporalGraphEngine:
                 as_of_ts=ref_iso
             )
 
-        # 1. 1-Hop In/Out Edges Extraction
-        in_edges = list(self.graph.in_edges(token, data=True, keys=True))
-        out_edges = list(self.graph.out_edges(token, data=True, keys=True))
+        # 1. 1-Hop In/Out Edges Extraction (guarded against future edge leakage if as_of_ts provided)
+        if as_of_ts is not None:
+            in_edges = [
+                e for e in self.graph.in_edges(token, data=True, keys=True)
+                if cutoff_unix <= float(e[3].get("event_unix", ref_unix)) <= ref_unix
+            ]
+            out_edges = [
+                e for e in self.graph.out_edges(token, data=True, keys=True)
+                if cutoff_unix <= float(e[3].get("event_unix", ref_unix)) <= ref_unix
+            ]
+        else:
+            in_edges = list(self.graph.in_edges(token, data=True, keys=True))
+            out_edges = list(self.graph.out_edges(token, data=True, keys=True))
 
         in_degree = len(in_edges)
         out_degree = len(out_edges)
@@ -376,10 +387,12 @@ class TemporalGraphEngine:
 
         for u1 in upstream_1hop:
             for u2_edge in self.graph.in_edges(u1, data=True):
-                w = u2_edge[0]
-                if w != token:
-                    upstream_2hop.add(w)
-                    inbound_vol_2hop += float(u2_edge[2].get("amount_inr", 0.0))
+                evt_u = float(u2_edge[2].get("event_unix", ref_unix))
+                if as_of_ts is None or (cutoff_unix <= evt_u <= ref_unix):
+                    w = u2_edge[0]
+                    if w != token:
+                        upstream_2hop.add(w)
+                        inbound_vol_2hop += float(u2_edge[2].get("amount_inr", 0.0))
 
         distinct_upstream_2hop = len(upstream_1hop.union(upstream_2hop))
 
@@ -390,10 +403,12 @@ class TemporalGraphEngine:
 
         for d1 in downstream_1hop:
             for d2_edge in self.graph.out_edges(d1, data=True):
-                w = d2_edge[1]
-                if w != token:
-                    downstream_2hop.add(w)
-                    outbound_vol_2hop += float(d2_edge[2].get("amount_inr", 0.0))
+                evt_d = float(d2_edge[2].get("event_unix", ref_unix))
+                if as_of_ts is None or (cutoff_unix <= evt_d <= ref_unix):
+                    w = d2_edge[1]
+                    if w != token:
+                        downstream_2hop.add(w)
+                        outbound_vol_2hop += float(d2_edge[2].get("amount_inr", 0.0))
 
         distinct_downstream_2hop = len(downstream_1hop.union(downstream_2hop))
 
