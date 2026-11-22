@@ -22,7 +22,23 @@ from src.token_service.hsm_mock import (
     normalize_account_identifier,
 )
 from src.token_service.pii_scanner import PIIAuditResult, run_zero_pii_audit
-from src.compliance.audit_ledger import AuditLedger, VALID_DECISION_TYPES
+from src.compliance.audit_ledger import AuditLedger, VALID_DECISION_TYPES, VALID_ACTORS
+from src.compliance.sla_tracker import (
+    SLATracker,
+    parse_iso_datetime,
+    STATUS_WITHIN_CUSTOMER_WINDOW,
+    STATUS_WITHIN_BANK_WINDOW,
+    STATUS_WITHIN_LEA_WINDOW,
+    STATUS_EXPIRED_UNRESOLVED,
+    STATUS_RESOLVED_NO_ACTION,
+    STATUS_RESOLVED_CONFIRMED,
+)
+from src.compliance.notice_engine import (
+    NoticeEngine,
+    SYNTHETIC_REGULATORY_MARKER,
+    LEGAL_REVIEW_NOTICE_BN,
+    LEGAL_REVIEW_NOTICE_HI,
+)
 import json
 import yaml
 
@@ -431,6 +447,8 @@ class DataService:
         conn.close()
         return cases
 
+    get_active_cases = get_advisory_cases
+
     def get_case_detail(self, case_id: str) -> Optional[Dict[str, Any]]:
         """Fetch complete case dossier by case_id."""
         central_db = os.path.join(self.base_data_dir, "central", "risk_relay.db")
@@ -473,6 +491,8 @@ class DataService:
             d["linked_tokens"] = []
 
         return d
+
+    get_case = get_case_detail
 
     def compute_proportionality_split(
         self,
@@ -588,3 +608,158 @@ class DataService:
         decisions = [dict(r) for r in rows]
         conn.close()
         return decisions
+
+    # -------------------------------------------------------------------------
+    # View 3: Vernacular Customer Notices, SLA Timeline, & Grievance Ledger
+    # -------------------------------------------------------------------------
+    def get_or_create_sla_clock(
+        self,
+        case_id: str,
+        t0_ts: Optional[Union[datetime, str]] = None,
+    ) -> Dict[str, Any]:
+        """Fetch existing SLA clock or initialize a new one for case_id."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        ledger = AuditLedger(db_path=audit_db)
+        sla = SLATracker(db_path=audit_db, ledger=ledger)
+        clock = sla.get_clock(case_id)
+        if clock:
+            return clock
+        return sla.create_sla_clock(case_id=case_id, t0_ts=t0_ts)
+
+    def evaluate_sla_timeline(
+        self,
+        case_id: str,
+        sim_days_elapsed: float = 0.0,
+    ) -> Dict[str, Any]:
+        """Evaluate statutory timeline under RBI Annex III, supporting demo clock simulation."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        ledger = AuditLedger(db_path=audit_db)
+        sla = SLATracker(db_path=audit_db, ledger=ledger)
+
+        clock = sla.get_clock(case_id)
+        if not clock:
+            clock = sla.create_sla_clock(case_id=case_id)
+
+        t0_dt = parse_iso_datetime(clock["t0_advisory_ts"])
+        as_of_dt = t0_dt + timedelta(days=float(sim_days_elapsed))
+
+        status_info = sla.get_clock_status(case_id, as_of_ts=as_of_dt)
+        status_info["sim_days_elapsed"] = float(sim_days_elapsed)
+        status_info["is_simulated"] = float(sim_days_elapsed) > 0.0
+        return status_info
+
+    def generate_customer_notice(
+        self,
+        case_id: str,
+        language: str = "EN",
+        total_balance_inr: float = 85000.0,
+        disputed_lien_inr: float = 2500.0,
+        explainer_payload: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Generate a deterministic vernacular customer advisory letter."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        templates_dir = "configs/notice_templates"
+        ledger = AuditLedger(db_path=audit_db)
+        sla = SLATracker(db_path=audit_db, ledger=ledger)
+        engine = NoticeEngine(
+            templates_dir=templates_dir,
+            db_path=audit_db,
+            ledger=ledger,
+            sla_tracker=sla,
+        )
+
+        return engine.generate_customer_notice(
+            case_id=case_id,
+            language=language,
+            total_balance_inr=total_balance_inr,
+            disputed_lien_inr=disputed_lien_inr,
+            explainer_payload=explainer_payload,
+        )
+
+    def generate_fiu_str_json(
+        self,
+        case_id: str,
+        target_token: str,
+        score_p: float,
+        score_band: str,
+        disputed_amount_inr: float,
+        reason_codes: Optional[List[Dict[str, Any]]] = None,
+    ) -> str:
+        """Export synthetic FIU-IND Suspicious Transaction Report JSON string."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        engine = NoticeEngine(db_path=audit_db)
+        rc = reason_codes or [
+            {"code": "RC_HIGH_PASS_THROUGH_VELOCITY", "description": "Rapid pass-through velocity"},
+            {"code": "RC_DORMANCY_SPIKE", "description": "Sudden volume surge"},
+        ]
+        doc = engine.generate_fiu_str(
+            case_id=case_id,
+            target_token=target_token,
+            score_p=score_p,
+            score_band=score_band,
+            disputed_amount_inr=disputed_amount_inr,
+            reason_codes=rc,
+        )
+        return json.dumps(doc, indent=2, ensure_ascii=False)
+
+    def generate_ncrp_json(
+        self,
+        case_id: str,
+        target_token: str,
+        disputed_lien_inr: float,
+        unrestricted_balance_inr: float,
+    ) -> str:
+        """Export synthetic NCRP incident record JSON string."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        engine = NoticeEngine(db_path=audit_db)
+        doc = engine.generate_ncrp_json(
+            case_id=case_id,
+            target_token=target_token,
+            disputed_lien_inr=disputed_lien_inr,
+            unrestricted_balance_inr=unrestricted_balance_inr,
+        )
+        return json.dumps(doc, indent=2, ensure_ascii=False)
+
+    def append_grievance(
+        self,
+        case_id: str,
+        actor: str,
+        statement_text: str,
+        escalation_ref: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Append customer or officer grievance/dispute to the tamper-evident audit ledger."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        ledger = AuditLedger(db_path=audit_db)
+        return ledger.append_grievance(
+            case_id=case_id,
+            actor=actor,
+            statement_text=statement_text,
+            escalation_ref=escalation_ref,
+        )
+
+    def get_grievances(self, case_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Fetch logged customer and officer disagreements."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        if not os.path.exists(audit_db):
+            return []
+
+        conn = sqlite3.connect(audit_db)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        if case_id:
+            cur.execute(
+                "SELECT * FROM grievance_disagreement_log WHERE case_id = ? ORDER BY logged_at DESC;",
+                (case_id,),
+            )
+        else:
+            cur.execute("SELECT * FROM grievance_disagreement_log ORDER BY logged_at DESC LIMIT 50;")
+        rows = [dict(r) for r in cur.fetchall()]
+        conn.close()
+        return rows
+
+    def verify_grievance_chain(self) -> Tuple[bool, List[str]]:
+        """Cryptographically verify the grievance_disagreement_log hash chain."""
+        audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
+        ledger = AuditLedger(db_path=audit_db)
+        return ledger.verify_chain(table_name="grievance_disagreement_log")
+

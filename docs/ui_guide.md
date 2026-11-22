@@ -86,9 +86,44 @@ View 2 serves as the primary investigative and compliance adjudication interface
 
 ---
 
-## 4. Human Screenshot Capture Checklist
+## 4. View 3: Vernacular Notice & Statutory SLA Desk
 
-For demonstration reports, SFIC submission slides, and audit dossiers, capture the following 10 standard high-resolution screenshots from `http://localhost:8501`:
+View 3 bridges technical algorithmic detection with humane, constitutionally compliant customer communications and statutory timeline enforcement under **PMLA Section 12AA**, **RBI Draft KYC Directions 2026 (Annex III)**, and **Article 14 safeguards**.
+
+### Key Components
+1. **Surgical Proportional Lien Panel:**
+   * Demonstrates the proportional split: Total Account Ledger Balance (e.g. ₹85,000) vs Disputed Inflow (e.g. ₹2,500).
+   * **Unrestricted Livelihood Fund:** ₹82,500 remains fully accessible for daily living expenses, groceries, and medicine.
+   * **Surgical Disputed Lien:** ₹2,500 held provisionally without freezing the citizen's broader livelihood.
+   * Explicitly displays the constitutional safeguard banner: *"DISPLAY ONLY — THE CHAKRA-DPI SYSTEM NEVER PLACES LIENS OR FREEZES ACCOUNTS AUTONOMOUSLY."*
+2. **Statutory 60-Day SLA Timeline Tracker:**
+   * Visualizes the 4 statutory stages under RBI Annex III:
+     * **Day 0 ($t_0$):** Advisory Generated & Logged.
+     * **Day 20 ($d_{20}$):** Customer Explanation & Evidence Due Date.
+     * **Day 30 ($d_{30}$):** Bank Internal Review & Decision Deadline.
+     * **Day 60 ($d_{60}$):** Law Enforcement Agency (LEA) Hard Statutory Resolution Cap.
+   * Dynamic progress bar with automatic overdue highlighting and status badge.
+   * **Interactive Clock Simulation Slider:** Enables demonstration of time progression (Days 0 to 75), triggering real-time transitions from `WITHIN_CUSTOMER_WINDOW` $\to$ `WITHIN_BANK_WINDOW` $\to$ `WITHIN_LEA_WINDOW` $\to$ `EXPIRED_UNRESOLVED`.
+3. **Multilingual Customer Advisory Letter (EN / BN / HI):**
+   * Live vernacular toggle rendering deterministic customer letters in English, Bengali (বাংলা), and Hindi (हिन्दी).
+   * Web-safe Unicode font fallback stack (`'Noto Sans Bengali'`, `'Bangla MN'`, `'Noto Sans Devanagari'`, `'Mangal'`) ensuring crisp typography on all systems.
+   * Prominent **Mandatory Legal Disclaimer** for Bengali and Hindi drafts indicating they are research prototypes requiring certified native-speaker and legal counsel review prior to live dispatch.
+4. **Regulatory Export Desk:**
+   * **Customer Notice (.txt):** Plain text advisory document with notice ID and reason codes.
+   * **Customer Notice (.html):** Fully styled HTML letter with embedded web-safe Unicode font fallbacks.
+   * **FIU-IND STR (JSON):** Synthetic Suspicious Transaction Report JSON structure.
+   * **NCRP Incident (JSON):** Synthetic National Cybercrime Reporting Portal incident payload.
+   * All regulatory exports are watermarked with `"SYNTHETIC - NOT FOR FILING"`.
+5. **Grievance & Disagreement Cryptographic Audit Ledger:**
+   * Live SHA-256 hash-chain verification badge (`✅ CRYPTOGRAPHIC HASH CHAIN VERIFIED`).
+   * Audit log viewer displaying logged customer grievances and officer disagreements.
+   * Interactive submission form enabling officers to log customer dispute statements and evidence, immediately computing `SHA256(prev_hash || canonical_payload)` and appending to the ledger.
+
+---
+
+## 5. Human Screenshot Capture Checklist
+
+For demonstration reports, SFIC submission slides, and audit dossiers, capture the following standard high-resolution screenshots from `http://localhost:8501`:
 
 ### View 1: Privacy Boundary Inspector
 - [ ] **Screenshot 01 — Top Advisory Banner & System Telemetry Sidebar**
@@ -142,9 +177,35 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
   * *Elements to show:* Proportionality calculator metrics (₹82,500 Unrestricted vs ₹2,500 Lien), 2.94% affected ratio, legacy freeze contrast (₹85,000), dynamic warning alerts, and constitutional safeguard directive note.
   * *File Name Suggestion:* `docs/screenshots/10_proportionality_calculator.png`
 
+### View 3: Vernacular Notice & Statutory SLA Desk
+- [ ] **Screenshot 11 — Multilingual Customer Letter in Bengali (বাংলা)**
+  * *View:* View 3 (`3. 📜 Vernacular Notice & RBI SLA Desk`) with Bengali toggle selected.
+  * *Elements to show:* Bengali advisory text rendering natively with Unicode fonts, legal disclaimer banner, and Case ID `SYN-0042`.
+  * *File Name Suggestion:* `docs/screenshots/11_vernacular_notice_bengali.png`
+
+- [ ] **Screenshot 12 — Multilingual Customer Letter in Hindi (हिन्दी)**
+  * *View:* View 3 with Hindi toggle selected.
+  * *Elements to show:* Devanagari advisory text, proportional lien breakdown (₹85,000 balance vs ₹2,500 lien), and statutory dispute rights.
+  * *File Name Suggestion:* `docs/screenshots/12_vernacular_notice_hindi.png`
+
+- [ ] **Screenshot 13 — Statutory 60-Day SLA Timeline Tracker (Day 0 Active)**
+  * *View:* View 3, Section 2 at Day 0.
+  * *Elements to show:* Green status card `🟢 STAGE 1: WITHIN CUSTOMER WINDOW (Days 0–20)`, 20 days remaining metric, milestone progress bar, and simulation slider at 0.
+  * *File Name Suggestion:* `docs/screenshots/13_sla_timeline_stage1.png`
+
+- [ ] **Screenshot 14 — Fast-Forward Clock Simulation (Overdue Stage 4 Alert)**
+  * *View:* View 3, Section 2 with simulation slider moved to Day 65.
+  * *Elements to show:* Red status alert `🔴 STAGE 4: STATUTORY HARD CAP EXPIRED (>60 Days)`, Overdue counter, and directive to lift provisional lien per RBI Annex III.
+  * *File Name Suggestion:* `docs/screenshots/14_sla_timeline_stage4_expired.png`
+
+- [ ] **Screenshot 15 — Regulatory Export Buttons & Cryptographic Grievance Chain**
+  * *View:* View 3, Sections 4 & 5.
+  * *Elements to show:* Download buttons with "SYNTHETIC - NOT FOR FILING" badges, Green hash chain verification banner (`✅ CRYPTOGRAPHIC HASH CHAIN VERIFIED`), and grievance ledger table.
+  * *File Name Suggestion:* `docs/screenshots/15_exports_and_grievance_ledger.png`
+
 ---
 
-## 5. How to Launch & Verify
+## 6. How to Launch & Verify
 
 ```bash
 # 1. Run UI in standalone mode (single command)
