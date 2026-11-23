@@ -134,7 +134,7 @@ def render_view1(data_service: DataService) -> None:
         r_col1, r_col2 = st.columns(2)
         with r_col1:
             st.markdown(f"""
-            **Epoch 1 Token ($E_1$):**
+            **Epoch 1 Token (Epoch E1):**
             ```
             {rot_data['epoch_1']['token']}
             ```
@@ -144,7 +144,7 @@ def render_view1(data_service: DataService) -> None:
 
         with r_col2:
             st.markdown(f"""
-            **Epoch 2 Token ($E_2$ - Rotated):**
+            **Epoch 2 Token (Epoch E2 - Rotated):**
             ```
             {rot_data['epoch_2']['token']}
             ```

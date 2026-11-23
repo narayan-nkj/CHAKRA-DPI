@@ -39,7 +39,7 @@ def render_view2(data_service: DataService) -> None:
             ⚖️ Nodal Officer War-Room Desk
         </h2>
         <p style="margin: 4px 0 0 0; color: #475569; font-size: 15px;">
-            Case triage console, signed feature contributions (SHAP-style $w_i \cdot x_i$), graph evidence, and surgical livelihood calculator.
+            Case triage console, signed feature contributions (SHAP-style weight × feature value), graph evidence, and surgical livelihood calculator.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -108,16 +108,26 @@ def render_view2(data_service: DataService) -> None:
     part_banks = int(case_data.get("participating_banks_count", 2))
     tot_banks = int(case_data.get("total_banks_count", 5))
     coverage_pct = (part_banks / tot_banks) * 100.0
-    m3.metric("Network Coverage Ratio", f"{part_banks}/{tot_banks} ({coverage_pct:.0f}%)")
+    m3.metric(
+        "Banks visible in this case",
+        f"{part_banks} of {tot_banks} (3 of {tot_banks} banks participate)",
+        help=f"Direct counterparties in this case touch {part_banks} of {tot_banks} institutions ({coverage_pct:.0f}%). 3 of {tot_banks} banks participate in the CHAKRA-DPI consortium.",
+    )
 
     stale_flag = bool(case_data.get("stale_feed_flag", 0))
-    m4.metric("Telemetry Freshness", "🟢 Live Feed" if not stale_flag else "⚠️ Stale (>5m)")
+    freshness_val = "<5m" if not stale_flag else ">5m"
+    m4.metric(
+        "Telemetry Freshness",
+        f"Simulated feed (freshness: {freshness_val})",
+        delta="Synchronized" if not stale_flag else "Stale feed warning",
+        delta_color="normal" if not stale_flag else "inverse",
+    )
 
     if part_banks < tot_banks:
         st.warning(
-            f"⚠️ **PARTIAL NETWORK VISIBILITY WARNING ({part_banks} of {tot_banks} Banks):** "
-            f"Suspect transaction flow touches non-participating institutions (Bank D, Bank E). "
-            f"Central telemetry cannot confirm whether onward funds were disbursed or retained. Human review required."
+            f"⚠️ **PARTIAL NETWORK VISIBILITY WARNING ({part_banks} of {tot_banks} Banks Visible):** "
+            f"Direct counterparties in this case touch {part_banks} of {tot_banks} total institutions (while 3 of {tot_banks} banks participate in the CHAKRA-DPI network). "
+            f"Observability ceases when funds flow into non-participating regional institutions (Bank D, Bank E), where central cross-bank telemetry cannot be tracked. Human review required."
         )
 
     # ---------------------------------------------------------
@@ -127,13 +137,14 @@ def render_view2(data_service: DataService) -> None:
     st.markdown(r"""
     <div style="margin-bottom: 14px;">
         <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
-            📊 Signed Feature Contributions ($C_i = w_i \cdot x_i$) & Reasoning
+            📊 Signed Feature Contributions & Reasoning
         </h3>
         <p style="margin: 2px 0 0 0; color: #64748B; font-size: 13px;">
             Linear additive explainability: Positive weights drive risk upward; negative weights (local merchant stability) actively protect accounts.
         </p>
     </div>
     """, unsafe_allow_html=True)
+    st.latex(r"C_i = w_i \cdot x_i")
 
     feats = case_data.get("feature_values", {})
     contribs = case_data.get("feature_contributions", {})
@@ -150,6 +161,7 @@ def render_view2(data_service: DataService) -> None:
         zd_cont = float(contribs.get("z_dormancy", 7.0744))
         st.metric("Dormancy Surge (Z_dormancy)", f"{zd_val:.1f}σ", delta=f"{zd_cont:+.4f} risk")
         st.caption("`RC_DORMANCY_SPIKE`")
+        st.caption("Unbounded z-score; value is large because the account history is very short (see model card limitations)")
 
     with feat_cols[2]:
         ml_val = float(feats.get("m_local", 0.6244))
@@ -164,7 +176,7 @@ def render_view2(data_service: DataService) -> None:
 
     st.markdown("""
     <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-size: 12px; color: #475569;">
-        🛡️ <b>PRD Section 2.2 / NFR Demographic Attribute Blocklist Verified:</b> Gender, Religion, Caste, Language, and Geographical Location are mathematically excluded from feature vectors.
+        🛡️ <b>PRD Section 2.2 / NFR:</b> Protected attributes are excluded by design and checked by an automated test (see tests).
     </div>
     """, unsafe_allow_html=True)
 

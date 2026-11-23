@@ -234,7 +234,7 @@ def render_view4(data_service: DataService) -> None:
             f"""
         <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; font-size: 12px; line-height: 1.6;">
             <b>Calibration Architectural Decision (ADR-011):</b><br>
-            • <b>Selected Calibrator:</b> Platt Scaling ($A={cal_data.get('platt_parameters', {}).get('A', 0.6508):.4f}, B={cal_data.get('platt_parameters', {}).get('B', -4.5256):.4f}$)<br>
+            • <b>Selected Calibrator:</b> Platt Scaling (parameter A = {cal_data.get('platt_parameters', {}).get('A', 0.6508):.4f}, B = {cal_data.get('platt_parameters', {}).get('B', -4.5256):.4f})<br>
             • <b>Empirical ECE:</b> <b>{platt_ece * 100.0:.2f}%</b> (Strictly below the proposed 5.0% ceiling)<br>
             • <b>Why Not Isotonic?</b> While Isotonic achieves a lower empirical ECE ({iso_ece * 100.0:.2f}%), its step-function behavior creates flat probability tiers that destroy continuous ranking for borderline accounts.<br>
             • <b>Risk Band Status:</b> <code>CALIBRATED_UNVERIFIED_ADVISORY_ONLY</code>
@@ -303,8 +303,8 @@ def render_view4(data_service: DataService) -> None:
         height=180,
     )
     st.caption(
-        "🛡️ **Mathematical Invariance:** Because festival merchants accumulate retail proceeds without fast outward sweep ($V_p = 0.0$) "
-        "and maintain repeat neighborhood patron stability ($M_{\\text{local}} \\ge 0.50$ with $w_{M_{\\text{local}}} < 0$), "
+        "🛡️ **Mathematical Invariance:** Because festival merchants accumulate retail proceeds without fast outward sweep (V_p = 0.0) "
+        "and maintain repeat neighborhood patron stability (M_local ≥ 0.50 with protective negative weight), "
         "even a 15x commercial surge produces zero false priority alerts."
     )
 

@@ -499,6 +499,7 @@ class TemporalGraphEngine:
                     "log_amount": data.get("log_amount", 0.0),
                     "delta_t_sec": data.get("delta_t_sec", 0.0),
                     "channel": data.get("channel_id", "UPI"),
+                    "source_bank_id": data.get("source_bank_id", ""),
                     "timestamp": data.get("event_ts", "")
                 })
 

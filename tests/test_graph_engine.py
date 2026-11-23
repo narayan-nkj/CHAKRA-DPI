@@ -264,8 +264,8 @@ def test_subgraph_extraction():
 
     # Create star network around target
     for i in range(10):
-        engine.ingest({"edge_id": f"in_{i}", "src_token": f"sender_{i}", "dst_token": "target_X", "amount_inr": 1500.0, "event_ts": t0})
-        engine.ingest({"edge_id": f"out_{i}", "src_token": "target_X", "dst_token": f"recip_{i}", "amount_inr": 1500.0, "event_ts": t0})
+        engine.ingest({"edge_id": f"in_{i}", "src_token": f"sender_{i}", "dst_token": "target_X", "amount_inr": 1500.0, "source_bank_id": "BANK_B", "event_ts": t0})
+        engine.ingest({"edge_id": f"out_{i}", "src_token": "target_X", "dst_token": f"recip_{i}", "amount_inr": 1500.0, "source_bank_id": "BANK_C", "event_ts": t0})
 
     # Extract subgraph with max_nodes cap = 5
     sub = engine.get_subgraph("target_X", radius=1, max_nodes=5)
@@ -274,6 +274,9 @@ def test_subgraph_extraction():
     assert sub["nodes"][0]["token"] == "target_X"
     assert sub["nodes"][0]["is_target"] is True
     assert sub["nodes"][0]["hop_distance"] == 0
+    assert len(sub["edges"]) > 0
+    assert "source_bank_id" in sub["edges"][0]
+    assert sub["edges"][0]["source_bank_id"] in ["BANK_B", "BANK_C"]
 
     # Missing node subgraph
     empty_sub = engine.get_subgraph("non_existent_token")
