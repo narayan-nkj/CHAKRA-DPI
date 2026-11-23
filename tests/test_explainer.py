@@ -115,9 +115,9 @@ def test_protected_attributes_blocklist_enforcement():
             assert_no_protected_attributes(dirty_payload_text)
 
 
-def test_hard_negative_evaluation():
+def test_hard_negative_evaluation(tmp_path):
     """Verify Durga Puja and Student pass-through false-alert rates and report generation."""
-    report_path = "docs/generated/hard_negatives_report.md"
+    report_path = str(tmp_path / "hard_negatives_report.md")
     summary = evaluate_hard_negatives(output_report_path=report_path)
 
     assert os.path.exists(report_path)

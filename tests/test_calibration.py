@@ -91,17 +91,18 @@ def test_isotonic_calibrator_fitting():
     assert np.all(np.diff(p[:, 1]) >= 0.0)
 
 
-def test_calibration_pipeline_ece_reduction_and_artifacts():
+def test_calibration_pipeline_ece_reduction_and_artifacts(tmp_path):
     """Verify full Day 13 calibration pipeline on real splits:
-    1. Output artifacts exist (PNG and JSON).
+    1. Output artifacts exist (PNG and JSON) in tmp_path.
     2. Chosen calibrator (Platt) achieves Test ECE <= 0.0500.
     3. Status transition recommendation is CALIBRATED_UNVERIFIED_ADVISORY_ONLY.
     """
-    results = run_calibration_pipeline()
+    out_dir = str(tmp_path / "calibration")
+    results = run_calibration_pipeline(output_dir=out_dir)
 
     # Check artifacts
-    assert os.path.exists("docs/generated/calibration/calibration_curves.png")
-    assert os.path.exists("docs/generated/calibration/calibration_metrics.json")
+    assert os.path.exists(os.path.join(out_dir, "calibration_curves.png"))
+    assert os.path.exists(os.path.join(out_dir, "calibration_metrics.json"))
 
     decision = results["calibration_decision"]
     assert decision["chosen_calibrator"] in ("platt", "isotonic")

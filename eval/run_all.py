@@ -63,8 +63,9 @@ def run_all_evaluations(
     priv_results = privacy_eval.run_evaluation(output_dir=output_dir)
 
     print("[*] Running Pillar 4: CPU Latency & Throughput Benchmark...")
+    cpu_output_dir = os.path.dirname(output_dir) if os.path.basename(output_dir) == "evaluation" else output_dir
     cpu_results = run_cpu_benchmark_suite(
-        output_dir="docs/generated",
+        output_dir=cpu_output_dir,
         n_requests=1000,
         load_levels=[5000, 10000, 25000, 50000],
     )
