@@ -25,8 +25,8 @@
   2. *Linear Scoring Layer:* $\text{logit}(u) = b + w_1 V_p + w_2 H_{\text{out}} + w_3 Z_{\text{dormancy}} - w_4 M_{\text{local}}$.
   3. *Sign Constraint Enforcement:* $w_4 \ge 0$ (so $-w_4 \cdot M_{\text{local}} \le 0$, ensuring local merchant stability strictly depresses fraud probability); $w_1 \ge 0, w_3 \ge 0$.
   4. *Calibration Layer:* Univariate Platt Scaling $\sigma(A \cdot \text{logit} + B)$ fitted on the `VALIDATION` split ($A = 0.6508, B = -4.5256$).
-* **Model Artifact:** [`data/models/baseline_lr.json`](file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/data/models/baseline_lr.json)
-* **Calibration Artifacts:** [`docs/generated/calibration/`](file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/docs/generated/calibration/)
+* **Model Artifact:** [`data/models/baseline_lr.json`](../data/models/baseline_lr.json)
+* **Calibration Artifacts:** [`docs/generated/calibration/`](../docs/generated/calibration/)
 * **License:** Apache 2.0 / Open Source Research Prototype
 
 ---
