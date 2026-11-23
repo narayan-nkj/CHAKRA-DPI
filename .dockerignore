@@ -1,0 +1,30 @@
+# .dockerignore for CHAKRA-DPI
+# Exclude local environment, temporary files, databases, and private docs
+
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.git/
+.gitignore
+
+# Data exclusions (databases are initialized inside container volume)
+data/banks/*.db
+data/kms/*.db
+data/central/*.db
+data/audit/*.db
+data/ground_truth/
+data/cache/
+
+# Private documentation & artifacts
+CLAUDE.md
+*.pdf
+docs/screenshots/
+.DS_Store

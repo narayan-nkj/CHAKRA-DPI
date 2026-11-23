@@ -1,4 +1,4 @@
-.PHONY: setup init-db init-db-reset test run-api run-ui eval clean help check-links
+.PHONY: setup init-db init-db-reset test run-api run-ui eval clean help check-links docker-build docker-up docker-down
 
 PYTHON ?= python3.12
 VENV ?= .venv
@@ -15,6 +15,9 @@ help:
 	@echo "make check-links   : Run markdown relative link checker"
 	@echo "make run-api       : Start the Central Risk Relay FastAPI service"
 	@echo "make run-ui        : Start the Streamlit Nodal Officer War-Room Dashboard"
+	@echo "make docker-build  : Build the CPU-only Docker image for CHAKRA-DPI"
+	@echo "make docker-up     : Build and start CHAKRA-DPI API and UI via Docker Compose"
+	@echo "make docker-down   : Stop and remove CHAKRA-DPI Docker containers"
 	@echo "make eval          : Run the automated 4-Pillar Evaluation Suite"
 	@echo "make clean         : Clean temporary files and caches"
 
@@ -40,6 +43,15 @@ run-api:
 
 run-ui:
 	@if [ -f $(VENV_PYTHON) ]; then $(VENV_PYTHON) -m streamlit run ui/app.py --server.port 8501; else $(PYTHON) -m streamlit run ui/app.py --server.port 8501; fi
+
+docker-build:
+	docker compose build
+
+docker-up:
+	docker compose up -d
+
+docker-down:
+	docker compose down
 
 eval:
 	@if [ -f $(VENV_PYTHON) ]; then \

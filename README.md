@@ -41,6 +41,9 @@ python3 src/init_dbs.py
 * `make check-links` : Verify markdown relative links across documentation
 * `make run-api` : Launch Central Risk Relay FastAPI service (port 8000)
 * `make run-ui` : Launch Streamlit Nodal Officer Review Dashboard (port 8501)
+* `make docker-build` : Build CPU-only Docker container images
+* `make docker-up` : Spin up API and Streamlit UI via Docker Compose with healthchecks
+* `make docker-down` : Stop and remove Docker Compose containers and networks
 * `make eval` : Execute 4-Pillar Evaluation Suite
 * `make clean` : Remove caches, temporary files, and pytest artifacts
 
@@ -75,7 +78,28 @@ make run-ui
 ```
 In the sidebar, switch **Operating Architecture** to `FastAPI Central Service`. Open http://localhost:8501.
 
-### 2.3 Automated UI Smoke Testing
+### 2.3 Docker Containerized Mode (API + UI Services)
+To run the full stack containerized with automated first-start database initialization and synthetic scenario ingestion into a persistent volume:
+```bash
+# Build and start services in the background
+make docker-up
+# Or directly:
+docker compose up -d
+
+# Verify health status
+curl http://localhost:8000/health
+curl http://localhost:8501/_stcore/health
+
+# Open dashboard
+# http://localhost:8501
+
+# Stop containers
+make docker-down
+# Or directly:
+docker compose down
+```
+
+### 2.4 Automated UI Smoke Testing
 Smoke-test all war-room views and interactive controls via `streamlit.testing.v1.AppTest`:
 ```bash
 pytest tests/test_ui_smoke.py -v

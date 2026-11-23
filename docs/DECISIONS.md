@@ -339,6 +339,32 @@
 
 ---
 
+### ADR-017: Multi-Service Docker Containerization & First-Start Volume Bootstrap (Phase 19A)
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * PRD Section 6 (Pillar 4 CPU benchmark) and Section 9 (Day 26 Deliverable) require containerized deployment of the CHAKRA-DPI stack for zero-setup replication across commodity environments.
+  * The stack comprises two distinct services with differing communication patterns: the FastAPI Central Risk Relay (port 8000, serving transactional scoring and audit logging) and the Streamlit Nodal Officer War-Room Dashboard (port 8501, interactive officer GUI).
+  * On a freshly mounted Docker volume, the SQLite databases (`data/banks/*.db`, `data/kms/*.db`, `data/central/*.db`, `data/audit/*.db`) do not exist. Starting services without database initialization causes immediate runtime crash.
+  * In addition, secrets must not be baked into the image layers, and compilation must succeed natively on Apple Silicon (arm64) and commodity x86_64 servers without GPU dependencies.
+* **Precedence Rule Applied:** PRD Section 2.2 (NFRs: CPU-first, zero GPU, physical privacy isolation) + PRD Section 8 (War-Room Architecture).
+* **Resolution:**
+  1. **Base Image:** Standardized on `python:3.12-slim` with minimal build tools (`build-essential`, `curl`) cleaned up in the same layer to maintain minimal image attack surface (2.02GB uncompressed including all scientific dependencies: NumPy, Pandas, Scikit-Learn, SciPy, NetworkX, Matplotlib, Streamlit).
+  2. **Security & Secrecy Invariant:** `.dockerignore` strictly excludes `.venv`, `data/*.db`, `data/ground_truth/`, `CLAUDE.md`, and private documentation. Zero secrets or keys are baked into Docker layers.
+  3. **First-Start Entrypoint Lifecycle (`docker-entrypoint.sh`):**
+     * Checks if `data/banks/bank_a.db` exists in the mounted volume `chakra_data`.
+     * If absent, automatically executes `src/init_dbs.py` (instantiating all 4 isolated SQLite databases), `src/simulator/scenarios.py` (generating 5,000 accounts across 5 banks and 115,599 transactions), and `src/token_service/hsm_mock.py` (ingesting 19,819 pseudonymous edges across the privacy boundary).
+     * If present, skips re-initialization and immediately starts the commanded service via `exec "$@"`.
+  4. **Docker Compose Orchestration:**
+     * `api`: Runs `uvicorn src.risk_service.api:app --host 0.0.0.0 --port 8000` with healthcheck probing `curl -f http://localhost:8000/health`.
+     * `ui`: Runs `streamlit run ui/app.py --server.port=8501 --server.address=0.0.0.0 --server.headless=true` with healthcheck probing `curl -f http://localhost:8501/_stcore/health`. Configured with `depends_on.api.condition: service_healthy` to guarantee ordering.
+     * Shared persistent named volume `chakra_data` mounted at `/app/data`.
+  5. **Makefile Targets:** Added `make docker-build`, `make docker-up`, and `make docker-down`.
+* **Impact Analysis:**
+  * Verified live build on Docker 29.9.3 and Compose v5.7.0 (Apple Silicon arm64). Both healthcheck endpoints passed 200 OK.
+  * Data persistence confirmed inside Docker volume. Clean tear down verified via `docker compose down`.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
