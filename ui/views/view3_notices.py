@@ -54,6 +54,11 @@ def render_view3(data_service: DataService) -> None:
         unsafe_allow_html=True,
     )
 
+    # Render and clear flash confirmation if present from previous submission rerun
+    if st.session_state.get("grievance_flash"):
+        st.success(st.session_state["grievance_flash"])
+        del st.session_state["grievance_flash"]
+
     # -------------------------------------------------------------------------
     # 2. Case Selection & Dossier Context
     # -------------------------------------------------------------------------
@@ -603,7 +608,7 @@ def render_view3(data_service: DataService) -> None:
                         statement_text=statement_text.strip(),
                         escalation_ref=escalation_ref.strip() if escalation_ref else None,
                     )
-                    st.success(
+                    st.session_state["grievance_flash"] = (
                         f"✅ DISAGREEMENT COMMITTED TO AUDIT LEDGER\n\n"
                         f"**Entry ID:** `{new_entry['entry_id']}`\n"
                         f"**Block Hash:** `{new_entry['row_hash'][:16]}...`\n"

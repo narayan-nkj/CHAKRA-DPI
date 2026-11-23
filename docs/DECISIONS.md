@@ -303,6 +303,23 @@
 
 ---
 
+### ADR-015: Streamlit Session-State Flash Message for View 3 Grievance Ledger Confirmation Across Rerun
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * In `ui/views/view3_notices.py`, when a customer disagreement or officer escalation was submitted via `st.form("view3_grievance_submission_form")`, the handler executed `st.success(...)` immediately followed by `st.rerun()`.
+  * In Streamlit, `st.rerun()` terminates the active script run and re-executes the page from line 1. On rerun, `submit_grievance` is `False`, which wiped the success banner from the DOM before AppTest or human officers could observe it.
+  * The ledger refresh requires `st.rerun()` so that the grievance table (`col_g_list`) immediately queries and displays the newly inserted entry alongside the validated SHA-256 hash chain.
+* **Precedence Rule Applied:** PRD Section 8 (War-Room Desk Specifications, View 3) + Streamlit standard session state flash message lifecycle.
+* **Resolution:**
+  1. **Flash Message in Session State:** Upon successful append in `ui/views/view3_notices.py`, store the confirmation banner in `st.session_state["grievance_flash"]` prior to calling `st.rerun()`.
+  2. **Top-of-View Rendering:** At the entry of `render_view3()`, check if `grievance_flash` is present in session state; if found, render `st.success(...)` and remove the key so it is displayed exactly once.
+  3. **Isolated Test Harness:** Updated `tests/test_ui_smoke.py::test_ui_view3_grievance_submission_and_hash_chain` to use an isolated temporary database via `CHAKRA_DATA_DIR` environment variable, verifying the visible success banner, confirming a new row was written to `grievance_disagreement_log`, and validating `AuditLedger.verify_chain()`.
+* **Impact Analysis:**
+  * Preserves visible user feedback while maintaining live ledger table refreshes.
+  * Verified with `tests/test_ui_smoke.py::test_ui_view3_grievance_submission_and_hash_chain` (0.61s) and full test suite (140/140 passed across 2 consecutive runs).
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown

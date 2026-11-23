@@ -12,6 +12,7 @@ Main entrypoint and navigation shell:
 
 from __future__ import annotations
 
+import os
 import streamlit as st
 
 from ui.data_service import DataService
@@ -125,7 +126,8 @@ with st.sidebar:
     )
     ui_mode = "STANDALONE" if "Standalone" in mode_selection else "API"
 
-    data_service = DataService(mode=ui_mode)
+    base_data_dir = os.environ.get("CHAKRA_DATA_DIR", "data")
+    data_service = DataService(base_data_dir=base_data_dir, mode=ui_mode)
     sys_info = data_service.get_system_info()
 
     st.markdown("---")

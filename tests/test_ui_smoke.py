@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import shutil
+import sqlite3
 import pytest
 from streamlit.testing.v1 import AppTest
+
+from src.compliance.audit_ledger import AuditLedger
 
 APP_PATH = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
 
@@ -347,8 +351,24 @@ def test_ui_view3_exports_and_watermarks():
     assert "SYNTHETIC - NOT FOR FILING" in ncrp_json
 
 
-def test_ui_view3_grievance_submission_and_hash_chain():
+def test_ui_view3_grievance_submission_and_hash_chain(tmp_path, monkeypatch):
     """Verify customer/officer grievance logging and cryptographic hash-chain verification."""
+    # Isolate databases in temporary directory to prevent shared state side effects
+    tmp_data = tmp_path / "data"
+    shutil.copytree("data", tmp_data)
+    monkeypatch.setenv("CHAKRA_DATA_DIR", str(tmp_data))
+    audit_db = str(tmp_data / "audit" / "compliance_ledger.db")
+
+    # Record baseline matching count before submission
+    statement_submitted = "Customer provided valid tax invoice for local fabric order."
+    with sqlite3.connect(audit_db) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT count(*) FROM grievance_disagreement_log WHERE statement_text = ?",
+            (statement_submitted,),
+        )
+        initial_matching_count = cur.fetchone()[0]
+
     at = AppTest.from_file(APP_PATH, default_timeout=30.0)
     at.run()
 
@@ -363,7 +383,7 @@ def test_ui_view3_grievance_submission_and_hash_chain():
 
     # Fill grievance form
     text_input = at.text_area(key="view3_grievance_text")
-    text_input.set_value("Customer provided valid tax invoice for local fabric order.").run()
+    text_input.set_value(statement_submitted).run()
     assert not at.exception
 
     # Click submit
@@ -371,10 +391,40 @@ def test_ui_view3_grievance_submission_and_hash_chain():
     submit_btn.click().run()
     assert not at.exception
 
-    # Verify success banner
-    assert len(at.success) > 0
+    # 1. Verify visible confirmation banner rendered after rerun
+    assert len(at.success) > 0, "Expected at least 1 success banner after grievance submission"
     success_text = " ".join(s.value for s in at.success)
     assert "DISAGREEMENT COMMITTED TO AUDIT LEDGER" in success_text
+
+    # 2. Verify new row was written to grievance_disagreement_log
+    with sqlite3.connect(audit_db) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT count(*) FROM grievance_disagreement_log WHERE statement_text = ?",
+            (statement_submitted,),
+        )
+        final_matching_count = cur.fetchone()[0]
+        assert final_matching_count == initial_matching_count + 1, (
+            f"Expected matching row count to increase from {initial_matching_count} to {initial_matching_count + 1}, got {final_matching_count}"
+        )
+
+        cur.execute(
+            "SELECT entry_id, case_id, actor, statement_text, prev_hash, row_hash FROM grievance_disagreement_log WHERE statement_text = ? ORDER BY logged_at DESC LIMIT 1",
+            (statement_submitted,),
+        )
+        latest_row = cur.fetchone()
+        assert latest_row is not None
+        assert latest_row["statement_text"] == statement_submitted
+        assert latest_row["actor"] in ("CUSTOMER", "OFFICER")
+        assert len(latest_row["row_hash"]) == 64
+        assert len(latest_row["prev_hash"]) == 64
+
+    # 3. Verify cryptographic hash chain integrity using AuditLedger
+    ledger = AuditLedger(db_path=audit_db)
+    is_valid, errors = ledger.verify_chain("grievance_disagreement_log")
+    assert is_valid is True, f"Hash chain verification failed: {errors}"
+    assert errors == []
 
 
 def test_ui_view4_loads_and_governance_panel():
