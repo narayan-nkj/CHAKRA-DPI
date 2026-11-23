@@ -365,6 +365,32 @@
 
 ---
 
+### ADR-018: End-to-End System Integration Invariants & Student Pass-Through Finding (Phase 19B)
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * PRD Section 8 and Guide Day 27 mandate a unified end-to-end integration test (`tests/test_e2e.py`) validating the entire system lifecycle on the Konnagar ₹5,00,000 scam (`SYN-0042`) and testing hard negative fairness on Durga Puja merchants and Student tuition fee pass-through accounts.
+  * In particular, the test must verify that:
+    1. Konnagar Hop 2 mule token scores in the `PRIORITY` band ($p \ge 0.85$), outputs signed feature contributions ($C_i = w_i \cdot x_i$), and generates multi-lingual notices (EN, BN, HI), regulatory JSON (FIU-IND STR & NCRP Incident), SLA countdowns, and tamper-evident audit records.
+    2. Durga Puja Kirana merchants subject to 10x festival surges do NOT reach `PRIORITY` (insulation via $M_{\text{local}} \ge 0.70$).
+    3. Student tuition pass-through accounts (<180s holding time) do NOT reach `PRIORITY` on standard evaluation horizons. If queried at the exact instant of the parental remittance shock before clearing, single-day dormancy awakening ($Z_{\text{dormancy}} > 1000$) can elevate risk scores; this must be honestly documented as a finding requiring educational nodal whitelisting.
+    4. Autonomous fund freeze or debit routes are strictly absent (HTTP 404).
+    5. Test execution must not dirty `docs/generated/` artifacts; all test outputs must use temporary directories (`tmp_path`).
+* **Precedence Rule Applied:** PRD Section 2.2 (Mandatory Engineering Principles) + PRD Section 3.1 & 7.1 (Scenarios).
+* **Resolution:**
+  1. Implemented `tests/test_e2e.py` containing 5 comprehensive integration test cases:
+     * `test_e2e_konnagar_scam_full_lifecycle`: 10-step full workflow from API scoring to cryptographic hash-chain verification (`verify_chain()`).
+     * `test_e2e_durga_puja_merchant_fairness`: Confirms $p = 0.0632 < 0.35$ (`NO_ELEVATED_ALERT`) and $M_{\text{local}} = 0.9259$.
+     * `test_e2e_student_tuition_fee_passthrough`: Confirms $p = 0.0785 < 0.85$ on standard evaluation horizons and logs the temporal shock finding.
+     * `test_e2e_absence_of_autonomous_enforcement`: Confirms HTTP 404 on all simulated freeze/lien endpoints.
+     * `test_e2e_zero_pii_leakage_in_central_and_audit`: Automated deep scan across central and audit SQLite databases.
+  2. Isolated test artifacts using `tmp_path` across `test_calibration.py`, `test_explainer.py`, and `test_e2e.py`.
+  3. Produced comprehensive validation report `docs/generated/e2e_report.md`.
+* **Impact Analysis:**
+  * Test suite expanded to 145/145 tests passing in ~2 minutes with zero modified files in `docs/generated/` after test runs.
+  * `make eval` properly configured with `PYTHONPATH=.` to update publication metrics explicitly.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown

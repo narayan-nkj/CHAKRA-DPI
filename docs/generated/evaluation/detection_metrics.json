@@ -1,6 +1,6 @@
 {
   "evaluation_pillar": "Pillar 1: Detection Performance",
-  "evaluated_at": "2026-11-22T19:10:32.859984+00:00",
+  "evaluated_at": "2026-11-23T06:29:21.308553+00:00",
   "model_version": "1.0.0",
   "test_split_metrics": {
     "point_estimates": {

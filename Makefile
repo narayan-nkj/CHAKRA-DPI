@@ -55,15 +55,15 @@ docker-down:
 
 eval:
 	@if [ -f $(VENV_PYTHON) ]; then \
-		$(VENV_PYTHON) eval/evaluate_detection.py && \
-		$(VENV_PYTHON) eval/evaluate_fairness.py && \
-		$(VENV_PYTHON) eval/evaluate_privacy.py && \
-		$(VENV_PYTHON) eval/benchmark_cpu.py; \
+		PYTHONPATH=. $(VENV_PYTHON) eval/evaluate_detection.py && \
+		PYTHONPATH=. $(VENV_PYTHON) eval/evaluate_fairness.py && \
+		PYTHONPATH=. $(VENV_PYTHON) eval/evaluate_privacy.py && \
+		PYTHONPATH=. $(VENV_PYTHON) eval/benchmark_cpu.py; \
 	else \
-		$(PYTHON) eval/evaluate_detection.py && \
-		$(PYTHON) eval/evaluate_fairness.py && \
-		$(PYTHON) eval/evaluate_privacy.py && \
-		$(PYTHON) eval/benchmark_cpu.py; \
+		PYTHONPATH=. $(PYTHON) eval/evaluate_detection.py && \
+		PYTHONPATH=. $(PYTHON) eval/evaluate_fairness.py && \
+		PYTHONPATH=. $(PYTHON) eval/evaluate_privacy.py && \
+		PYTHONPATH=. $(PYTHON) eval/benchmark_cpu.py; \
 	fi
 
 clean:
