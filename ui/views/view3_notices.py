@@ -17,8 +17,16 @@ from __future__ import annotations
 
 import html
 import json
+import os
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+# Ensure repository root is on sys.path for standalone execution without PYTHONPATH
+_repo_root = str(Path(__file__).resolve().parents[2])
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
 
 import pandas as pd
 import streamlit as st
@@ -40,7 +48,7 @@ def render_view3(data_service: DataService) -> None:
                     📜 Vernacular Notice & Statutory SLA Desk
                 </h1>
                 <p style="margin: 4px 0 0 0; color: #475569; font-size: 14px;">
-                    Multilingual customer advisories (EN/BN/HI), proportional lien arithmetic, and cumulative 60-day statutory clocks under RBI Annex III.
+                    Multilingual customer advisories (EN/BN/HI), proportional lien arithmetic, and cumulative 60-day statutory clocks (reference - needs legal review: RBI Annex III).
                 </p>
             </div>
             <div style="text-align: right;">
@@ -111,7 +119,7 @@ def render_view3(data_service: DataService) -> None:
         """
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
             <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
-                1. ⚖️ Surgical Proportional Lien Arithmetic (RBI Annex III)
+                1. ⚖️ Surgical Proportional Lien Arithmetic (reference - needs legal review: RBI Annex III)
             </h3>
             <span style="background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">
                 DISPLAY ONLY — NO SYSTEM LIEN
@@ -191,7 +199,7 @@ def render_view3(data_service: DataService) -> None:
         """
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
             <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
-                2. ⏳ Statutory 60-Day SLA Timeline Tracker (RBI Annex III)
+                2. ⏳ Statutory 60-Day SLA Timeline Tracker (reference - needs legal review: RBI Annex III)
             </h3>
             <span style="background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">
                 INTERACTIVE CLOCK SIMULATOR

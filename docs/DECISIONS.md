@@ -320,6 +320,25 @@
 
 ---
 
+### ADR-016: UI Overclaim Sanitization, Legal Review Labeling & Standalone Import Resolution (CR03)
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * Prototype UI displays, documentation, and notice templates contained several overclaims: references to "FIPS 140-3 HSM", "Verifiable mathematical proof of Zero-PII", unhedged statutory citations (RBI Act Section 45E, PMLA Section 12AA, DPDP Act 2023, Article 14), production labels ("PROD-DEV", "Real-time (Active)"), and obsolete latency numbers (~0.038ms).
+  * In addition, launching Streamlit via `streamlit run ui/app.py` failed with `ModuleNotFoundError: No module named 'ui'` when executed without `PYTHONPATH=.` because Streamlit injects `ui/` rather than the repository root into `sys.path[0]`.
+* **Precedence Rule Applied:** PRD Section 2.2 (Governance & Safety Invariants), PRD Section 4 (Security Boundary Specification), and PRD Section 8 (War-Room Specifications).
+* **Resolution:**
+  1. **Hardware Security Qualification:** Replaced all prototype references to "FIPS 140-3 HSM" with "Mock HSM (simulated, not certified)", clarifying that FIPS 140-3 Level 3/4 hardware enclaves remain a production-grade deployment mandate in `threat_model.md`.
+  2. **Boundary Proof Sanitization:** Replaced "Verifiable mathematical proof of Zero-PII" with "Automated zero-PII scan on synthetic data".
+  3. **Statutory Hedging:** Added explicit `(reference - needs legal review)` qualification to all statutory and constitutional citations across UI views, notice configs (`configs/notice_templates/{en,bn,hi}.json`), and markdown guides.
+  4. **Simulation Relabeling:** Updated data service run ID to `"RUN-CHAKRA-202611-SIM-DEV"`, feed status to `"Simulated feed (Synthetic AMLSim)"` and `"Simulated feed (FastAPI Connected)"`. Ensured all tokens are referred to as pseudonymous rather than anonymous.
+  5. **Latency Alignment:** Aligned View 4 metrics display to read directly from `cpu_benchmark.json` ($p_{50}=0.131\text{ms}, p_{95}=0.160\text{ms}, p_{99}=0.187\text{ms}$, throughput $235,280\text{ edges/s}$).
+  6. **Permanent Standalone Import Resolution:** Added `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))` in `ui/app.py` and `parents[2]` in `ui/views/*.py`, accompanied by `ui/__init__.py` and `ui/views/__init__.py`. Verified clean import execution without `PYTHONPATH`.
+* **Impact Analysis:**
+  * Clean standalone launch via `streamlit run ui/app.py` without requiring environment export.
+  * All 140 tests in test suite pass green without modification to scoring, features, or database security triggers.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown

@@ -8,7 +8,7 @@
 
 ## 1. Overview & Architecture
 
-The **CHAKRA-DPI War-Room Dashboard** (`ui/app.py`) provides an interactive, visual console for compliance and nodal officers to audit cross-bank financial contagion, inspect zero-PII boundary transformations, evaluate algorithmic risk evidence, and manage statutory deadlines under **PMLA Section 12AA** and **RBI Annex III**.
+The **CHAKRA-DPI War-Room Dashboard** (`ui/app.py`) provides an interactive, visual console for compliance and nodal officers to audit cross-bank financial contagion, inspect zero-PII boundary transformations, evaluate algorithmic risk evidence, and manage statutory deadlines (reference - needs legal review: PMLA Section 12AA and RBI Annex III).
 
 ```
   ┌─────────────────────────────────────────────────────────────────┐
@@ -38,7 +38,7 @@ The **CHAKRA-DPI War-Room Dashboard** (`ui/app.py`) provides an interactive, vis
 
 ## 2. View 1: Scenario & Privacy Boundary Inspector
 
-View 1 establishes verifiable mathematical proof that **NO raw citizen identifiers, customer names, or account balances** ever cross from commercial bank firewalls into central risk intelligence.
+View 1 establishes automated zero-PII scan verification on synthetic data that **NO raw citizen identifiers, customer names, or account balances** ever cross from commercial bank firewalls into central risk intelligence.
 
 ### Key Components
 1. **Scenario Selector:**
@@ -57,7 +57,7 @@ View 1 establishes verifiable mathematical proof that **NO raw citizen identifie
 
 ## 3. View 2: Nodal Officer War-Room Desk & Proportionality Calculator
 
-View 2 serves as the primary investigative and compliance adjudication interface for authorized nodal officers under **PMLA Section 12AA** and **RBI Annex III**.
+View 2 serves as the primary investigative and compliance adjudication interface for authorized nodal officers (reference - needs legal review: PMLA Section 12AA and RBI Annex III).
 
 ### Key Components
 1. **Case Triage & Metadata Dossier:**
@@ -75,7 +75,7 @@ View 2 serves as the primary investigative and compliance adjudication interface
    * **Output Metrics (Display Only):**
      * **Unrestricted Livelihood Balance:** ₹82,500.00 (97.14% preserved for rent, rations, and daily survival).
      * **Surgical Disputed Lien:** ₹2,500.00 (2.86% restricted, isolated exclusively to the traced illicit flow).
-     * **Legacy Blanket Freeze Contrast:** ₹85,000.00 (100% frozen — unconstitutional under Article 14).
+     * **Legacy Blanket Freeze Contrast:** ₹85,000.00 (100% frozen — disproportionate; reference - needs legal review: Article 14).
    * **Dynamic Proportionality Warnings:**
      * Triggers violation alert if proposed hold exceeds the disputed flow by >10%.
      * Triggers merchant protection alert if account is a high-repeat-patron local kirana.
@@ -88,7 +88,7 @@ View 2 serves as the primary investigative and compliance adjudication interface
 
 ## 4. View 3: Vernacular Notice & Statutory SLA Desk
 
-View 3 bridges technical algorithmic detection with humane, constitutionally compliant customer communications and statutory timeline enforcement under **PMLA Section 12AA**, **RBI Draft KYC Directions 2026 (Annex III)**, and **Article 14 safeguards**.
+View 3 bridges technical algorithmic detection with humane customer communications and statutory timeline enforcement (reference - needs legal review: PMLA Section 12AA, RBI Draft KYC Directions 2026 Annex III, and Article 14 safeguards).
 
 ### Key Components
 1. **Surgical Proportional Lien Panel:**
@@ -97,7 +97,7 @@ View 3 bridges technical algorithmic detection with humane, constitutionally com
    * **Surgical Disputed Lien:** ₹2,500 held provisionally without freezing the citizen's broader livelihood.
    * Explicitly displays the constitutional safeguard banner: *"DISPLAY ONLY — THE CHAKRA-DPI SYSTEM NEVER PLACES LIENS OR FREEZES ACCOUNTS AUTONOMOUSLY."*
 2. **Statutory 60-Day SLA Timeline Tracker:**
-   * Visualizes the 4 statutory stages under RBI Annex III:
+   * Visualizes the 4 statutory stages (reference - needs legal review: RBI Annex III):
      * **Day 0 ($t_0$):** Advisory Generated & Logged.
      * **Day 20 ($d_{20}$):** Customer Explanation & Evidence Due Date.
      * **Day 30 ($d_{30}$):** Bank Internal Review & Decision Deadline.
@@ -140,7 +140,7 @@ View 4 provides evaluators, data scientists, and regulatory auditors with empiri
 4. **Pillar 3 & 4 Cryptographic and CPU Benchmarks:**
    * **HMAC Key-Rotation Sliding Overlap:** Evaluates 0h, 6h, 12h, and 24h configurations proving 0.0% string collision and forward secrecy.
    * **PSI vs HMAC Comparative Lab:** Empirical benchmarks showing HMAC-SHA256 is 3,500x to 6,400x faster and 6x smaller than DH-PSI.
-   * **CPU Hardware Latency Percentiles:** Graph edge ingestion throughput (~240,000 edges/s), query latency ($p_{50}=0.024\text{ms}, p_{95}=0.038\text{ms}, p_{99}=0.044\text{ms}$), scoring latency, and emergency revocation latency ($p_{95}=0.683\text{ms}$).
+   * **CPU Hardware Latency Percentiles:** Graph edge ingestion throughput (~235,000 edges/s), query latency ($p_{50}=0.131\text{ms}, p_{95}=0.160\text{ms}, p_{99}=0.187\text{ms}$), scoring latency, and emergency revocation latency ($p_{95}=0.683\text{ms}$).
 5. **Full Evaluation Orchestrator & Governance Guardrails:**
    * "Run Full Evaluation Suite" button executing `eval/run_all.py` across all 3 pillars with progress spinner.
    * Constitutional guardrails box detailing Advisory-Only invariants, Synthetic-Only data, Demographic Attribute Exclusion, and Human-in-the-Loop decision rights with direct links to `docs/model_card.md` and `docs/privacy_notes.md`.
@@ -154,7 +154,7 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 ### View 1: Privacy Boundary Inspector
 - [ ] **Screenshot 01 — Top Advisory Banner & System Telemetry Sidebar**
   * *View:* View 1.
-  * *Elements to show:* The persistent amber top banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.`), sidebar with Run ID (`RUN-CHAKRA-202611-PROD-DEV`), Model Version (`1.0.0`), Feature Engine (`feature_v1_graph_2hop`), and 100% feed freshness indicator.
+  * *Elements to show:* The persistent amber top banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.`), sidebar with Run ID (`RUN-CHAKRA-202611-SIM-DEV`), Model Version (`1.0.0`), Feature Engine (`feature_v1_graph_2hop`), and Simulated feed freshness indicator.
   * *File Name Suggestion:* `docs/screenshots/01_banner_and_sidebar.png`
 
 - [ ] **Screenshot 02 — Konnagar ₹5,00,000 Scam Dual-Pane Boundary Inspection**
@@ -162,8 +162,8 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
   * *Elements to show:* Side-by-side comparison. Left pane showing raw accounts (`ACC_BANK_A_000042`, `Synth_Rohit_De`, `₹5,00,000.00`). Right pane showing 64-char HMAC tokens (`c3ab84...`) and log amounts (`13.1224`).
   * *File Name Suggestion:* `docs/screenshots/02_konnagar_dual_pane_boundary.png`
 
-- [ ] **Screenshot 03 — FIPS 140-3 Allowed / Blocked Boundary Policy Table**
-  * *View:* View 1, scrolled down to the dark navy header `🔒 FIPS 140-3 HSM CRYPTOGRAPHIC ZERO-PII BOUNDARY SPECIFICATION`.
+- [ ] **Screenshot 03 — Mock HSM Allowed / Blocked Boundary Policy Table**
+  * *View:* View 1, scrolled down to the dark navy header `🔒 Mock HSM (simulated, not certified) CRYPTOGRAPHIC ZERO-PII BOUNDARY SPECIFICATION`.
   * *Elements to show:* Complete 8-row governance table showing Account Number (Blocked & Tokenized), Customer Name (Blocked), Balance (Blocked), Amount (Transformed log compression), and $\Delta t$ (Transformed relative delay).
   * *File Name Suggestion:* `docs/screenshots/03_boundary_policy_table.png`
 
@@ -221,7 +221,7 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 
 - [ ] **Screenshot 14 — Fast-Forward Clock Simulation (Overdue Stage 4 Alert)**
   * *View:* View 3, Section 2 with simulation slider moved to Day 65.
-  * *Elements to show:* Red status alert `🔴 STAGE 4: STATUTORY HARD CAP EXPIRED (>60 Days)`, Overdue counter, and directive to lift provisional lien per RBI Annex III.
+  * *Elements to show:* Red status alert `🔴 STAGE 4: STATUTORY HARD CAP EXPIRED (>60 Days)`, Overdue counter, and directive to lift provisional lien (reference - needs legal review: RBI Annex III).
   * *File Name Suggestion:* `docs/screenshots/14_sla_timeline_stage4_expired.png`
 
 - [ ] **Screenshot 15 — Regulatory Export Buttons & Cryptographic Grievance Chain**
@@ -247,7 +247,7 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 
 - [ ] **Screenshot 19 — Cryptographic PSI vs HMAC Benchmark & CPU Latency Percentiles**
   * *View:* View 4, Section 4.
-  * *Elements to show:* HMAC vs DH-PSI benchmark table (3,500x to 6,400x speedup), HMAC key-rotation overlap trade-off table, and CPU percentiles (p50, p95, p99 query latency ~0.038ms).
+  * *Elements to show:* HMAC vs DH-PSI benchmark table (3,500x to 6,400x speedup), HMAC key-rotation overlap trade-off table, and CPU percentiles (p50=0.131ms, p95=0.160ms, p99=0.187ms query latency).
   * *File Name Suggestion:* `docs/screenshots/19_psi_vs_hmac_cpu_benchmarks.png`
 
 - [ ] **Screenshot 20 — Constitutional Governance Guardrails & Evaluation Orchestrator**

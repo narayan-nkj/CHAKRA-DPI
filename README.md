@@ -46,20 +46,22 @@ python3 src/init_dbs.py
 
 ---
 
-## 2. How to Run the Nodal Officer War-Room Dashboard
+## 2. Run the Dashboard
 
-The CHAKRA-DPI dashboard can be launched in two operating modes:
-
-### 2.1 Standalone Mode (Direct SQLite / Single-Command Demo)
-Ideal for local demonstrations, evaluations, and offline laptop reviews without running a central server:
+To start the interactive Nodal Officer War-Room Dashboard on port 8501:
 ```bash
-# Launch Streamlit dashboard on port 8501
-streamlit run ui/app.py
-
+./run_ui.sh
 # Or via Makefile target:
 make run-ui
+# Or directly via streamlit (no PYTHONPATH required):
+streamlit run ui/app.py
 ```
-Navigate to `http://localhost:8501` in your browser.
+Then open http://localhost:8501 in your browser.
+
+The dashboard can operate in two modes:
+
+### 2.1 Standalone Mode (Direct SQLite / Single-Command Demo)
+Ideal for local demonstrations, evaluations, and offline laptop reviews without running a central server. Simply run `./run_ui.sh` or `make run-ui` and open http://localhost:8501.
 
 ### 2.2 Connected Service Mode (FastAPI + Streamlit)
 Simulates a multi-institution deployment where the central relay service runs independently:
@@ -71,7 +73,7 @@ make run-api
 # Terminal 2: Launch Streamlit Dashboard (port 8501)
 make run-ui
 ```
-In the sidebar, switch **Operating Architecture** to `FastAPI Central Service`.
+In the sidebar, switch **Operating Architecture** to `FastAPI Central Service`. Open http://localhost:8501.
 
 ### 2.3 Automated UI Smoke Testing
 Smoke-test all war-room views and interactive controls via `streamlit.testing.v1.AppTest`:

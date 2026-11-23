@@ -16,6 +16,14 @@ Implements PRD Section 8 View 1 / FR-4:
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+# Ensure repository root is on sys.path for standalone execution without PYTHONPATH
+_repo_root = str(Path(__file__).resolve().parents[2])
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
+
 import streamlit as st
 import pandas as pd
 from typing import Any, Dict
@@ -32,7 +40,7 @@ def render_view1(data_service: DataService) -> None:
             🛡️ Scenario & Privacy Boundary Inspector
         </h2>
         <p style="margin: 4px 0 0 0; color: #475569; font-size: 15px;">
-            Verifiable mathematical proof of Zero-PII cross-boundary ingestion across the FIPS 140-3 Hardware Security Boundary.
+            Automated zero-PII scan on synthetic data cross-boundary ingestion across the Mock HSM (simulated, not certified) boundary.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -162,7 +170,7 @@ def render_view1(data_service: DataService) -> None:
         st.markdown("""
         <div style="background-color: #F8FAFC; border-left: 4px solid #DC2626; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;">
             <div style="font-weight: 700; color: #991B1B; font-size: 15px;">🏦 Bank-Local Private Domain (Inside Firewall)</div>
-            <div style="font-size: 13px; color: #64748B;">Protected by Section 45E of RBI Act, DPDP Act 2023, & Banking Secrecy. Never transmitted externally.</div>
+            <div style="font-size: 13px; color: #64748B;">Bank-internal operational records (reference - needs legal review: Section 45E of RBI Act, DPDP Act 2023). Never transmitted externally.</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -189,7 +197,7 @@ def render_view1(data_service: DataService) -> None:
         st.markdown("""
         <div style="background-color: #F8FAFC; border-left: 4px solid #16A34A; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;">
             <div style="font-weight: 700; color: #166534; font-size: 15px;">🌐 Central Advisory Relay Domain (Zero-PII)</div>
-            <div style="font-size: 13px; color: #64748B;">Ingested into Central Multigraph under PRD Section 3 / PMLA Section 12AA. Zero citizen PII.</div>
+            <div style="font-size: 13px; color: #64748B;">Ingested into Central Multigraph under PRD Section 3 (reference - needs legal review: PMLA Section 12AA). Zero citizen PII.</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -217,7 +225,7 @@ def render_view1(data_service: DataService) -> None:
     st.markdown("""
     <div style="background-color: #0F172A; color: white; border-radius: 8px; padding: 14px 20px; margin: 28px 0 16px 0; display: flex; align-items: center; justify-content: space-between;">
         <div style="font-weight: 700; font-size: 16px; letter-spacing: 0.5px;">
-            🔒 FIPS 140-3 HSM CRYPTOGRAPHIC ZERO-PII BOUNDARY SPECIFICATION
+            🔒 Mock HSM (simulated, not certified) CRYPTOGRAPHIC ZERO-PII BOUNDARY SPECIFICATION
         </div>
         <div style="font-size: 12px; background-color: #1E293B; border: 1px solid #334155; padding: 4px 10px; border-radius: 4px; color: #94A3B8;">
             PRD Layer 2 Architecture

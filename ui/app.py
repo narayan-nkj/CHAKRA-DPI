@@ -13,6 +13,14 @@ Main entrypoint and navigation shell:
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
+
+# Ensure repository root is on sys.path for standalone execution without PYTHONPATH
+_repo_root = str(Path(__file__).resolve().parents[1])
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
+
 import streamlit as st
 
 from ui.data_service import DataService
@@ -158,8 +166,8 @@ with st.sidebar:
 
     st.markdown("---")
     st.caption(
-        "🏛️ **Statutory Mandate:** Adherence to PMLA Section 12AA, RBI Master Directions, "
-        "and DPDP Act 2023. Automated freezing prohibited under Article 14 of the Constitution."
+        "🏛️ **Statutory Context (reference - needs legal review):** Proportional remedies and human-in-the-loop review "
+        "(reference: PMLA Section 12AA, RBI Master Directions, DPDP Act 2023). Automated freezing prohibited."
     )
 
 

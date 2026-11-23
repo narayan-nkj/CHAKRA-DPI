@@ -15,6 +15,14 @@ Implements PRD Section 8 View 2 / FR-4 & Guide Day 22 (Phase 16):
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+# Ensure repository root is on sys.path for standalone execution without PYTHONPATH
+_repo_root = str(Path(__file__).resolve().parents[2])
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
+
 import streamlit as st
 import pandas as pd
 from typing import Any, Dict, Optional
@@ -199,7 +207,7 @@ def render_view2(data_service: DataService) -> None:
                     🧮 Surgical Proportional Lien & Livelihood Calculator
                 </h3>
                 <p style="margin: 4px 0 0 0; color: #94A3B8; font-size: 14px;">
-                    Interactive compliance tool to evaluate proportional remedy under PMLA Section 12AA & RBI Annex III.
+                    Interactive compliance tool to evaluate proportional remedy (reference - needs legal review: PMLA Section 12AA & RBI Annex III).
                 </p>
             </div>
             <div style="background-color: #1E293B; border: 1px solid #334155; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #F59E0B;">
@@ -309,7 +317,7 @@ def render_view2(data_service: DataService) -> None:
         f"₹{calc_res['blanket_freeze_amount']:,.2f}",
         delta="100% Frozen (Prohibited)",
         delta_color="inverse",
-        help="Traditional 100% account freeze blocking all citizen funds, ruled disproportionate under Article 14.",
+        help="Traditional 100% account freeze blocking all citizen funds, evaluated for proportionality (reference - needs legal review: Article 14).",
     )
 
     # Dynamic Warnings
@@ -330,7 +338,7 @@ def render_view2(data_service: DataService) -> None:
         <p style="margin: 0; color: #78350F; font-size: 13px; line-height: 1.5;">
             <b>The human compliance officer, not the algorithm, determines all legal and banking actions.</b>
             A blanket freeze (100% balance restriction) is <b>NOT what CHAKRA-DPI recommends</b>.
-            Under Article 14 of the Constitution and RBI Master Directions, freezing an entire account for a fractionally
+            Under proportional remedy principles (reference - needs legal review: Article 14, RBI guidelines), freezing an entire account for a fractionally
             disputed sum violates natural justice and paralyzes innocent livelihoods.
             Surgical proportional liens secure the disputed transaction while leaving everyday funds accessible.
         </p>
@@ -380,7 +388,7 @@ def render_view2(data_service: DataService) -> None:
                 f"Case {selected_case_id}: Account evaluated as Kirana merchant under scam flow. "
                 f"Applied surgical proportional lien of INR {calc_res['surgical_lien']:,.2f} "
                 f"while protecting INR {calc_res['unrestricted_balance']:,.2f} operational working capital. "
-                f"Statutory 20-day notice queued per RBI Annex III."
+                f"Statutory 20-day notice queued (reference - needs legal review: RBI Annex III)."
             ),
             height=120,
             key="officer_reasoning_input",

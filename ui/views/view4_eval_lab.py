@@ -16,7 +16,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+from pathlib import Path
 from typing import Any, Dict, List
+
+# Ensure repository root is on sys.path for standalone execution without PYTHONPATH
+_repo_root = str(Path(__file__).resolve().parents[2])
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
 
 import numpy as np
 import pandas as pd
@@ -358,30 +365,34 @@ def render_view4(data_service: DataService) -> None:
     # CPU Latency & Throughput Benchmark Percentiles
     st.markdown("**CPU Hardware Latency & Throughput Percentiles (Phase 14 / Pillar 4):**")
     cpu_bench = data_service.get_cpu_benchmarks()
-    lat_50k = cpu_bench.get("query_latency_ms", {}).get("50000", {"p50": 0.024, "p95": 0.038, "p99": 0.044})
-    score_50k = cpu_bench.get("scoring_latency_ms", {}).get("50000", {"p50": 0.027, "p95": 0.041, "p99": 0.048})
+    lat_data = cpu_bench.get("query_latency_ms", {})
+    lat_50k = lat_data if "p95" in lat_data else lat_data.get("50000", {"p50": 0.131, "p95": 0.160, "p99": 0.187})
+    score_data = cpu_bench.get("scoring_latency_ms", {})
+    score_50k = score_data if "p95" in score_data else score_data.get("50000", {"p50": 0.131, "p95": 0.160, "p99": 0.187})
     rev_lat = cpu_bench.get("revocation_latency_ms", {"p50": 0.524, "p95": 0.683, "p99": 1.033})
+    tput_map = cpu_bench.get("throughput_edges_per_sec", {})
+    tput_val = tput_map.get("50000", 235280.2)
 
     c_cpu1, c_cpu2, c_cpu3, c_cpu4 = st.columns(4)
     with c_cpu1:
         st.metric(
             label="Ingestion Throughput (50k Load)",
-            value="~240,000 edges/s",
+            value=f"~{int(tput_val):,} edges/s",
             delta="CPU-only in-memory multigraph",
             delta_color="normal",
         )
     with c_cpu2:
         st.metric(
             label="Node Query Latency (p95)",
-            value=f"{lat_50k.get('p95', 0.038):.3f} ms",
-            delta=f"p50: {lat_50k.get('p50', 0.024):.3f} ms | p99: {lat_50k.get('p99', 0.044):.3f} ms",
+            value=f"{lat_50k.get('p95', 0.160):.3f} ms",
+            delta=f"p50: {lat_50k.get('p50', 0.131):.3f} ms | p99: {lat_50k.get('p99', 0.187):.3f} ms",
             delta_color="off",
         )
     with c_cpu3:
         st.metric(
             label="End-to-End Scoring Latency (p95)",
-            value=f"{score_50k.get('p95', 0.041):.3f} ms",
-            delta=f"p50: {score_50k.get('p50', 0.027):.3f} ms | p99: {score_50k.get('p99', 0.048):.3f} ms",
+            value=f"{score_50k.get('p95', 0.160):.3f} ms",
+            delta=f"p50: {score_50k.get('p50', 0.131):.3f} ms | p99: {score_50k.get('p99', 0.187):.3f} ms",
             delta_color="off",
         )
     with c_cpu4:
@@ -428,7 +439,7 @@ def render_view4(data_service: DataService) -> None:
             • <b>Advisory Only (No Automated Action):</b> System computes risk intelligence and feature contributions. Zero autonomous freezing, blocking, or lien placement.<br>
             • <b>Zero Real Citizen Data (Synthetic Only):</b> All accounts, amounts, Aadhaar, PAN, and phone formats are synthetically generated under AMLSim dynamics.<br>
             • <b>No Protected Demographic Attributes:</b> Strict feature engine blacklist forbidding gender, religion, caste, language, disability, sexual orientation, political affiliation, or geography.<br>
-            • <b>Human-in-the-Loop Safeguards:</b> Certified bank nodal compliance officers and judicial authorities make all legal and banking determinations under Article 14.<br>
+            • <b>Human-in-the-Loop Safeguards:</b> Certified bank nodal compliance officers and judicial authorities make all legal and banking determinations (reference - needs legal review: Article 14).<br>
             • <b>Documentation:</b> Detailed specifications available in <a href="file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/docs/model_card.md">docs/model_card.md</a> and <a href="file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/docs/privacy_notes.md">docs/privacy_notes.md</a>.
         </div>
         """,

@@ -9,6 +9,14 @@ from __future__ import annotations
 
 import math
 import os
+import sys
+from pathlib import Path
+
+# Ensure repository root is on sys.path for standalone execution without PYTHONPATH
+_repo_root = str(Path(__file__).resolve().parents[1])
+if _repo_root not in sys.path:
+    sys.path.insert(0, _repo_root)
+
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -76,10 +84,10 @@ class DataService:
         """Fetch system metadata and feed freshness."""
         participating = ["BANK_A", "BANK_B", "BANK_C"]
         unjoined = ["BANK_D", "BANK_E"]
-        run_id = "RUN-CHAKRA-202611-PROD-DEV"
+        run_id = "RUN-CHAKRA-202611-SIM-DEV"
         model_version = "1.0.0 (Regularized LR + Platt Scaling)"
         feature_version = "feature_v1_graph_2hop"
-        feed_freshness = "100.0% Real-time (Active)"
+        feed_freshness = "Simulated feed (Synthetic AMLSim)"
         is_stale = False
         api_connected = False
 
@@ -93,7 +101,7 @@ class DataService:
                     run_id = data.get("run_id", run_id)
                     model_version = data.get("model_version", model_version)
                     feature_version = data.get("feature_version", feature_version)
-                    feed_freshness = "100.0% Connected (FastAPI Service)"
+                    feed_freshness = "Simulated feed (FastAPI Connected)"
             except Exception:
                 api_connected = False
                 feed_freshness = "⚠️ API Unreachable (Fallback to Standalone)"
@@ -533,7 +541,7 @@ class DataService:
                 "message": (
                     f"Proposed restriction (₹{proposed:,.2f}) exceeds disputed illicit flow (₹{disputed:,.2f}) "
                     f"by ₹{excess:,.2f} (+{excess_pct:.1f}%). Restricting innocent citizen funds beyond the traced "
-                    f"disputed quantum breaches RBI Master Directions on proportional remedy and Article 14 safeguards."
+                    f"disputed quantum exceeds standard threshold; flags potential disproportionate restriction (reference - needs legal review)."
                 ),
             })
 
@@ -632,7 +640,7 @@ class DataService:
         case_id: str,
         sim_days_elapsed: float = 0.0,
     ) -> Dict[str, Any]:
-        """Evaluate statutory timeline under RBI Annex III, supporting demo clock simulation."""
+        """Evaluate statutory timeline under simulated 60-day schedule (reference - needs legal review: RBI Annex III), supporting demo clock simulation."""
         audit_db = os.path.join(self.base_data_dir, "audit", "compliance_ledger.db")
         ledger = AuditLedger(db_path=audit_db)
         sla = SLATracker(db_path=audit_db, ledger=ledger)

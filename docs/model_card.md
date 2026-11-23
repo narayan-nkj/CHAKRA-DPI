@@ -10,7 +10,7 @@
 
 > [!CAUTION]
 > **STRICT STATUTORY INVARIANT: NOT FOR AUTOMATED FREEZING**  
-> Under Article 14 of the Constitution of India and the Reserve Bank of India (RBI) Draft KYC Directions 2026 (Annex III), **this model generates ADVISORY RISK SIGNALS ONLY ($p \in [0, 1]$)**.  
+> Under Article 14 of the Constitution of India and the Reserve Bank of India (RBI) Draft KYC Directions 2026 (Annex III) (reference - needs legal review), **this model generates ADVISORY RISK SIGNALS ONLY ($p \in [0, 1]$)**.  
 > 
 > Under **NO CIRCUMSTANCES** shall model output probabilities trigger autonomous account freezing, automated lien placement, or fund withholding. All enforcement actions strictly require independent human review by a designated Bank Nodal Officer or Law Enforcement Agency (LEA). There are zero operational freeze or debit routes in the service codebase.
 
@@ -60,7 +60,7 @@ The model consumes strictly four topological and behavioral features (PRD Sectio
 | $b$ | `intercept` | Population Prior Log-Odds Intercept | $(-\infty, \infty)$ | Unconstrained | $-2.5191$ |
 
 ### 3.1 Protected Demographic Attributes Blocklist (PRD Section 2.2 / NFR)
-To guarantee equal protection under Article 14 of the Constitution of India, the following attributes are **strictly blocked from entering feature extraction, model weights, or explanation outputs**:
+To guarantee equal protection under Article 14 of the Constitution of India (reference - needs legal review), the following attributes are **strictly blocked from entering feature extraction, model weights, or explanation outputs**:
 `gender`, `sex`, `religion`, `caste`, `language`, `location`, `district`, `pincode`, `race`, `ethnicity`.
 
 Runtime assertions (`assert_no_protected_attributes()`) enforce 100% compliance across all evaluation passes.
@@ -137,4 +137,4 @@ Runtime assertions (`assert_no_protected_attributes()`) enforce 100% compliance 
 2. **Student Pass-Through False Review Rate:** Rapid parental fee transfers ($<180\text{s}$) produce graph velocities ($V_p$) matching exit mules, placing ~4% in the Additional Review band. Production deployment strictly requires institutional whitelisting for university beneficiary accounts.
 3. **Subtle Feeder Mule Sensitivity:** Low-activity single-hop feeder mules in smurfing rings exhibit low isolated $V_p$ and $Z_{\text{dormancy}}$, limiting Priority recall to $10.26\%$. Higher-order graph neural networks (GNNs) are recommended for post-prototype scaling.
 4. **Unjoined-Bank Blind Spot:** Laundering flows that exit participating banks into unjoined regional/cooperative institutions degrade network-wide recall by $0.15\%$. Universal multi-bank onboarding is required to eliminate institutional blind spots.
-5. **Key Exfiltration Vulnerability:** In the event of a 256-bit HSM secret key compromise, transactions within that specific 24h epoch can be deanonymized via dictionary attack. Mitigated by hardware-enforced FIPS 140-3 enclaves with automated key destruction.
+5. **Key Exfiltration Vulnerability:** In the event of a 256-bit HSM secret key compromise, transactions within that specific 24h epoch can be deanonymized via dictionary attack. Mitigated in prototype by Mock HSM (simulated, not certified) with forward-secure key rotation; production mandates hardware-enforced FIPS 140-3 enclaves with automated key destruction.
