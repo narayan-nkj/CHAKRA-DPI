@@ -114,4 +114,12 @@ Detailed instructions and a screenshot capture checklist are documented in [`doc
 * [`docs/DECISIONS.md`](docs/DECISIONS.md): Architecture Decision Records (ADR) and conflict log.
 * [`docs/data_dictionary.md`](docs/data_dictionary.md): Comprehensive schema & privacy boundary matrix.
 * [`docs/ui_guide.md`](docs/ui_guide.md): Nodal officer dashboard guide and screenshot capture checklist.
+* [`docs/model_card.md`](docs/model_card.md): Statistical model card, explainability, and governance boundaries.
 * [`CLAUDE.md`](CLAUDE.md): Local project guidelines and operating standards (local only).
+
+---
+
+## 4. Honest Prototype Scope & Limitations
+1. **Synthetic Data Prototype:** Evaluated exclusively on synthetic data (AMLSim multi-bank graph); scores and performance benchmarks are not evidence of real-world operational performance.
+2. **Advisory Role Only:** The system generates risk scores (calibration unverified, status `CALIBRATED_UNVERIFIED_ADVISORY_ONLY`) for human nodal officer review. There are strictly zero autonomous fund freezing or lien placement routes in the codebase.
+3. **Student Tuition Pass-Through Risk:** Rapid tuition pass-through payments ($<180\text{s}$) exhibit graph pass-through velocity similar to mules. At the exact instant of the parental deposit shock, dormancy spike features ($Z_{\text{dormancy}} > 1000$) can elevate scores. While beneficiary whitelisting (`nodal_whitelisted`) would reduce false alerts, it requires empirical validation on real banking feeds.

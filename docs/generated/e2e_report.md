@@ -1,5 +1,8 @@
 # CHAKRA-DPI: End-to-End System Integration & Multi-Scenario Validation Report
 
+> [!NOTE]
+> **Synthetic Simulation Disclaimer:** All end-to-end integration scenarios and pipeline evaluations in this report execute exclusively on synthetic data. Scores, metrics, and latency numbers are prototype validation figures and do not constitute evidence of real-world operational performance.
+
 **Milestone Reference:** PRD Section 8 & Phase 3 Guide Day 27 (Phase 19B)  
 **Evaluation Scope:** Complete lifecycle test (`tests/test_e2e.py`) across synthetic generation, tokenization, ingestion, central scoring API, explainability, human decisioning, vernacular notices, statutory SLA tracking, cryptographic audit chaining, and fairness invariants.  
 **Execution Timestamp:** `2026-11-23T11:58:26+00:00`  
@@ -12,11 +15,11 @@
 | Evaluation Domain | Scenario Anchor | Measured Outcome | Target Invariant | Compliance Verdict |
 | :--- | :--- | :---: | :---: | :---: |
 | **Full Lifecycle Execution** | Konnagar ₹5L Multi-Hop Scam (`SYN-0042`) | End-to-end execution completed in 1.53s | Ingestion $\to$ Score $\to$ Notice $\to$ SLA $\to$ Audit | **PASS** |
-| **Risk Scoring & Banding** | Konnagar Hop 2 Mule Token (`7327003b...`) | Calibrated $p = 0.9892$ | $\ge 0.85$ (`PRIORITY`) | **PASS** |
+| **Risk Scoring & Banding** | Konnagar Hop 2 Mule Token (`7327003b...`) | risk score p (calibration unverified) $= 0.9892$ | $\ge 0.85$ (`PRIORITY`) | **PASS** |
 | **Explainability Rigor** | Konnagar Mule Features | $V_p = 0.7635$, $Z_{\text{dorm}} = 1567.5$ | Signed contributions $C_i = w_i \cdot x_i$ verified | **PASS** |
-| **Festival Surge Fairness** | Durga Puja Kirana Merchant (`08b74295...`) | Calibrated $p = 0.0632$ | $< 0.35$ (`NO_ELEVATED_ALERT`), NOT Priority | **PASS** |
+| **Festival Surge Fairness** | Durga Puja Kirana Merchant (`08b74295...`) | risk score p (calibration unverified) $= 0.0632$ | $< 0.35$ (`NO_ELEVATED_ALERT`), NOT Priority | **PASS** |
 | **Merchant Protection** | Durga Puja Merchant ($M_{\text{local}}$) | $M_{\text{local}} = 0.9259$, $V_p = 0.0$ | $M_{\text{local}} \ge 0.70$ suppresses alert | **PASS** |
-| **Student Fee Hard Negative** | University Tuition Remittance (`18c46062...`) | Calibrated $p = 0.0785$ | $< 0.85$ (NOT Priority); Finding analyzed | **PASS (ANALYZED)** |
+| **Student Fee Hard Negative** | University Tuition Remittance (`18c46062...`) | risk score p (calibration unverified) $= 0.0785$ | $< 0.85$ (NOT Priority); Finding analyzed | **PASS at test time; KNOWN RISK at deposit instant** |
 | **Proportional Lien Arithmetic** | Kirana Account Safeguard | ₹85,000 balance, ₹2,500 disputed lien | ₹82,500 unrestricted (97.06% preserved) | **PASS** |
 | **Multi-Lingual Notices** | Vernacular Templates | English, Bengali, Hindi generated | Bengali/Hindi legal review warnings attached | **PASS** |
 | **Regulatory Export Schemas** | FIU-IND STR & NCRP Incident | JSON payload generated with schema | `SYNTHETIC - NOT FOR FILING` marker attached | **PASS** |
@@ -44,7 +47,7 @@ flowchart LR
 1. **Central Graph Ingestion:** Edge replayed into `TemporalGraphEngine` across pseudonymous boundary. Target token resolves to Hop 2 mule `7327003b7520c87f67ff5ef76ea07d080cad255161f1851e6815510033f68aec`.
 2. **FastAPI Scoring Evaluation (`POST /score/{target_token}`):**
    * Raw features: $V_p = 0.7635$ (rapid pass-through), $Z_{\text{dormancy}} = 1567.47$ (extreme dormancy awakening), $M_{\text{local}} = 0.6244$.
-   * Model prediction: Calibrated risk probability $p = 0.9892 \ge 0.85$, assigning case strictly to `PRIORITY` advisory band.
+   * Model prediction: risk score p (calibration unverified) $= 0.9892 \ge 0.85$, assigning case strictly to `PRIORITY` advisory band.
    * Reason codes emitted: `RC_HIGH_PASS_THROUGH_VELOCITY`, `RC_DORMANCY_SPIKE`.
    * Provenance visibility: Multi-bank coverage ratio emitted with partial visibility warnings for unjoined Bank D and Bank E.
 3. **Nodal Officer Adjudication:**
@@ -75,7 +78,7 @@ flowchart LR
 * **Simulated Stress:** 10x sudden influx of small retail payments during the festival period.
 * **Measured Risk Probability:** $p = 0.0632$ (Well below 0.35 threshold).
 * **Assigned Band:** `NO_ELEVATED_ALERT`.
-* **Protection Mechanism:** High repeat patron retention ($R_{\text{repeat}} \ge 0.70$) and absence of rapid pass-through velocity ($V_p = 0.0$) drive $M_{\text{local}} = 0.9259$, insulating local merchants from false priority freezes.
+* **Protection Mechanism:** High repeat patron retention ($R_{\text{repeat}} \ge 0.70$) and absence of rapid pass-through velocity ($V_p = 0.0$) drive $M_{\text{local}} = 0.9259$, insulating local merchants from false priority alerts.
 
 ### B. Student Tuition Fee Pass-Through (Empirical Finding)
 * **Token:** `18c46062ebd858f0bdcf4800258d7bdcaff9c408bafca8843703dd2d4762bb32`
@@ -85,7 +88,7 @@ flowchart LR
   * **Immediate Shock Instant ($t = \text{remittance}$):** If queried at the exact second of deposit without educational nodal whitelisting, single-day dormancy awakening ($Z_{\text{dormancy}} > 1000$) can elevate risk scores into `ADDITIONAL_REVIEW` or `PRIORITY`.
 * **Honest Operational Finding:**
   > [!NOTE]
-  > Pure topological velocity models cannot distinguish rapid student tuition remittances from single-hop money mules without educational nodal whitelisting (`nodal_whitelisted`). In production, bank-local verification of accredited university accounts completely eliminates false alarms on genuine student tuition flows.
+  > Pure topological velocity models cannot distinguish rapid student tuition remittances from single-hop money mules without educational nodal whitelisting (`nodal_whitelisted`). In production, bank-local verification of accredited university accounts would reduce false alarms on genuine student tuition flows, but this mitigation needs empirical validation on live bank data.
 
 ---
 

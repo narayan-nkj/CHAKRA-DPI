@@ -34,7 +34,7 @@
 ## 2. Intended Use & Governance Scope
 
 ### 2.1 Primary Intended Uses
-* **Human-in-the-Loop Decision Support:** Supplies calibrated posterior risk probabilities and signed feature contributions ($C_i = w_i \cdot x_i$) to Bank Nodal Officers and LEAs within the Layer 4 Review Console.
+* **Human-in-the-Loop Decision Support:** Supplies risk score p (calibration unverified) and signed feature contributions ($C_i = w_i \cdot x_i$) to Bank Nodal Officers and LEAs within the Layer 4 Review Console. Under ADR-011 and `features_v1.yaml`, band status remains `CALIBRATED_UNVERIFIED_ADVISORY_ONLY`.
 * **Triage Prioritization:** Categorizes cross-bank alerts into three operational tiers:
   * `PRIORITY` ($P \ge 0.85$): Nodal Officer inspection and potential provisional disputed lien inquiry.
   * `ADDITIONAL_REVIEW` ($0.35 \le P < 0.85$): Second-line review band for subtle patterns.
@@ -134,7 +134,7 @@ Runtime assertions (`assert_no_protected_attributes()`) enforce 100% compliance 
 ## 8. Limitations & Honest Failure Modes
 
 1. **Synthetic Data Prototype:** The model was trained and evaluated on synthetic IBM AMLSim data. Real-world bank distributions may exhibit greater noise, cross-border remittance patterns, and unmodeled transaction types.
-2. **Student Pass-Through False Review Rate:** Rapid parental fee transfers ($<180\text{s}$) produce graph velocities ($V_p$) matching exit mules, placing ~4% in the Additional Review band. Production deployment strictly requires institutional whitelisting for university beneficiary accounts.
+2. **Student Pass-Through False Alert Risk:** Rapid parental fee transfers ($<180\text{s}$) produce graph velocities ($V_p$) matching exit mules, placing ~4% in the Additional Review band under standard horizons and creating a known risk of transient false priority alerts at the exact instant of the parental deposit shock if $Z_{\text{dormancy}} > 1000$. Beneficiary nodal whitelisting (`nodal_whitelisted`) would reduce these false alarms, but requires empirical validation on real university account data.
 3. **Subtle Feeder Mule Sensitivity:** Low-activity single-hop feeder mules in smurfing rings exhibit low isolated $V_p$ and $Z_{\text{dormancy}}$, limiting Priority recall to $10.26\%$. Higher-order graph neural networks (GNNs) are recommended for post-prototype scaling.
 4. **Unjoined-Bank Blind Spot:** Laundering flows that exit participating banks into unjoined regional/cooperative institutions degrade network-wide recall by $0.15\%$. Universal multi-bank onboarding is required to eliminate institutional blind spots.
 5. **Key Exfiltration Vulnerability:** In the event of a 256-bit HSM secret key compromise, transactions within that specific 24h epoch can be deanonymized via dictionary attack. Mitigated in prototype by Mock HSM (simulated, not certified) with forward-secure key rotation; production mandates hardware-enforced FIPS 140-3 enclaves with automated key destruction.
