@@ -89,8 +89,11 @@ def render_view3(data_service: DataService) -> None:
     case_data = data_service.get_case_detail(selected_case_id) or {}
     target_token = case_data.get("target_token", "UNKNOWN_TOKEN")
     score_p = float(case_data.get("calibrated_p", 0.942))
-    score_band = str(case_data.get("advisory_band", "HIGH_RISK_PRIORITY"))
+    score_band = str(case_data.get("advisory_band", "PRIORITY"))
     source_bank = str(case_data.get("source_bank_id", "BANK_C"))
+
+    band_status = data_service.get_risk_band_status()
+    score_label = "Calibrated risk score" if band_status == "CALIBRATED_UNVERIFIED_ADVISORY_ONLY" else "Risk score (calibration unverified)"
 
     with col_meta:
         st.markdown(
@@ -99,7 +102,7 @@ def render_view3(data_service: DataService) -> None:
             <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
                 <span><b>Case Reference:</b> <code>{selected_case_id}</code></span>
                 <span><b>Entity:</b> <code>{source_bank}</code></span>
-                <span><b>Calibrated Risk:</b> <b style="color: {'#DC2626' if score_p >= 0.85 else '#D97706'};">{score_p:.4f}</b></span>
+                <span><b>{score_label}:</b> <b style="color: {'#DC2626' if score_p >= 0.85 else '#D97706'};">{score_p:.4f}</b></span>
                 <span><b>Advisory Tier:</b> <code>{score_band}</code></span>
             </div>
             <div style="font-size: 11px; color: #64748B; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
@@ -182,9 +185,9 @@ def render_view3(data_service: DataService) -> None:
     st.markdown(
         f"""
     <div style="background-color: #F8FAFC; border-left: 4px solid #3B82F6; padding: 10px 14px; border-radius: 4px; font-size: 12px; color: #1E293B; margin-top: 8px; margin-bottom: 16px;">
-        🛡️ <b>CONSTITUTIONAL SAFEGUARD (Display Only):</b> The CHAKRA-DPI central network <b>never executes automated account freezes or liens</b>.
-        This arithmetic panel models the proportional safeguard mandated under RBI Master Directions: innocent citizen funds
-        (<b>₹{split['unrestricted_balance']:,.2f}</b>) remain 100% accessible for food, school fees, and medical necessities, while the surgical lien is strictly confined to <b>₹{split['surgical_lien']:,.2f}</b>.
+        🛡️ <b>PROPORTIONAL SAFEGUARD (Display Only):</b> The CHAKRA-DPI central network <b>never executes automated account freezes or liens</b>.
+        This arithmetic panel models the proportional safeguard (reference - needs legal review: RBI Master Directions): innocent citizen funds
+        (<b>₹{split['unrestricted_balance']:,.2f}</b>) remain illustrative: in this simulation only the disputed amount is shown as restricted (for food, school fees, and medical necessities), while the surgical lien is strictly confined to <b>₹{split['surgical_lien']:,.2f}</b>.
     </div>
     """,
         unsafe_allow_html=True,
@@ -233,7 +236,7 @@ def render_view3(data_service: DataService) -> None:
             status_color = "#16A34A"
             status_bg = "#DCFCE7"
             status_badge = "🟢 STAGE 1: WITHIN CUSTOMER WINDOW (Days 0–20)"
-            status_desc = "Citizen has statutory right to submit invoices, receipts, or explanations."
+            status_desc = "Illustrative: citizen may submit invoices, receipts or explanations (reference - needs legal review)."
         elif stage == "WITHIN_BANK_WINDOW":
             status_color = "#D97706"
             status_bg = "#FEF3C7"

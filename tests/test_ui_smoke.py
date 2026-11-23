@@ -337,7 +337,7 @@ def test_ui_view3_exports_and_watermarks():
         case_id="SYN-0042",
         target_token="tok_test",
         score_p=0.94,
-        score_band="HIGH_RISK_PRIORITY",
+        score_band="PRIORITY",
         disputed_amount_inr=2500.0,
     )
     assert "SYNTHETIC - NOT FOR FILING" in fiu_str

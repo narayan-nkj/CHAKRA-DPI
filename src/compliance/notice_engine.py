@@ -193,7 +193,7 @@ class NoticeEngine:
             f"  3. Unrestricted Livelihood Fund:   INR {lien_math['unrestricted_balance_inr']:,.2f}  [FREELY ACCESSIBLE]\n\n"
             f"TECHNICAL REASON CODES & ADVISORY BASIS:\n"
             f"{reasons_block}\n\n"
-            f"STATUTORY 60-DAY TIMELINE (RBI Annex III):\n"
+            f"STATUTORY 60-DAY TIMELINE (reference - needs legal review: RBI Annex III):\n"
             f"  • Day 20 Customer Explanation Due:  {d20_str}\n"
             f"  • Day 30 Bank Decision Deadline:    {d30_str}\n"
             f"  • Day 60 Law Enforcement Hard Cap:  {d60_str}\n\n"

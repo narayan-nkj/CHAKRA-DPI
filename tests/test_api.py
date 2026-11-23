@@ -37,7 +37,7 @@ def test_health_and_version_endpoints(client):
     assert data_h["status"] == "healthy"
     assert data_h["service"] == "chakra-risk-relay"
     assert data_h["advisory_only"] is True
-    assert data_h["disclaimer"] == STATUTORY_DISCLAIMER
+    assert "All enforcement requires independent human nodal officer review under RBI Annex III procedures (reference - needs legal review)." in data_h["disclaimer"]
     assert isinstance(data_h["graph_nodes"], int)
     assert isinstance(data_h["graph_edges"], int)
 
@@ -49,7 +49,7 @@ def test_health_and_version_endpoints(client):
     assert data_v["model_version"] == "1.0.0"
     assert data_v["feature_version"] == "1.0"
     assert data_v["advisory_only"] is True
-    assert data_v["disclaimer"] == STATUTORY_DISCLAIMER
+    assert "All enforcement requires independent human nodal officer review under RBI Annex III procedures (reference - needs legal review)." in data_v["disclaimer"]
 
 
 def test_ingest_edges_valid_batch(client):

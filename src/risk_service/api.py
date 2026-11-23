@@ -56,7 +56,7 @@ logger = logging.getLogger("chakra.risk_service")
 STATUTORY_DISCLAIMER: str = (
     "Advisory-only risk intelligence under Indian citizen protection safeguards (PRD Layer 3 / Layer 4). "
     "Does not constitute autonomous legal determination, account freezing, or fund debit. "
-    "All enforcement requires independent human nodal officer review under RBI Annex III procedures."
+    "All enforcement requires independent human nodal officer review under RBI Annex III procedures (reference - needs legal review)."
 )
 
 # Prohibited raw identifier keywords that violate the zero-PII privacy boundary
