@@ -391,6 +391,23 @@
 
 ---
 
+### ADR-015: Z_dormancy Unbounded Scale, Feature Dependence, and Postponement of Clipping
+* **Status:** ACCEPTED (FINDING DISCLOSED)
+* **Context & Conflict:**
+  * In the synthetic training and test splits, $Z_{\text{dormancy}}$ routinely reaches four-digit values (e.g. $1,567.47\sigma$ on Konnagar mule `SYN-0042` and $1,480.85\sigma$ on student fee shock `ACC_BANK_C_002851`), because retail/student accounts have low 90-day volume variances ($\sigma_{90\text{d}} = ₹636.07$ and $₹94.74$) while illicit layerings or tuition deposits inject macro shocks ($V_{24\text{h}} = ₹10,00,000$ and $₹1,41,852$).
+  * In `docs/generated/zdormancy_clipping_analysis.md`, the empirical effect of clipping $Z_{\text{dormancy}}$ to $[-10, 10]$ was evaluated across the test split ($N = 7,973$, 156 true mules).
+  * Because $w_{v_p} = 0.0$ and $w_{z_{\text{dormancy}}} = 0.4753$ in the fitted regularized logistic regression, dormancy is the sole positive driver overcoming the negative intercept ($b = -2.5191$).
+  * Clipping $Z_{\text{dormancy}}$ to $[-10, 10]$ caps the maximum possible predicted probability across the entire test split at $p = 0.0806$, causing Priority alert recall to drop from $10.26\%$ (calibrated) / $14.10\%$ (raw) to $0.0\%$, and Review band recall to drop from $12.18\%$ (calibrated) / $14.74\%$ (raw) to $0.0\%$.
+* **Precedence Rule Applied:** System Safety & Honest Disclosure (CLAUDE.md Section 2 / PRD Section 5).
+* **Decision & Resolution:**
+  * **Z_dormancy is an unbounded z-score. Clipping it to [-10, 10] reduces mule detection recall to 0.0% on the test split, which shows the current model depends almost entirely on extreme dormancy spikes on this synthetic data. Decision: no clipping in this version; the finding is disclosed. Recommended future work: log-compressed dormancy feature (Z_log) with retraining, recalibration and re-evaluation.**
+  * The finding is cited exactly from `docs/generated/zdormancy_clipping_analysis.md` and disclosed in `docs/model_card.md` Section 8.
+* **Impact Analysis:**
+  * No model weights, features, datasets, or configurations are altered.
+  * Existing test assertions and calibration benchmarks remain fully intact.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
