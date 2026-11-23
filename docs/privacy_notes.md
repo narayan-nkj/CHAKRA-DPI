@@ -62,7 +62,7 @@ If a 256-bit epoch secret $K_{\text{epoch}}$ is compromised (e.g. through HSM in
 In Phase 07, CHAKRA-DPI introduces a comparative compute lab benchmarking pseudonymous HMACs against cryptographic **Private Set Intersection (PSI)**:
 
 * **HMAC Approach (Current Baseline):**  
-  * *Pros:* Microsecond latency ($< 0.05$ ms per edge), zero specialized hardware requirements, highly efficient on CPU.
+  * *Pros:* Sub-millisecond latency ($< 0.05$ ms per edge), zero specialized hardware requirements, highly efficient on CPU.
   * *Trade-Off:* Relies on trust in the multi-party KMS / HSM layer; residual metadata linkability exists.
 * **Cryptographic PSI Approach:**  
   * *Pros:* Cryptographically zero metadata leakage; institutions learn strictly the intersection of flagged accounts.

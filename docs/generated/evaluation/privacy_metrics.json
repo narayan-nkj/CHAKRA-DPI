@@ -1,6 +1,6 @@
 {
   "evaluation_pillar": "Pillar 3: Privacy & Security Boundaries",
-  "evaluated_at": "2026-11-23T06:29:23.838523+00:00",
+  "evaluated_at": "2026-11-23T08:30:50.237215+00:00",
   "linkability_vs_overlap": {
     "evaluated_accounts": 50,
     "overlap_configurations": {
@@ -38,17 +38,17 @@
   "revocation_latency": {
     "n_trials": 100,
     "revocation_latency_ms": {
-      "mean": 0.479,
-      "p50": 0.466,
-      "p95": 0.63,
-      "p99": 0.801
+      "mean": 0.487,
+      "p50": 0.473,
+      "p95": 0.622,
+      "p99": 0.761
     },
     "immediate_cutoff_enforcement_pct": 100.0,
     "statutory_compliance": "PASS: Emergency key revocation propagates in sub-millisecond time (<5ms)."
   },
   "dictionary_attack_simulation": {
     "dictionary_candidates_count": 516,
-    "target_pseudonymous_tokens_in_relay": 4473,
+    "target_pseudonymous_tokens_in_relay": 4470,
     "without_key_adversary": {
       "matched_accounts_count": 0,
       "deanonymization_success_rate_pct": 0.0,
@@ -57,22 +57,22 @@
     },
     "with_leaked_key_compromise": {
       "matched_accounts_in_epoch": 515,
-      "relay_tokens_deanonymized_ratio": 0.1151,
+      "relay_tokens_deanonymized_ratio": 0.1152,
       "containment_mechanism": "Temporal forward secrecy confines compromise strictly to that 24h epoch window.",
       "assessment": "HIGH RISK: Key compromise enables dictionary mapping. Mandates FIPS 140-3 HSM."
     }
   },
   "metadata_uniqueness_k_anonymity": {
-    "total_edges_analyzed": 19821,
+    "total_edges_analyzed": 19819,
     "chakra_compressed_representation": {
-      "unique_metadata_classes": 11235,
-      "singleton_unique_edges_k1": 10465,
-      "uniqueness_ratio_k1_pct": 52.8,
+      "unique_metadata_classes": 11233,
+      "singleton_unique_edges_k1": 10463,
+      "uniqueness_ratio_k1_pct": 52.79,
       "median_k_anonymity": 1.0,
       "p90_k_anonymity": 1.0
     },
     "uncompressed_raw_representation": {
-      "singleton_unique_edges_k1": 17748,
+      "singleton_unique_edges_k1": 17746,
       "uniqueness_ratio_k1_pct": 89.54
     },
     "privacy_gain": {

@@ -3,8 +3,8 @@
 **Challenge Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region  
 **Theme:** Disaster Management & Community Safety (Community Cyber Safety)  
 **Application ID:** `SFIC-WB-3789`  
-**Evaluation Timestamp:** `2026-11-22T19:10:36.629226+00:00`  
-**Git Commit:** `4f5c582`  
+**Evaluation Timestamp:** `2026-11-23T08:30:57.602348+00:00`  
+**Git Commit:** `6214455`  
 **Evaluation Split:** Chronological `TEST` Split (Strictly Leakage-Free)  
 **Reproducibility Seed:** `42` (Fixed for all bootstrap iterations)  
 
@@ -26,7 +26,7 @@ This report details empirical benchmarks for **CHAKRA-DPI** across all four core
 > 4. **Probabilistic Calibration:** Platt Scaling achieves Test ECE of $0.0153 \le 0.0500$, providing mathematically sound posterior probability estimates for Nodal Officer advisory desks.
 > 5. **Sub-Millisecond Revocation:** Compromised epoch keys are revoked in $0.53\text{ms}$ with $100\%$ immediate authorization cutoff.
 > 6. **Zero Dictionary Penetration:** $0.00\%$ dictionary attack success without epoch secret keys across $2^{256}$ HMAC search space.
-> 7. **Ultra-Low Tail Latency (CPU-First):** $p_{99}$ end-to-end token scoring latency is `0.1651\text{ms}$ with zero GPU hardware dependencies.
+> 7. **Ultra-Low Tail Latency (CPU-First):** $p_{99}$ end-to-end token scoring latency is `0.1560\text{ms}$ with zero GPU hardware dependencies.
 
 ---
 
@@ -121,19 +121,19 @@ Key rotation operates on a 24-hour cycle with configurable sliding overlap windo
 
 ### 5.2 Emergency Key Revocation Latency
 - **Benchmark Trials:** 100 automated revocation cycles
-- **Mean Revocation Execution Latency:** **0.529 ms**
-- **Median Latency ($p_{50}$):** **0.516 ms**
-- **$95^{th}$ Percentile Latency ($p_{95}$):** **0.657 ms**
+- **Mean Revocation Execution Latency:** **0.487 ms**
+- **Median Latency ($p_{50}$):** **0.473 ms**
+- **$95^{th}$ Percentile Latency ($p_{95}$):** **0.622 ms**
 - **Immediate Authorization Cutoff Rate:** **100.0%** (Zero unauthorized tokenizations permitted post-revocation)
 
 ### 5.3 Dictionary Attack Resilience (Threat 1 Evaluation)
 - **Candidate Account Dictionary:** 516 synthetic Indian account identifiers
-- **Target Tokens Audited in Central Relay:** 4,473
+- **Target Tokens Audited in Central Relay:** 4,470
 - **Black-Box Adversary (Without Secret Key):** **0.0% deanonymization** (0 matches out of 516 candidates). Search complexity: $2^{256}$ HMAC-SHA-256.
 - **White-Box Adversary (With Leaked Key):** Deanonymizes 515 tokens within the specific active epoch, but **0.0% of past or future epochs** due to 24h forward-secure key rotation.
 
 ### 5.4 Metadata Uniqueness & k-Anonymity (Threat 2 Evaluation)
-- **Total Central Edges Analyzed:** 19,821
+- **Total Central Edges Analyzed:** 19,819
 - **Monotonic Log Compression ($w(e) = \log(1+A)$):** Reduces unique transaction metadata singletons by **7,283 edges** compared to uncompressed raw rupee representation.
 - **Median Equivalence Class ($k$):** 1.0
 - **Statutory Threshold Filtering:** Discarding micro-transactions (< INR 1,000) prevents micro-penny timing fingerprinting.
@@ -156,20 +156,20 @@ To ensure deployment feasibility across all Indian banking tiers—including coo
 
 | Stream Size (Synthetic Edges) | Ingestion & Graph Update Rate (Edges/Sec) | Target Throughput | Compliance Status |
 | :---: | :---: | :---: | :---: |
-| **5,000 Edges** | **275,876.3 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
-| **10,000 Edges** | **250,540.0 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
-| **25,000 Edges** | **257,039.0 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
-| **50,000 Edges** | **219,302.4 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
+| **5,000 Edges** | **288,391.9 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
+| **10,000 Edges** | **257,835.6 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
+| **25,000 Edges** | **270,342.5 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
+| **50,000 Edges** | **225,600.6 edges/s** | $\ge 10,000$ edges/s | **PASS (EXCEEDS)** |
 
 ### 6.3 End-to-End Scoring Latency Distribution ($N = 1,000$ Requests)
 Measures full pipeline: Graph Feature Extraction $\to$ Regularized Logistic Regression $\to$ Platt Scaling Calibration $\to$ RiskExplainer Signed Feature Contributions (50 warm-up runs excluded).
 
 | Percentile / Metric | Latency (Milliseconds) | Target SLA | Operational Status |
 | :--- | :---: | :---: | :---: |
-| **Median ($p_{50}$)** | **0.1232 ms** | $\le 2.0\text{ms}$ | **PASS (Sub-millisecond)** |
-| **$95^{th}$ Percentile ($p_{95}$)** | **0.1474 ms** | $\le 5.0\text{ms}$ | **PASS (High-load Headroom)** |
-| **$99^{th}$ Tail Percentile ($p_{99}$)** | **0.1651 ms** | $\le 10.0\text{ms}$ | **PASS (Zero Tail Jitter)** |
-| **Mean $\pm$ Std Dev** | **0.1256 $\pm$ 0.0108 ms** | Baseline | Uniform Performance |
+| **Median ($p_{50}$)** | **0.1197 ms** | $\le 2.0\text{ms}$ | **PASS (Sub-millisecond)** |
+| **$95^{th}$ Percentile ($p_{95}$)** | **0.1438 ms** | $\le 5.0\text{ms}$ | **PASS (High-load Headroom)** |
+| **$99^{th}$ Tail Percentile ($p_{99}$)** | **0.1560 ms** | $\le 10.0\text{ms}$ | **PASS (Zero Tail Jitter)** |
+| **Mean $\pm$ Std Dev** | **0.1217 $\pm$ 0.0097 ms** | Baseline | Uniform Performance |
 
 ### 6.4 Top Hotspots & Applied Optimizations
 

@@ -11,7 +11,9 @@ Verifies:
 8. Total absence of autonomous freeze/lien/debit routes (HTTP 404).
 """
 
+import os
 import re
+import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
@@ -81,13 +83,21 @@ def test_ingest_edges_valid_batch(client):
         },
     ]
 
-    res = client.post("/ingest/edges", json=edge_payload)
-    assert res.status_code == 200
-    data = res.json()
-    assert data["status"] == "success"
-    assert data["ingested_count"] == 2
-    assert data["advisory_only"] is True
-    assert data["disclaimer"] == STATUTORY_DISCLAIMER
+    try:
+        res = client.post("/ingest/edges", json=edge_payload)
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "success"
+        assert data["ingested_count"] == 2
+        assert data["advisory_only"] is True
+        assert data["disclaimer"] == STATUTORY_DISCLAIMER
+    finally:
+        from src.risk_service.api import service_manager
+        if os.path.exists(service_manager.db_path):
+            conn = sqlite3.connect(service_manager.db_path)
+            conn.execute("DELETE FROM pseudonymous_edges WHERE edge_id LIKE 'EDGE-TEST%';")
+            conn.commit()
+            conn.close()
 
 
 def test_ingest_edges_rejects_raw_pii_keywords(client):
