@@ -20,6 +20,9 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import subprocess
+import time
+import urllib.request
 from typing import Any, Dict, List
 
 import pandas as pd
@@ -419,3 +422,118 @@ def test_e2e_zero_pii_leakage_in_central_and_audit():
                     s_val = str(val).lower()
                     assert "acc_bank_" not in s_val, f"Raw bank account ID leaked into {audit_db}.{tbl}: {s_val}"
         conn_a.close()
+
+
+# ==============================================================================
+# 5. Containerized Docker Compose End-to-End Orchestration Test
+# ==============================================================================
+
+
+def test_e2e_docker_compose_lifecycle():
+    """Verify full containerized deployment of CHAKRA-DPI via Docker Compose.
+
+    Lifecycle:
+    1. Check `docker info` to ensure Docker daemon is running; skip with explicit reason if absent.
+    2. Execute `docker compose build`.
+    3. Execute `docker compose up -d`.
+    4. Wait for both services (API & UI) to report healthy via healthchecks.
+    5. Query API http://localhost:8000/health: assert status == 'healthy' and advisory_only == True.
+    6. Query UI http://localhost:8501: assert HTTP 200 response.
+    7. Execute `docker compose down` in a guaranteed finally block.
+    """
+    # 1. Daemon availability check
+    try:
+        daemon_check = subprocess.run(
+            ["docker", "info"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if daemon_check.returncode != 0:
+            pytest.skip("Docker daemon is not accessible ('docker info' returned non-zero exit code)")
+    except Exception as exc:
+        pytest.skip(f"Docker environment check failed: {exc}")
+
+    build_start = time.perf_counter()
+    compose_started = False
+
+    try:
+        # 2. Build containers
+        build_res = subprocess.run(
+            ["docker", "compose", "build"],
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        assert build_res.returncode == 0, f"docker compose build failed:\n{build_res.stderr}"
+        build_duration = time.perf_counter() - build_start
+
+        # 3. Start services
+        up_res = subprocess.run(
+            ["docker", "compose", "up", "-d"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert up_res.returncode == 0, f"docker compose up -d failed:\n{up_res.stderr}"
+        compose_started = True
+
+        # 4. Wait for health status (max 90 seconds)
+        api_healthy = False
+        ui_healthy = False
+        deadline = time.time() + 90.0
+
+        api_payload = {}
+        ui_status_code = None
+
+        while time.time() < deadline:
+            # Check API health
+            if not api_healthy:
+                try:
+                    with urllib.request.urlopen("http://localhost:8000/health", timeout=2) as resp:
+                        if resp.status == 200:
+                            api_payload = json.loads(resp.read().decode("utf-8"))
+                            if api_payload.get("status") == "healthy":
+                                api_healthy = True
+                except Exception:
+                    pass
+
+            # Check UI responsiveness
+            if not ui_healthy:
+                try:
+                    with urllib.request.urlopen("http://localhost:8501/_stcore/health", timeout=2) as resp:
+                        if resp.status == 200:
+                            ui_status_code = resp.status
+                            ui_healthy = True
+                except Exception:
+                    pass
+
+            if api_healthy and ui_healthy:
+                break
+            time.sleep(2.0)
+
+        assert api_healthy, "Docker service 'chakra-dpi-api' did not report healthy on port 8000 within 90s"
+        assert ui_healthy, "Docker service 'chakra-dpi-ui' did not report healthy on port 8501 within 90s"
+
+        # 5. Assert API health invariants
+        assert api_payload.get("status") == "healthy"
+        assert api_payload.get("advisory_only") is True
+        assert "graph_nodes" in api_payload
+        assert "graph_edges" in api_payload
+        assert api_payload["graph_nodes"] > 0
+        assert api_payload["graph_edges"] > 0
+
+        # 6. Assert UI root page responds HTTP 200
+        with urllib.request.urlopen("http://localhost:8501", timeout=5) as root_resp:
+            assert root_resp.status == 200
+
+    finally:
+        # 7. Clean teardown
+        if compose_started:
+            subprocess.run(
+                ["docker", "compose", "down"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+
