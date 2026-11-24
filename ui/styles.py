@@ -5,10 +5,12 @@ Defines the enterprise institutional CSS theme and reusable HTML components:
 - Color-blind-safe text+badge badges (PRIORITY, ADDITIONAL_REVIEW, NO_ELEVATED_ALERT).
 - Page header component with breadcrumb, one-line purpose, and "How to read this screen" guide.
 - Metric cards, table styling, and persistent disclaimer banners.
+- Shared column_config helpers for compact, aligned tables without horizontal scroll.
 """
 
 from __future__ import annotations
 import html
+import streamlit as st
 
 # Palette constants
 PALETTE = {
@@ -207,13 +209,15 @@ THEME_CSS = """
         background-color: #FFFFFF;
         border-radius: 6px;
         box-sizing: border-box;
-        overflow-x: auto;
     }
 
-    /* Ensure tables, dataframes, and code containers scroll internally without clipping parent containers */
-    div[data-testid="stDataFrame"], div[data-testid="stTable"] {
+    /* Table styling & tabular numerals */
+    div[data-testid="stDataFrame"] {
         width: 100%;
-        overflow-x: auto;
+        box-sizing: border-box;
+    }
+    div[data-testid="stDataFrame"] div, div[data-testid="stTable"] div {
+        font-variant-numeric: tabular-nums;
     }
 
     /* Badges */
@@ -221,31 +225,64 @@ THEME_CSS = """
         background-color: #FEF2F2;
         border: 1px solid #EF4444;
         color: #991B1B;
-        padding: 3px 8px;
+        padding: 4px 8px;
         border-radius: 4px;
         font-weight: 700;
         font-size: 11.5px;
         letter-spacing: 0.4px;
+        display: inline-block;
+        line-height: 1.25;
     }
     .badge-review {
         background-color: #FEF3C7;
         border: 1px solid #F59E0B;
         color: #92400E;
-        padding: 3px 8px;
+        padding: 4px 8px;
         border-radius: 4px;
         font-weight: 700;
         font-size: 11.5px;
         letter-spacing: 0.4px;
+        display: inline-block;
+        line-height: 1.25;
     }
     .badge-clear {
         background-color: #F0FDF4;
         border: 1px solid #22C55E;
         color: #166534;
-        padding: 3px 8px;
+        padding: 4px 8px;
         border-radius: 4px;
         font-weight: 700;
         font-size: 11.5px;
         letter-spacing: 0.4px;
+        display: inline-block;
+        line-height: 1.25;
+    }
+
+    /* Archetype & context card */
+    .archetype-card {
+        background-color: #F8FAFC;
+        border: 1px solid #DFE5EC;
+        border-radius: 6px;
+        padding: 10px 14px;
+        box-sizing: border-box;
+        min-height: 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .archetype-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #64748B;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+    .archetype-value {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #10243B;
+        line-height: 1.35;
     }
 
     /* Monospace elements */
@@ -271,3 +308,26 @@ def render_page_header(breadcrumb: str, title: str, purpose: str, guide: str) ->
         <div class="chakra-guide"><b>How to read this screen:</b> {g}</div>
     </div>
     """
+
+
+def render_scroll_to_top_if_needed(current_view: str) -> None:
+    """Scroll main window to top when the active view switches."""
+    if "last_rendered_view" not in st.session_state:
+        st.session_state["last_rendered_view"] = current_view
+
+    if st.session_state["last_rendered_view"] != current_view:
+        st.session_state["last_rendered_view"] = current_view
+        # Robust JS snippet to scroll parent/window and main element to top
+        st.components.v1.html(
+            """
+            <script>
+                try {
+                    window.parent.document.querySelector('section.main').scrollTo({top: 0, behavior: 'instant'});
+                } catch (e) {
+                    try { window.parent.scrollTo(0, 0); } catch (e2) {}
+                }
+            </script>
+            """,
+            height=0,
+            width=0,
+        )

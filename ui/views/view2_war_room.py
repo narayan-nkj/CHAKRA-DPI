@@ -212,14 +212,26 @@ def render_view2(data_service: DataService) -> None:
         for lt in linked_tokens:
             tok = str(lt.get("token", ""))
             subgraph_rows.append({
-                "Token (64-char HMAC)": f"{tok[:14]}...{tok[-8:]}",
-                "Role / Distance": "Target Account (Hop 0)" if lt.get("is_target") else f"Neighbor (Hop {lt.get('hop_distance', 1)})",
-                "In-Degree": lt.get("in_degree", 0),
-                "Out-Degree": lt.get("out_degree", 0),
-                "Inflow Volume (INR)": f"₹{float(lt.get('in_volume_inr', 0)):,.2f}",
-                "Outflow Volume (INR)": f"₹{float(lt.get('out_volume_inr', 0)):,.2f}",
+                "Token (HMAC)": f"{tok[:10]}..{tok[-6:]}",
+                "Role / Distance": "Target (Hop 0)" if lt.get("is_target") else f"Neighbor (Hop {lt.get('hop_distance', 1)})",
+                "In-Deg": lt.get("in_degree", 0),
+                "Out-Deg": lt.get("out_degree", 0),
+                "Inflow (INR)": float(lt.get("in_volume_inr", 0)),
+                "Outflow (INR)": float(lt.get("out_volume_inr", 0)),
             })
-        st.dataframe(pd.DataFrame(subgraph_rows), use_container_width=True, hide_index=True)
+        st.dataframe(
+            pd.DataFrame(subgraph_rows),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Token (HMAC)": st.column_config.TextColumn("Token (HMAC)", width="medium"),
+                "Role / Distance": st.column_config.TextColumn("Role / Distance", width="medium"),
+                "In-Deg": st.column_config.NumberColumn("In-Deg", format="%d", width="small"),
+                "Out-Deg": st.column_config.NumberColumn("Out-Deg", format="%d", width="small"),
+                "Inflow (INR)": st.column_config.NumberColumn("Inflow (INR)", format="₹%d", width="medium"),
+                "Outflow (INR)": st.column_config.NumberColumn("Outflow (INR)", format="₹%d", width="medium"),
+            },
+        )
 
     # ---------------------------------------------------------
     # 5. PROPORTIONALITY CALCULATOR PANEL (Mandatory Feature)
@@ -452,4 +464,17 @@ def render_view2(data_service: DataService) -> None:
                 "Row Hash (SHA-256)": f"{d.get('row_hash', '')[:12]}...",
                 "Timestamp": d.get("decided_at", "").replace("T", " ")[:19],
             })
-        st.dataframe(pd.DataFrame(dec_rows), use_container_width=True, hide_index=True)
+        st.dataframe(
+            pd.DataFrame(dec_rows),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Decision ID": st.column_config.TextColumn("Decision ID", width="small"),
+                "Case ID": st.column_config.TextColumn("Case ID", width="small"),
+                "Reviewer": st.column_config.TextColumn("Reviewer", width="small"),
+                "Decision": st.column_config.TextColumn("Decision", width="small"),
+                "Reasoning": st.column_config.TextColumn("Reasoning", width="large"),
+                "Row Hash (SHA-256)": st.column_config.TextColumn("Row Hash (SHA-256)", width="small"),
+                "Timestamp": st.column_config.TextColumn("Timestamp", width="small"),
+            },
+        )

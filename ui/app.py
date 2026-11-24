@@ -26,7 +26,7 @@ if _repo_root not in sys.path:
 import streamlit as st
 
 from ui.data_service import DataService
-from ui.styles import THEME_CSS
+from ui.styles import THEME_CSS, render_scroll_to_top_if_needed
 from ui.views.view1_privacy import render_view1
 from ui.views.view2_war_room import render_view2
 from ui.views.view3_notices import render_view3
@@ -124,8 +124,10 @@ with st.sidebar:
 
 
 # -----------------------------------------------------------------------------
-# 4. View Routing
+# 4. View Routing & Top-of-Page Scroll Handling
 # -----------------------------------------------------------------------------
+render_scroll_to_top_if_needed(active_view)
+
 if active_view.startswith("1."):
     render_view1(data_service)
 

@@ -225,7 +225,19 @@ def render_view4(data_service: DataService) -> None:
                     "Calibration Gap (|x - y|)": round(gap, 4),
                 })
             df_cal = pd.DataFrame(cal_rows)
-            st.dataframe(df_cal, use_container_width=True, height=220)
+            st.dataframe(
+                df_cal,
+                use_container_width=True,
+                hide_index=True,
+                height=220,
+                column_config={
+                    "Confidence Bin": st.column_config.TextColumn("Confidence Bin", width="medium"),
+                    "Sample Count": st.column_config.NumberColumn("Samples", format="%d", width="small"),
+                    "Mean Predicted Prob (x)": st.column_config.NumberColumn("Mean Prob (x)", format="%.4f", width="small"),
+                    "Observed True Positive Rate (y)": st.column_config.NumberColumn("Observed Rate (y)", format="%.4f", width="small"),
+                    "Calibration Gap (|x - y|)": st.column_config.NumberColumn("Gap (|x-y|)", format="%.4f", width="small"),
+                },
+            )
         else:
             st.info("Calibration bin details available in docs/generated/calibration/calibration_metrics.json.")
 
@@ -271,7 +283,15 @@ def render_view4(data_service: DataService) -> None:
         st.dataframe(
             df_tiers[["tier", "daily_turnover", "sample_size", "false_alert_rate", "protection_mechanism"]],
             use_container_width=True,
+            hide_index=True,
             height=160,
+            column_config={
+                "tier": st.column_config.TextColumn("Tier", width="small"),
+                "daily_turnover": st.column_config.TextColumn("Daily Turnover", width="medium"),
+                "sample_size": st.column_config.NumberColumn("Accounts", format="%d", width="small"),
+                "false_alert_rate": st.column_config.TextColumn("False Alert Rate", width="small"),
+                "protection_mechanism": st.column_config.TextColumn("Protection", width="medium"),
+            },
         )
 
     with col_stress:

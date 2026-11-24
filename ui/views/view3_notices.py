@@ -586,7 +586,15 @@ def render_view3(data_service: DataService) -> None:
             st.dataframe(
                 df_g[["entry_id", "actor", "statement_text", "short_hash", "logged_at"]],
                 use_container_width=True,
+                hide_index=True,
                 height=220,
+                column_config={
+                    "entry_id": st.column_config.TextColumn("Entry ID", width="small"),
+                    "actor": st.column_config.TextColumn("Actor", width="small"),
+                    "statement_text": st.column_config.TextColumn("Statement / Reason", width="large"),
+                    "short_hash": st.column_config.TextColumn("Row Hash", width="small"),
+                    "logged_at": st.column_config.TextColumn("Logged At", width="medium"),
+                },
             )
         else:
             st.info(f"No grievance or dispute records logged yet for `{selected_case_id}`.")

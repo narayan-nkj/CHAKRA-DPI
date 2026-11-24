@@ -261,11 +261,13 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 
 To ensure clean enterprise presentation across different screen widths (1024px, 1280px, 1440px) and zoom levels (100%, 125%):
 
-1. **Advisory Banner Fully Visible:** Top persistent statutory banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions`) and the prototype tag (`Synthetic data prototype / not an official system`) must be completely unobscured with no vertical clipping at the top.
-2. **Symmetric Margin Alignment:** Headings, cards, and text maintain consistent horizontal padding (~2rem) on both left and right edges. Main content does not touch or bleed past viewport borders.
-3. **Internal Container Scrolling:** Wide data tables (e.g. Dual-Pane Inspection in View 1, Evaluation tables in View 4) scroll horizontally inside their container with all columns fully reachable (`overflow-x: auto`), never overflowing outside the viewport or truncating trailing columns.
-4. **Bottom Box Visibility:** Explanatory callouts, statutory notes, and compliance disclaimers near the bottom of views (e.g. PRD Section 2.2 / NFR Protected Attributes box) remain fully visible with generous bottom clearance (~3.5rem) and zero clipping.
-5. **Signed Feature Arrow & Label Fidelity:** Feature contribution deltas follow mathematical sign truth:
+1. **Page Starts at Top on View Switch:** Main view container automatically resets scroll offset to 0 (`scrollTo({top: 0})`) when switching consoles via the sidebar radio router. The advisory banner, prototype tag, breadcrumbs, and page title are immediately and fully visible.
+2. **Advisory Banner Fully Visible:** Top persistent statutory banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions`) and the prototype tag (`Synthetic data prototype / not an official system`) must be completely unobscured with no vertical clipping at the top.
+3. **No Clipped Cards or Badges:** Archetype Classification and Telemetry cards use fluid flexbox layouts (`min-height: 72px`) without rigid overflow constraints; multi-line badges (e.g. `CRITICAL ILLICIT MULE RING`) wrap cleanly without truncating text or bottom borders.
+4. **All Table Columns Visible Without Horizontal Scroll:** Dual-Pane Cross-Boundary tables and audit tables configure explicit column widths via `st.column_config` (`small`, `medium`, `large`), right-align numeric amounts and headers, left-align text, and use tabular numerals (`tabular-nums`). All columns are visible simultaneously at 1024px, 1280px, and 1440px.
+5. **Equal Row Heights & Card Alignment in Paired Panes:** Paired containers (such as Bank-Local vs Central Relay) share identical header height styling, matching border aesthetics (`#DFE5EC`), and symmetric row layout.
+6. **Bottom Box Visibility:** Explanatory callouts, statutory notes, and compliance disclaimers near the bottom of views (e.g. PRD Section 2.2 / NFR Protected Attributes box) remain fully visible with generous bottom clearance (~3.5rem) and zero clipping.
+7. **Signed Feature Arrow & Label Fidelity:** Feature contribution deltas follow mathematical sign truth:
    - Positive contribution ($C_i > 0$): increases risk $\rightarrow$ positive delta ($+C_i$), up arrow, risk color (`normal`), honest label (e.g. `Raises risk`).
    - Negative contribution ($C_i < 0$): decreases risk $\rightarrow$ negative delta ($-C_i$), down arrow, protective color (`inverse`), label `(Protective)`.
    - Zero contribution ($C_i = 0$): neutral $\rightarrow$ zero delta, neutral color (`off`), label `(Neutral)` or supporting note.

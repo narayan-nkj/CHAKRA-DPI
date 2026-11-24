@@ -68,9 +68,9 @@ def render_view1(data_service: DataService) -> None:
 
         with ctrl_col2:
             st.markdown(f"""
-            <div style="background-color: #F8FAFC; border: 1px solid #DFE5EC; border-radius: 6px; padding: 10px 14px; margin-top: 10px;">
-                <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748B;">Archetype Classification</div>
-                <div style="font-size: 14px; font-weight: 700; color: #10243B; margin-top: 2px;">
+            <div class="archetype-card">
+                <div class="archetype-label">Archetype Classification</div>
+                <div class="archetype-value">
                     {meta['badge']}
                 </div>
             </div>
@@ -176,27 +176,41 @@ def render_view1(data_service: DataService) -> None:
     with pane_col1:
         with st.container(border=True):
             st.markdown("""
-            <div style="border-left: 4px solid #DC2626; padding-left: 10px; margin-bottom: 12px;">
+            <div style="border-left: 4px solid #DC2626; padding-left: 10px; margin-bottom: 12px; min-height: 48px;">
                 <div style="font-weight: 700; color: #991B1B; font-size: 14px;">🏦 Bank-Local Private Domain (Inside Firewall)</div>
-                <div style="font-size: 12px; color: #64748B;">Bank-internal operational records (reference - needs legal review: Section 45E of RBI Act, DPDP Act 2023). Never transmitted externally.</div>
+                <div style="font-size: 12px; color: #64748B;">Bank operational records (reference - needs legal review: Section 45E of RBI Act, DPDP Act 2023). Never transmitted.</div>
             </div>
             """, unsafe_allow_html=True)
 
             if raw_records:
                 left_table_data = []
                 for r in raw_records:
+                    acc = r["src_account_id"]
+                    acc_short = f"{acc[:7]}..{acc[-4:]}" if len(acc) > 13 else acc
                     left_table_data.append({
-                        "Txn ID": r["txn_id"],
+                        "Txn": r["txn_id"].replace("TXN_", ""),
                         "Bank": r["bank_id"],
-                        "From Account (PII)": r["src_account_id"],
-                        "Customer Name (PII)": r["src_customer_name"],
-                        "Amount (INR)": f"₹{r['amount_inr']:,.2f}",
-                        "Balance (PII)": f"₹{r['src_balance_inr']:,.2f}",
-                        "Channel": r["channel"],
-                        "Timestamp": r["timestamp"].replace("T", " ").replace("Z", ""),
+                        "Account (PII)": acc_short,
+                        "Name (PII)": r["src_customer_name"].replace("Synth_", ""),
+                        "Amount (INR)": r["amount_inr"],
+                        "Balance (INR)": r["src_balance_inr"],
+                        "Rail": r["channel"],
                     })
                 df_left = pd.DataFrame(left_table_data)
-                st.dataframe(df_left, use_container_width=True, hide_index=True)
+                st.dataframe(
+                    df_left,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Txn": st.column_config.TextColumn("Txn", width="small"),
+                        "Bank": st.column_config.TextColumn("Bank", width="small"),
+                        "Account (PII)": st.column_config.TextColumn("Account (PII)", width="medium"),
+                        "Name (PII)": st.column_config.TextColumn("Name (PII)", width="medium"),
+                        "Amount (INR)": st.column_config.NumberColumn("Amount (INR)", format="₹%d", width="small"),
+                        "Balance (INR)": st.column_config.NumberColumn("Balance (INR)", format="₹%d", width="small"),
+                        "Rail": st.column_config.TextColumn("Rail", width="small"),
+                    },
+                )
             else:
                 st.warning("No raw bank transactions found for this scenario.")
 
@@ -204,7 +218,7 @@ def render_view1(data_service: DataService) -> None:
     with pane_col2:
         with st.container(border=True):
             st.markdown("""
-            <div style="border-left: 4px solid #16A34A; padding-left: 10px; margin-bottom: 12px;">
+            <div style="border-left: 4px solid #16A34A; padding-left: 10px; margin-bottom: 12px; min-height: 48px;">
                 <div style="font-weight: 700; color: #166534; font-size: 14px;">🌐 Central Advisory Relay Domain (Zero-PII)</div>
                 <div style="font-size: 12px; color: #64748B;">Ingested into Central Multigraph under PRD Section 3 (reference - needs legal review: PMLA Section 12AA). Zero citizen PII.</div>
             </div>
@@ -213,20 +227,47 @@ def render_view1(data_service: DataService) -> None:
             if relay_edges:
                 right_table_data = []
                 for e in relay_edges:
+                    src = e["src_token"]
+                    dst = e["dst_token"]
+                    src_short = f"{src[:6]}..{src[-4:]}" if len(src) > 12 else src
+                    dst_short = f"{dst[:6]}..{dst[-4:]}" if len(dst) > 12 else dst
                     right_table_data.append({
-                        "Edge ID": e["edge_id"],
-                        "Source Token (HMAC)": f"{e['src_token'][:12]}...{e['src_token'][-6:]}" if len(e['src_token']) > 20 else e['src_token'],
-                        "Destination Token (HMAC)": f"{e['dst_token'][:12]}...{e['dst_token'][-6:]}" if len(e['dst_token']) > 20 else e['dst_token'],
-                        "Weight w(e) = log(1+Amt)": e["log_amount"],
-                        "Δt (sec)": f"{e['delta_t_sec']}s",
-                        "Channel": e["channel_id"],
-                        "Origin Bank": e["source_bank_id"],
-                        "Epoch ID": e["epoch_id"],
+                        "Edge": e["edge_id"].replace("EDGE_", ""),
+                        "Src Token": src_short,
+                        "Dst Token": dst_short,
+                        "w(e)=log(1+Amt)": e["log_amount"],
+                        "Δt": f"{e['delta_t_sec']}s",
+                        "Rail": e["channel_id"],
+                        "Origin": e["source_bank_id"],
                     })
                 df_right = pd.DataFrame(right_table_data)
-                st.dataframe(df_right, use_container_width=True, hide_index=True)
+                st.dataframe(
+                    df_right,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Edge": st.column_config.TextColumn("Edge", width="small"),
+                        "Src Token": st.column_config.TextColumn("Src Token", width="medium"),
+                        "Dst Token": st.column_config.TextColumn("Dst Token", width="medium"),
+                        "w(e)=log(1+Amt)": st.column_config.NumberColumn("w(e)=log(1+Amt)", format="%.4f", width="small"),
+                        "Δt": st.column_config.TextColumn("Δt", width="small"),
+                        "Rail": st.column_config.TextColumn("Rail", width="small"),
+                        "Origin": st.column_config.TextColumn("Origin", width="small"),
+                    },
+                )
             else:
                 st.warning("No central relay edges found for this scenario.")
+
+    with st.expander("🔍 View Complete Raw Data & Full Cryptographic Tokens", expanded=False):
+        exp_col1, exp_col2 = st.columns(2)
+        with exp_col1:
+            st.markdown("**Complete Bank-Local Records (Full Account IDs & Timestamps):**")
+            if raw_records:
+                st.dataframe(pd.DataFrame(raw_records), use_container_width=True, hide_index=True)
+        with exp_col2:
+            st.markdown("**Complete Central Relay Records (Full 64-char HMAC Tokens & Epochs):**")
+            if relay_edges:
+                st.dataframe(pd.DataFrame(relay_edges), use_container_width=True, hide_index=True)
 
     # ---------------------------------------------------------
     # 4. Cryptographic Boundary & Governance Policy Table

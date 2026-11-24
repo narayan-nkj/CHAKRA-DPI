@@ -41,6 +41,36 @@ def test_ui_app_loads_without_exceptions():
     assert tag_found, "MANDATORY PROTOTYPE TAG MISSING from UI!"
 
 
+def test_ui_view1_dual_pane_compact_columns():
+    """Verify View 1 renders compact, unclipped dual-pane dataframes with expected columns."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Find rendered dataframes in View 1 (left pane and right pane)
+    dfs = at.dataframe
+    assert len(dfs) >= 2, "Expected at least 2 dataframes in View 1 dual-pane layout"
+
+    # Verify left pane columns
+    left_cols = list(dfs[0].value.columns)
+    assert "Txn" in left_cols
+    assert "Bank" in left_cols
+    assert "Account (PII)" in left_cols
+    assert "Name (PII)" in left_cols
+    assert "Amount (INR)" in left_cols
+    assert "Balance (INR)" in left_cols
+    assert "Rail" in left_cols
+
+    # Verify right pane columns
+    right_cols = list(dfs[1].value.columns)
+    assert "Edge" in right_cols
+    assert "Src Token" in right_cols
+    assert "Dst Token" in right_cols
+    assert "w(e)=log(1+Amt)" in right_cols
+    assert "Δt" in right_cols
+    assert "Rail" in right_cols
+    assert "Origin" in right_cols
+
+
 def test_ui_scenario_switching():
     """Verify switching between operational scenarios in View 1."""
     at = AppTest.from_file(APP_PATH, default_timeout=30.0)
