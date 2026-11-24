@@ -554,7 +554,8 @@ def test_ui_view4_crypto_and_cpu_benchmarks():
     metrics = {m.label: m.value for m in at.metric}
     assert "Ingestion Throughput (50k Load)" in metrics
     assert "Node Query Latency (p95)" in metrics
-    assert "End-to-End Scoring Latency (p95)" in metrics
+    assert "In-Memory Graph Scoring Latency (CPU)" in metrics
+    assert "Service API Latency (Warm p95)" in metrics
     assert "Emergency Revocation Latency (p95)" in metrics
 
 

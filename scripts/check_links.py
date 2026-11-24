@@ -103,10 +103,12 @@ def get_default_targets() -> List[str]:
     if traceability.exists():
         targets.append(str(traceability.relative_to(repo_root)))
 
-    # 3. Every docs/*.md file
+    # 3. Every docs/*.md file (excluding uncommitted planning notes)
     docs_dir = repo_root / "docs"
     if docs_dir.exists():
         for p in sorted(docs_dir.glob("*.md")):
+            if p.name == "chakra_dpi_detailed_execution_guide.md":
+                continue
             rel = str(p.relative_to(repo_root))
             if rel not in targets:
                 targets.append(rel)

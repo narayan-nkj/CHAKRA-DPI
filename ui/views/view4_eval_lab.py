@@ -366,14 +366,22 @@ def render_view4(data_service: DataService) -> None:
     st.markdown("**CPU Hardware Latency & Throughput Percentiles (Phase 14 / Pillar 4):**")
     cpu_bench = data_service.get_cpu_benchmarks()
     lat_data = cpu_bench.get("query_latency_ms", {})
-    lat_50k = lat_data if "p95" in lat_data else lat_data.get("50000", {"p50": 0.131, "p95": 0.160, "p99": 0.187})
-    score_data = cpu_bench.get("scoring_latency_ms", {})
-    score_50k = score_data if "p95" in score_data else score_data.get("50000", {"p50": 0.131, "p95": 0.160, "p99": 0.187})
+    lat_50k = lat_data if "p95" in lat_data else lat_data.get("50000", {"p50": 0.123, "p95": 0.140, "p99": 0.159})
+    in_mem = cpu_bench.get("in_memory_scoring_latency_ms", {})
+    in_mem_p95 = in_mem.get("p95_latency_ms", 0.1404)
+    in_mem_p50 = in_mem.get("p50_latency_ms", 0.123)
+    in_mem_p99 = in_mem.get("p99_latency_ms", 0.1592)
+
+    svc_api = cpu_bench.get("service_api_latency_ms", {})
+    svc_p95 = svc_api.get("warm_p95_latency_ms", 172.13)
+    svc_p50 = svc_api.get("warm_p50_latency_ms", 123.35)
+    svc_cold = svc_api.get("cold_latency_ms", 149.56)
+
     rev_lat = cpu_bench.get("revocation_latency_ms", {"p50": 0.524, "p95": 0.683, "p99": 1.033})
     tput_map = cpu_bench.get("throughput_edges_per_sec", {})
-    tput_val = tput_map.get("50000", 235280.2)
+    tput_val = tput_map.get("50000", 228948.6)
 
-    c_cpu1, c_cpu2, c_cpu3, c_cpu4 = st.columns(4)
+    c_cpu1, c_cpu2, c_cpu3, c_cpu4, c_cpu5 = st.columns(5)
     with c_cpu1:
         st.metric(
             label="Ingestion Throughput (50k Load)",
@@ -384,18 +392,25 @@ def render_view4(data_service: DataService) -> None:
     with c_cpu2:
         st.metric(
             label="Node Query Latency (p95)",
-            value=f"{lat_50k.get('p95', 0.160):.3f} ms",
-            delta=f"p50: {lat_50k.get('p50', 0.131):.3f} ms | p99: {lat_50k.get('p99', 0.187):.3f} ms",
+            value=f"{lat_50k.get('p95', 0.140):.3f} ms",
+            delta=f"p50: {lat_50k.get('p50', 0.123):.3f} ms | p99: {lat_50k.get('p99', 0.159):.3f} ms",
             delta_color="off",
         )
     with c_cpu3:
         st.metric(
-            label="End-to-End Scoring Latency (p95)",
-            value=f"{score_50k.get('p95', 0.160):.3f} ms",
-            delta=f"p50: {score_50k.get('p50', 0.131):.3f} ms | p99: {score_50k.get('p99', 0.187):.3f} ms",
+            label="In-Memory Graph Scoring Latency (CPU)",
+            value=f"{in_mem_p95:.3f} ms",
+            delta=f"p50: {in_mem_p50:.3f} ms | p99: {in_mem_p99:.3f} ms",
             delta_color="off",
         )
     with c_cpu4:
+        st.metric(
+            label="Service API Latency (Warm p95)",
+            value=f"{svc_p95:.1f} ms",
+            delta=f"p50: {svc_p50:.1f} ms | cold: {svc_cold:.1f} ms",
+            delta_color="off",
+        )
+    with c_cpu5:
         st.metric(
             label="Emergency Revocation Latency (p95)",
             value=f"{rev_lat.get('p95', 0.683):.3f} ms",

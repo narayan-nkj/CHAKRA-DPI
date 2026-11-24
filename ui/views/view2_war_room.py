@@ -109,8 +109,10 @@ def render_view2(data_service: DataService) -> None:
     tot_banks = int(case_data.get("total_banks_count", 5))
     coverage_pct = (part_banks / tot_banks) * 100.0
     m3.metric(
-        "Banks visible in this case",
-        f"{part_banks} of {tot_banks} (3 of {tot_banks} banks participate)",
+        "Consortium Coverage in Case",
+        f"{part_banks} of {tot_banks} banks ({coverage_pct:.0f}%)",
+        delta=f"Consortium: 3 of {tot_banks} participating",
+        delta_color="off",
         help=f"Direct counterparties in this case touch {part_banks} of {tot_banks} institutions ({coverage_pct:.0f}%). 3 of {tot_banks} banks participate in the CHAKRA-DPI consortium.",
     )
 
@@ -118,8 +120,8 @@ def render_view2(data_service: DataService) -> None:
     freshness_val = "<5m" if not stale_flag else ">5m"
     m4.metric(
         "Telemetry Freshness",
-        f"Simulated feed (freshness: {freshness_val})",
-        delta="Synchronized" if not stale_flag else "Stale feed warning",
+        "Simulated feed",
+        delta=f"Freshness: {freshness_val} (Synchronized)" if not stale_flag else "Stale feed warning",
         delta_color="normal" if not stale_flag else "inverse",
     )
 

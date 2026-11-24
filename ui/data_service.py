@@ -429,7 +429,7 @@ class DataService:
         }
 
     def run_pii_audit(self) -> PIIAuditResult:
-        """Execute the real-time deep zero-PII scan across all databases."""
+        """Execute the live deep zero-PII scan across all databases."""
         return run_zero_pii_audit(
             banks_dir=os.path.join(self.base_data_dir, "banks"),
             central_db_path=os.path.join(self.base_data_dir, "central", "risk_relay.db"),

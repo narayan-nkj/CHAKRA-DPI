@@ -96,7 +96,7 @@ def render_view3(data_service: DataService) -> None:
     source_bank = str(case_data.get("source_bank_id", "BANK_C"))
 
     band_status = data_service.get_risk_band_status()
-    score_label = "Calibrated risk score" if band_status == "CALIBRATED_UNVERIFIED_ADVISORY_ONLY" else "Risk score (calibration unverified)"
+    score_label = "Calibrated (unverified advisory) risk score" if band_status == "CALIBRATED_UNVERIFIED_ADVISORY_ONLY" else "Risk score (unverified calibration)"
 
     with col_meta:
         st.markdown(

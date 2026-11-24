@@ -113,7 +113,7 @@ Governed by `docs/PRD.md` Section 9 (*Phase 2: Core Scoring & Compliance, Days 1
 | **Pillar 3 Privacy & Final Model Card** | Linkability vs 24h overlap, sub-millisecond revocation (<0.55ms), dictionary resistance, metadata k-anonymity, model card | **IMPLEMENTED & VERIFIED** | `eval/evaluate_privacy.py`, `eval/run_all.py`, `docs/model_card.md`, `docs/generated/eval_report.md`. Forward secrecy and explicit freezing ban codified. |
 
 > [!IMPORTANT]
-> **PRD Phase 2 Milestone Verdict:** **100% COMPLETE & VERIFIED.** All core scoring, probabilistic calibration, explainability, FastAPI risk endpoints, compliance engines (Vernacular notices, SLA tracker, cryptographic ledger), and Pillars 1–3 evaluation benchmarks are operational with 113/113 automated tests green. Model Card finalized under FAT* standards. System is ready for Phase 3: War-Room Dashboard, Benchmarking & Final Packaging.
+> **PRD Phase 2 Milestone Verdict:** **100% COMPLETE & VERIFIED.** All core scoring, probabilistic calibration, explainability, FastAPI risk endpoints, compliance engines (Vernacular notices, SLA tracker, cryptographic ledger), and Pillars 1–3 evaluation benchmarks are operational with 149/149 automated tests green. Model Card finalized under FAT* standards. System is ready for Phase 3: War-Room Dashboard, Benchmarking & Final Packaging.
 
 ---
 

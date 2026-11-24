@@ -159,7 +159,7 @@ CHAKRA-DPI/
 │   ├── token_service/        # Mock HSM pseudonymization & PSI comparative benchmark
 │   ├── risk_service/         # Temporal graph engine, scoring model, API, and explainer
 │   └── compliance/           # Vernacular notice engine, SLA tracker, and audit ledger
-├── tests/                    # 146 automated pytest suites (unit, smoke, regression, e2e)
+├── tests/                    # 149 automated pytest suites (unit, smoke, regression, e2e)
 ├── ui/                       # Streamlit multi-page review console
 │   ├── app.py                # Dashboard entrypoint and navigation shell
 │   ├── data_service.py       # Decoupled presentation data access layer
@@ -177,7 +177,7 @@ CHAKRA-DPI/
 
 ### 6.1 Running Unit & Smoke Tests
 ```bash
-# Run the complete test suite (146 tests)
+# Run the complete test suite (149 tests)
 make test
 # Or manually:
 # pytest tests/ -v
@@ -257,9 +257,9 @@ In adherence to scientific integrity and open documentation:
    * As proven in [zdormancy_clipping_analysis.md](docs/generated/zdormancy_clipping_analysis.md), **clipping $Z_{\text{dormancy}}$ to $[-10, 10]$ drops mule detection recall on the test split from 10.26% to 0.0%**, because the trained model's positive risk determination depends almost entirely on extreme dormancy spikes.
    * **$V_p$ Zero Weight finding:** The baseline logistic regression assigns weight 0.0 to $V_p$ (pass-through velocity; $w_{v_p} = 0.0000$ vs $w_{z_{\text{dormancy}}} = 0.4753$), so on this synthetic data detection is driven mainly by $Z_{\text{dormancy}}$; the dashboard still displays $V_p$ as an explanatory graph feature for officers (e.g. $V_p = 0.7635$ on Case `SYN-0042`), but it does not change the score in this model version (see [vp_weight_analysis.md](docs/generated/vp_weight_analysis.md)).
    * The score for the demo case SYN-0042 is driven by the dormancy feature, not by pass-through velocity; V_p is shown to officers as supporting evidence only (zero weight in this baseline model, see docs/model_card.md limitation 7). This is a property of this synthetic split and model version, not evidence of real-world performance.
-   * **Scores on this synthetic dataset must not be read as evidence of real-world operational performance.**
+   * All results are on synthetic data and are not evidence of real-world performance.
    * Recommended future work: log-compressed dormancy $Z_{\log}$, an interaction term ($V_p \times Z_{\log}$), account-age features, or a two-stage design with model retraining, recalibration, and re-evaluation. **None of it was validated.**
-3. **Student Pass-Through Temporal Shock:** Rapid parental fee remittances ($<180\text{s}$ holding time) mimic exit mule velocity ($V_p$). While standard evaluation horizons score students safely ($p = 0.0785$), scoring at the exact millisecond of deposit creates a false-priority risk (1 of 25 student pass-through accounts in this synthetic run). Beneficiary nodal whitelisting (`nodal_whitelisted`) would reduce this risk, but requires empirical validation on real university account data.
+3. **Student Pass-Through Temporal Shock:** Rapid parental fee remittances ($<180\text{s}$ holding time) mimic exit mule velocity ($V_p$). While standard evaluation horizons score students safely ($p = 0.0785$), scoring at the exact millisecond of deposit creates a false-priority risk (1 of 25 student accounts in this synthetic run). Beneficiary nodal whitelisting (`nodal_whitelisted`) would reduce this risk, but requires empirical validation on real university account data.
 4. **Mock HSM / Non-Certified Cryptography:** The cryptographic key management service is a Python software simulation (`hsm_mock.py`). It is **not** a hardware-certified FIPS 140-2/3 HSM. In production, physical tamper-resistant hardware security modules are mandatory.
 5. **Residual Linkability & Pseudonymity:** Tokens are pseudonymous within an active epoch. While forward secrecy prevents cross-epoch deanonymization post-expiration, high-degree graph nodes within an epoch remain vulnerable to traffic analysis and topological fingerprinting.
 6. **Calibration Status:** Probabilistic Platt calibration is verified empirically on synthetic splits ($ECE = 1.53\% \le 5.0\%$). However, under ADR-011, score status is designated `CALIBRATED_UNVERIFIED_ADVISORY_ONLY` pending real-world validation.
