@@ -79,3 +79,5 @@ AGENTS.md
 *.zip
 data/ground_truth/
 docs/chakra_dpi_detailed_execution_guide.md
+*.mp4
+*.mov
