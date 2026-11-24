@@ -11,13 +11,18 @@ Verifies:
 """
 
 import datetime
+import hashlib
 import os
+from pathlib import Path
 import re
 import sqlite3
 import time
+import pandas as pd
 import pytest
 
 from src.bank_local.vault import BankVault
+from src.init_dbs import init_risk_db
+from src.risk_service.dataset import DatasetBuilder
 from src.token_service.hsm_mock import (
     ExpiredEpochError,
     MockHSMService,
@@ -229,3 +234,166 @@ def test_zero_pii_leakage_in_central_and_audit_stores():
                     f"LEAK DETECTED: Customer name '{name}' found in table '{tbl}' of {db_path}!"
                 )
         conn.close()
+
+
+# --- Test 6: Deterministic Demo Keys Reproducibility ---
+def test_token_pipeline_determinism_demo_mode(tmp_path):
+    """Verify that running the token pipeline twice with seed=42 produces identical tokens and test.csv SHA-256."""
+    splits_dir1 = tmp_path / "splits1"
+    splits_dir2 = tmp_path / "splits2"
+    central_db1 = str(tmp_path / "relay1.db")
+    central_db2 = str(tmp_path / "relay2.db")
+    kms_db1 = str(tmp_path / "kms1.db")
+    kms_db2 = str(tmp_path / "kms2.db")
+
+    init_risk_db(central_db1)
+    init_risk_db(central_db2)
+
+    # Run 1: Deterministic demo keys with seed=42
+    hsm1 = MockHSMService(kms_db_path=kms_db1, deterministic_demo_keys=True, seed=42)
+    pipe1 = PseudonymousEdgePipeline(hsm_service=hsm1, central_db_path=central_db1, base_data_dir="data")
+    pipe1.process_edges()
+    builder1 = DatasetBuilder(base_data_dir="data")
+    builder1.central_db = central_db1
+    df1 = builder1.build_feature_table(scoring_mode="src_only")
+    tr1, val1, te1, m1 = builder1.chronological_split(df1)
+    builder1.save_splits(tr1, val1, te1, m1, output_dir=str(splits_dir1))
+
+    # Run 2: Deterministic demo keys with seed=42
+    hsm2 = MockHSMService(kms_db_path=kms_db2, deterministic_demo_keys=True, seed=42)
+    pipe2 = PseudonymousEdgePipeline(hsm_service=hsm2, central_db_path=central_db2, base_data_dir="data")
+    pipe2.process_edges()
+    builder2 = DatasetBuilder(base_data_dir="data")
+    builder2.central_db = central_db2
+    df2 = builder2.build_feature_table(scoring_mode="src_only")
+    tr2, val2, te2, m2 = builder2.chronological_split(df2)
+    builder2.save_splits(tr2, val2, te2, m2, output_dir=str(splits_dir2))
+
+    test1_path = splits_dir1 / "test.csv"
+    test2_path = splits_dir2 / "test.csv"
+    df_test1 = pd.read_csv(test1_path)
+    df_test2 = pd.read_csv(test2_path)
+
+    # Assert token columns are identical across all rows
+    assert len(df_test1) == len(df_test2)
+    assert (df_test1["token"] == df_test2["token"]).all()
+
+    # Assert SHA-256 hashes of test.csv are identical
+    sha1 = hashlib.sha256(test1_path.read_bytes()).hexdigest()
+    sha2 = hashlib.sha256(test2_path.read_bytes()).hexdigest()
+    assert sha1 == sha2
+
+
+# --- Test 7: Non-Demo Mode Distinct Keys ---
+def test_token_service_nondemo_mode_distinct_keys(tmp_path):
+    """Verify that in non-demo mode, consecutive runs generate distinct random epoch keys and different tokens."""
+    kms_db1 = str(tmp_path / "kms_nd1.db")
+    kms_db2 = str(tmp_path / "kms_nd2.db")
+
+    hsm1 = MockHSMService(kms_db_path=kms_db1, deterministic_demo_keys=False)
+    hsm2 = MockHSMService(kms_db_path=kms_db2, deterministic_demo_keys=False)
+
+    ep1 = hsm1.create_epoch(epoch_id="EPOCH-SIMULATION-V1")
+    ep2 = hsm2.create_epoch(epoch_id="EPOCH-SIMULATION-V1")
+
+    info1 = hsm1.get_epoch_info(ep1)
+    info2 = hsm2.get_epoch_info(ep2)
+
+    # Non-demo mode uses secrets.token_bytes(32) -> distinct secret keys
+    assert info1["mock_secret_hex"] != info2["mock_secret_hex"]
+
+    tok1 = hsm1.tokenize("ACC_BANK_A_000001", ep1, requesting_bank_id="BANK_A")
+    tok2 = hsm2.tokenize("ACC_BANK_A_000001", ep2, requesting_bank_id="BANK_A")
+
+    # Tokens must differ under non-deterministic keys
+    assert tok1 != tok2
+
+
+# --- Test 8: Fresh Processes Determinism & Non-Demo Divergence Without explicit epoch_id ---
+def test_token_service_unspecified_epoch_fresh_processes(tmp_path):
+    """Verify that calling create_epoch() and rotate() WITHOUT epoch_id in two fresh processes
+    produces identical epoch IDs and tokens in demo mode, but distinct IDs and tokens in non-demo mode.
+    """
+    import subprocess
+    import sys
+    import json
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parent.parent
+
+    child_script = """
+import sys
+import json
+from src.token_service.hsm_mock import MockHSMService
+
+kms_path = sys.argv[1]
+demo_mode = sys.argv[2].lower() == "true"
+seed = int(sys.argv[3])
+
+hsm = MockHSMService(kms_db_path=kms_path, seed=seed, deterministic_demo_keys=demo_mode)
+# Create initial epoch without epoch_id
+ep1 = hsm.create_epoch()
+tok1 = hsm.tokenize("ACC_BANK_A_000042", ep1, requesting_bank_id="BANK_A")
+
+# Rotate without new_epoch_id
+ep2 = hsm.rotate(requesting_bank_id="BANK_A")
+tok2 = hsm.tokenize("ACC_BANK_A_000042", ep2, requesting_bank_id="BANK_A")
+
+print(json.dumps({
+    "ep1": ep1,
+    "tok1": tok1,
+    "ep2": ep2,
+    "tok2": tok2,
+}))
+"""
+
+    def run_child(db_path: Path, demo_mode: bool, seed: int = 42) -> dict:
+        env = {**os.environ, "PYTHONPATH": str(repo_root)}
+        res = subprocess.run(
+            [sys.executable, "-c", child_script, str(db_path), str(demo_mode), str(seed)],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        )
+        # Parse the JSON line from stdout (in case log messages are printed)
+        for line in res.stdout.strip().splitlines():
+            line = line.strip()
+            if line.startswith("{") and line.endswith("}"):
+                return json.loads(line)
+        raise ValueError(f"Failed to parse JSON output: {res.stdout}")
+
+    # 1. Deterministic demo mode across two fresh processes
+    demo_db1 = tmp_path / "kms_demo_proc1.db"
+    demo_db2 = tmp_path / "kms_demo_proc2.db"
+    res_d1 = run_child(demo_db1, demo_mode=True, seed=42)
+    res_d2 = run_child(demo_db2, demo_mode=True, seed=42)
+
+    # Epoch IDs must be deterministic and identical
+    assert res_d1["ep1"] == "EPOCH-42-0001"
+    assert res_d2["ep1"] == "EPOCH-42-0001"
+    assert res_d1["ep2"] == "EPOCH-42-0002"
+    assert res_d2["ep2"] == "EPOCH-42-0002"
+
+    # Tokens across processes must be identical
+    assert res_d1["tok1"] == res_d2["tok1"]
+    assert res_d1["tok2"] == res_d2["tok2"]
+
+    # Ep1 and Ep2 must differ internally
+    assert res_d1["ep1"] != res_d1["ep2"]
+    assert res_d1["tok1"] != res_d1["tok2"]
+
+    # 2. Non-demo mode across two fresh processes
+    nd_db1 = tmp_path / "kms_nondemo_proc1.db"
+    nd_db2 = tmp_path / "kms_nondemo_proc2.db"
+    res_nd1 = run_child(nd_db1, demo_mode=False, seed=42)
+    res_nd2 = run_child(nd_db2, demo_mode=False, seed=42)
+
+    # In non-demo mode, epoch IDs have random hex suffixes and wall clock -> differ
+    assert res_nd1["ep1"] != res_nd2["ep1"]
+    assert res_nd1["ep2"] != res_nd2["ep2"]
+
+    # Tokens must differ
+    assert res_nd1["tok1"] != res_nd2["tok1"]
+    assert res_nd1["tok2"] != res_nd2["tok2"]
+

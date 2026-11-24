@@ -380,9 +380,9 @@ def measure_service_api_end_to_end_latency(
     from src.risk_service.api import app, service_manager
 
     tokens = [
-        "7327003b7520c87f67ff5ef76ea07d080cad255161f1851e6815510033f68aec",  # Konnagar Mule
-        "08b74295502eae99ab01cff9a803dde46b98e1312ef644ebaaa4a2f5957fdafe",  # Durga Puja Merchant
-        "1e9dfae5549000a6e507b53a0601344aa16ad8029c0f91b7d52ef7a643194098",  # Student Pass-Through
+        "fd3e89a0c32e407b3851990535a9afd73732be0b1c959cbf072275edf161d6dc",  # Konnagar Mule
+        "9a861e6fb42f5f583ff046e456b5330f4c997c6dd24302ae20c8c4906f6b11b6",  # Durga Puja Merchant
+        "7e0643f29c461501d5b3e304196402c8308ff12818810f16dfb60c61c9538ca7",  # Student Pass-Through
     ]
 
     with TestClient(app) as client:

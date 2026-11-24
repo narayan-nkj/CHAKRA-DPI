@@ -19,8 +19,9 @@ from fastapi.testclient import TestClient
 
 from src.risk_service.api import STATUTORY_DISCLAIMER, app
 
-KONNAGAR_MULE_TOKEN = "7327003b7520c87f67ff5ef76ea07d080cad255161f1851e6815510033f68aec"
-DURGA_PUJA_MERCHANT_TOKEN = "08b74295502eae99ab01cff9a803dde46b98e1312ef644ebaaa4a2f5957fdafe"
+# Deterministic simulation demo tokens under seed=42 (ACC_BANK_C_002001 and ACC_BANK_A_000007)
+KONNAGAR_MULE_TOKEN = "fd3e89a0c32e407b3851990535a9afd73732be0b1c959cbf072275edf161d6dc"
+DURGA_PUJA_MERCHANT_TOKEN = "9a861e6fb42f5f583ff046e456b5330f4c997c6dd24302ae20c8c4906f6b11b6"
 
 
 @pytest.fixture(scope="module")

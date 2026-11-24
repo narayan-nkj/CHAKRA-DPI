@@ -56,7 +56,7 @@ def render_view2(data_service: DataService) -> None:
             "case_id": "SYN-0042",
             "score_band": "PRIORITY",
             "score_p": 0.9892,
-            "target_token": "7327003b7520c87f67ff5ef76ea07d080cad255161f1851e6815510033f68aec",
+            "target_token": "fd3e89a0c32e407b3851990535a9afd73732be0b1c959cbf072275edf161d6dc",
             "participating_banks_count": 2,
             "total_banks_count": 5,
         }]

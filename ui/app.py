@@ -160,7 +160,8 @@ with st.sidebar:
         <div style="margin-bottom: 6px;"><b>Feature Engine:</b> <code>{sys_info.feature_version}</code></div>
         <div style="margin-bottom: 6px;"><b>Feed Status:</b> {sys_info.feed_freshness}</div>
         <div style="margin-bottom: 6px;"><b>Central Graph:</b> {sys_info.total_edges_central:,} edges</div>
-        <div><b>Bank Network:</b> {len(sys_info.participating_banks)}/{len(sys_info.participating_banks) + len(sys_info.unjoined_banks)} participating</div>
+        <div style="margin-bottom: 6px;"><b>Bank Network:</b> {len(sys_info.participating_banks)}/{len(sys_info.participating_banks) + len(sys_info.unjoined_banks)} participating</div>
+        {"<div><span style='color: #B45309; font-weight: 700;'>🔑 Demo keys: deterministic, not for production</span></div>" if sys_info.deterministic_demo_keys else ""}
     </div>
     """, unsafe_allow_html=True)
 

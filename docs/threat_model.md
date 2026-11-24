@@ -115,6 +115,8 @@ As an academic research and engineering prototype, CHAKRA-DPI demonstrates the m
    - Non-participating banks (`BANK_D`, `BANK_E`) act as terminal sinks where flow visibility halts. While CHAKRA-DPI records the egress hop, it cannot track sub-layering once funds enter unjoined institutions.
 5. **Operating System Memory Dump:**
    - In-memory NetworkX graph structures contain raw HMAC token strings in plaintext RAM. A memory dump of the Python process reveals the active sliding multigraph. Production enclaves are mandatory to eliminate this threat.
+6. **Deterministic Demo Keys Predictability:**
+   - When simulation demo mode is enabled (`deterministic_demo_keys: true`), Mock HSM derives keys deterministically from the configured seed (`epoch_key = HMAC-SHA256(demo_master_secret, epoch_id)`). Deterministic demo keys are predictable and exist strictly for reproducibility of the synthetic demo and test suite determinism. They must never be used in production environments.
 
 ---
 

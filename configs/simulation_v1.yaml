@@ -2,6 +2,7 @@
 # Governed by docs/PRD.md (Single Source of Truth) & docs/PROGRESS.md
 
 seed: 42
+deterministic_demo_keys: true
 
 simulation:
   time_horizon_days: 7

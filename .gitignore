@@ -70,3 +70,4 @@ docs/generated/*.html
 .idea/
 .vscode/
 *.swp
+*.zip

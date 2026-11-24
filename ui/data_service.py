@@ -65,6 +65,7 @@ class SystemInfo:
     api_connected: bool
     total_edges_central: int
     total_accounts_local: int
+    deterministic_demo_keys: bool = False
 
 
 class DataService:
@@ -129,6 +130,17 @@ class DataService:
                 except Exception:
                     pass
 
+        # Check deterministic demo keys config
+        det_keys = False
+        cfg_path = os.path.join(_repo_root, "configs", "simulation_v1.yaml")
+        if os.path.exists(cfg_path):
+            try:
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    sim_cfg = yaml.safe_load(f) or {}
+                det_keys = bool(sim_cfg.get("deterministic_demo_keys", False))
+            except Exception:
+                det_keys = False
+
         return SystemInfo(
             run_id=run_id,
             model_version=model_version,
@@ -141,6 +153,7 @@ class DataService:
             api_connected=api_connected,
             total_edges_central=total_edges,
             total_accounts_local=total_accounts,
+            deterministic_demo_keys=det_keys,
         )
 
     def get_available_scenarios(self) -> Dict[str, Dict[str, Any]]:

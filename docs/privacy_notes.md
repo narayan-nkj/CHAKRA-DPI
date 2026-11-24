@@ -71,4 +71,15 @@ In Phase 07, CHAKRA-DPI introduces a comparative compute lab benchmarking pseudo
 
 ---
 
+## 5. Deterministic Demo Key Mode (Honesty & Reproducibility Notice)
+
+> [!WARNING]
+> **Deterministic Demo Keys are Predictable:**  
+> When `deterministic_demo_keys: true` is configured in `configs/simulation_v1.yaml`, the Mock HSM derives epoch keys via:
+> $$\text{epoch\_key} = \text{HMAC-SHA-256}(\text{demo\_master\_secret}, \text{epoch\_id})$$
+> where $\text{demo\_master\_secret} = \text{SHA-256}(\text{"CHAKRA-DEMO-MASTER-SEED-"}\parallel\text{seed})$.  
+> **Predictability Warning:** Because the master seed is static and published in configuration files, deterministic demo keys are completely predictable. Anyone with the simulation seed can pre-derive all epoch keys and invert/link pseudonyms across runs. This mode exists **strictly for test suite determinism, automated CI regression verification, and reproducibility of the synthetic demo**. In any non-demo deployment, true hardware random entropy (`secrets.token_bytes(32)`) or FIPS 140-3 Level 3 HSM silicon TRNG is mandatory.
+
+---
+
 *This document is maintained as part of the official SFIC 2026 transparency artifacts.*

@@ -13,6 +13,7 @@ import collections
 import datetime
 import hashlib
 import hmac
+import logging
 import math
 import os
 import secrets
@@ -22,8 +23,17 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+import yaml
+
 from src.common.ids import get_bank_db_path, normalize_bank_id
 from src.init_dbs import get_db_connection
+
+logger = logging.getLogger(__name__)
+
+
+def derive_demo_master_secret(seed: int = 42) -> bytes:
+    """Derive 256-bit demo master secret from simulation seed."""
+    return hashlib.sha256(f"CHAKRA-DEMO-MASTER-SEED-{seed}".encode("utf-8")).digest()
 
 
 class TokenServiceError(Exception):
@@ -71,13 +81,41 @@ class MockHSMService:
         kms_db_path: str = "data/kms/hsm_mock.db",
         rate_limit_per_window: int = 25000,
         rate_window_seconds: int = 10,
-        db_path: Optional[str] = None
+        db_path: Optional[str] = None,
+        deterministic_demo_keys: Optional[bool] = None,
+        seed: Optional[int] = None,
+        config_path: str = "configs/simulation_v1.yaml",
     ):
         if db_path is not None:
             kms_db_path = db_path
         self.kms_db_path = str(Path(kms_db_path).resolve())
         self.rate_limit_per_window = rate_limit_per_window
         self.rate_window_seconds = rate_window_seconds
+
+        # Resolve deterministic demo key configuration
+        if deterministic_demo_keys is None:
+            if os.path.exists(config_path):
+                try:
+                    with open(config_path, "r", encoding="utf-8") as f:
+                        cfg = yaml.safe_load(f) or {}
+                    self.deterministic_demo_keys = bool(cfg.get("deterministic_demo_keys", False))
+                    if seed is None:
+                        seed = cfg.get("seed", 42)
+                except Exception:
+                    self.deterministic_demo_keys = False
+            else:
+                self.deterministic_demo_keys = False
+        else:
+            self.deterministic_demo_keys = bool(deterministic_demo_keys)
+
+        self.seed = int(seed) if seed is not None else 42
+        self.demo_master_secret = derive_demo_master_secret(self.seed)
+
+        if self.deterministic_demo_keys:
+            logger.warning(
+                "DEMO MODE ACTIVE: Using deterministic demo keys derived from simulation seed (%d). NOT FOR PRODUCTION.",
+                self.seed,
+            )
 
         # In-memory rate limiting tracker: bank_id -> deque of timestamps
         self._rate_trackers: Dict[str, collections.deque] = collections.defaultdict(collections.deque)
@@ -161,12 +199,34 @@ class MockHSMService:
         t_to = t_from + datetime.timedelta(hours=duration_hours)
         t_overlap = t_to + datetime.timedelta(hours=overlap_hours)
 
-        ep_id = epoch_id or f"EPOCH-{t_from.strftime('%Y%m%d%H%M%S%f')}-{secrets.token_hex(3).upper()}"
-        secret_hex = secrets.token_hex(32)  # 256 bits = 32 bytes
-
         conn = self._get_connection()
         try:
             cur = conn.cursor()
+            if epoch_id:
+                ep_id = epoch_id
+            elif self.deterministic_demo_keys:
+                # Deterministic epoch_id: sequence number per seed, independent of wall clock
+                cur.execute("SELECT COUNT(*) FROM epoch_keys;")
+                seq_num = cur.fetchone()[0] + 1
+                candidate_id = f"EPOCH-{self.seed}-{seq_num:04d}"
+                while True:
+                    cur.execute("SELECT 1 FROM epoch_keys WHERE epoch_id = ?;", (candidate_id,))
+                    if not cur.fetchone():
+                        break
+                    seq_num += 1
+                    candidate_id = f"EPOCH-{self.seed}-{seq_num:04d}"
+                ep_id = candidate_id
+            else:
+                # Non-demo mode: wall-clock timestamp + cryptographically random 3-byte hex suffix
+                ep_id = f"EPOCH-{t_from.strftime('%Y%m%d%H%M%S%f')}-{secrets.token_hex(3).upper()}"
+
+            if self.deterministic_demo_keys:
+                # Deterministic demo key: epoch_key = HMAC-SHA256(demo_master_secret, epoch_id)
+                secret_hex = hmac.new(self.demo_master_secret, ep_id.encode("utf-8"), hashlib.sha256).hexdigest()
+            else:
+                # Cryptographically secure random 256-bit key in non-demo mode
+                secret_hex = secrets.token_bytes(32).hex()  # 256 bits = 32 bytes
+
             cur.execute("SELECT epoch_id FROM epoch_keys WHERE epoch_id = ?;", (ep_id,))
             if cur.fetchone():
                 return ep_id
