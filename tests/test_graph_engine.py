@@ -353,3 +353,80 @@ def test_replay_from_risk_relay_db():
     feat = engine.compute_node_features(sample_node)
     assert feat.token == sample_node
     assert feat.feature_version in ["features_v1", "v1.0"]
+
+
+def test_graph_edge_cases_comprehensive():
+    """Verify robust handling of invalid edges, missing timestamps, NaN, empty references, and self-loops."""
+    engine = TemporalGraphEngine(window_seconds=3600)
+    valid_ts = "2026-11-22T10:00:00Z"
+
+    # 1. Missing required keys
+    assert engine.ingest({"edge_id": "e_miss"}) is False
+    assert engine.ingest({"src_token": "A", "dst_token": "B"}) is False
+
+    # 2. Empty string account references
+    assert engine.ingest({"edge_id": "e_empty_src", "src_token": "", "dst_token": "tok_B", "amount_inr": 5000.0, "event_ts": valid_ts}) is False
+    assert engine.ingest({"edge_id": "e_empty_dst", "src_token": "tok_A", "dst_token": "   ", "amount_inr": 5000.0, "event_ts": valid_ts}) is False
+
+    # 3. Self-loops (src == dst)
+    assert engine.ingest({"edge_id": "e_self", "src_token": "tok_A", "dst_token": "tok_A", "amount_inr": 5000.0, "event_ts": valid_ts}) is False
+
+    # 4. Zero and negative amounts
+    assert engine.ingest({"edge_id": "e_zero", "src_token": "tok_A", "dst_token": "tok_B", "amount_inr": 0.0, "event_ts": valid_ts}) is False
+    assert engine.ingest({"edge_id": "e_neg", "src_token": "tok_A", "dst_token": "tok_B", "amount_inr": -5000.0, "event_ts": valid_ts}) is False
+
+    # 5. NaN and Infinite amounts
+    assert engine.ingest({"edge_id": "e_nan", "src_token": "tok_A", "dst_token": "tok_B", "amount_inr": float("nan"), "event_ts": valid_ts}) is False
+    assert engine.ingest({"edge_id": "e_inf", "src_token": "tok_A", "dst_token": "tok_B", "amount_inr": float("inf"), "event_ts": valid_ts}) is False
+
+    # 6. Invalid timestamp formats
+    assert engine.ingest({"edge_id": "e_bad_ts", "src_token": "tok_A", "dst_token": "tok_B", "amount_inr": 5000.0, "event_ts": "not-a-timestamp"}) is False
+
+    # 7. Unobserved / isolated token queries
+    feat_unseen = engine.compute_node_features("unobserved_token")
+    assert feat_unseen.v_p == 0.0
+    assert feat_unseen.in_degree == 0
+    assert feat_unseen.out_degree == 0
+    assert feat_unseen.h_out == 0.0
+
+    sub_unseen = engine.get_subgraph("unobserved_token")
+    assert sub_unseen["node_count"] == 0
+    assert sub_unseen["edge_count"] == 0
+
+
+def test_cyclic_and_large_transfers():
+    """Verify cycle resolution (A -> B -> C -> A) and large transaction stability."""
+    engine = TemporalGraphEngine(window_seconds=3600)
+    t0 = datetime(2026, 11, 22, 10, 0, 0, tzinfo=timezone.utc)
+
+    # 1. Cyclic transfer: Ring A -> B -> C -> A
+    engine.ingest({"edge_id": "c_ab", "src_token": "C_A", "dst_token": "C_B", "amount_inr": 10000.0, "delta_t_sec": 60.0, "event_ts": t0.isoformat()})
+    engine.ingest({"edge_id": "c_bc", "src_token": "C_B", "dst_token": "C_C", "amount_inr": 10000.0, "delta_t_sec": 60.0, "event_ts": (t0 + timedelta(seconds=60)).isoformat()})
+    engine.ingest({"edge_id": "c_ca", "src_token": "C_C", "dst_token": "C_A", "amount_inr": 10000.0, "delta_t_sec": 60.0, "event_ts": (t0 + timedelta(seconds=120)).isoformat()})
+
+    feat_b = engine.compute_node_features("C_B")
+    assert feat_b.v_p > 0.0
+    assert feat_b.in_degree == 1
+    assert feat_b.out_degree == 1
+    # 2-hop checks in cycle: C_B upstream includes C_A and C_C; downstream includes C_C and C_A
+    assert feat_b.distinct_upstream_2hop == 2
+    assert feat_b.distinct_downstream_2hop == 2
+
+    # Ego subgraph must handle cycle cleanly without infinite recursion
+    sub_cycle = engine.get_subgraph("C_B", radius=2, max_nodes=10)
+    assert sub_cycle["node_count"] == 3
+    assert len(sub_cycle["edges"]) == 3
+
+    # 2. Large transaction values (₹1,000,000,000 = ₹100 Crore)
+    large_edge = {
+        "edge_id": "e_crore_100",
+        "src_token": "tok_institutional",
+        "dst_token": "tok_treasury",
+        "amount_inr": 1_000_000_000.0,
+        "event_ts": (t0 + timedelta(seconds=180)).isoformat()
+    }
+    assert engine.ingest(large_edge) is True
+    feat_inst = engine.compute_node_features("tok_institutional")
+    assert feat_inst.out_volume_inr == 1_000_000_000.0
+    assert abs(feat_inst.log_out_volume - math.log(1.0 + 1_000_000_000.0)) < 1e-3
+
