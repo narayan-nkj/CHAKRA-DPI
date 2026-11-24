@@ -63,6 +63,11 @@ def check_markdown_links(file_path: str) -> List[Tuple[int, str, str, str]]:
                     broken_links.append((line_idx, text, target, "Absolute file:// path should be converted to relative path"))
                 continue
 
+            # Explicit guard: make sure nothing links to removed planning notes
+            if "chakra_dpi_detailed_execution_guide" in target.lower():
+                broken_links.append((line_idx, text, target, "References to removed internal planning note chakra_dpi_detailed_execution_guide.md are disallowed"))
+                continue
+
             # Separate target and anchor
             target_path = target
             anchor = ""
@@ -83,8 +88,34 @@ def check_markdown_links(file_path: str) -> List[Tuple[int, str, str, str]]:
     return broken_links
 
 
+def get_default_targets() -> List[str]:
+    """Return default target documentation files: README.md, docs/TRACEABILITY.md, and all docs/*.md files."""
+    repo_root = Path(__file__).resolve().parent.parent
+    targets: List[str] = []
+
+    # 1. README.md
+    readme = repo_root / "README.md"
+    if readme.exists():
+        targets.append(str(readme.relative_to(repo_root)))
+
+    # 2. docs/TRACEABILITY.md
+    traceability = repo_root / "docs" / "TRACEABILITY.md"
+    if traceability.exists():
+        targets.append(str(traceability.relative_to(repo_root)))
+
+    # 3. Every docs/*.md file
+    docs_dir = repo_root / "docs"
+    if docs_dir.exists():
+        for p in sorted(docs_dir.glob("*.md")):
+            rel = str(p.relative_to(repo_root))
+            if rel not in targets:
+                targets.append(rel)
+
+    return targets
+
+
 def main():
-    target_files = sys.argv[1:] if len(sys.argv) > 1 else ["README.md"]
+    target_files = sys.argv[1:] if len(sys.argv) > 1 else get_default_targets()
     total_broken = 0
 
     print(f"[*] Running link checker across: {target_files}")

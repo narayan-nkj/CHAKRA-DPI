@@ -1,5 +1,7 @@
 # CHAKRA-DPI: Architecture Decision Records (ADR) & Conflict Log
 
+Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day planning note that is not part of this repository; the PRD (docs/PRD.md) is the source of truth.
+
 **Project Name:** CHAKRA-DPI (Cross-Bank Fraud Velocity & Citizen Protection Infrastructure)  
 **Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate)  
 **Application ID:** `SFIC-WB-3789`  
