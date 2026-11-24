@@ -45,13 +45,20 @@ THEME_CSS = """
         background-color: #F4F6F9;
     }
 
-    /* Streamlit block container padding */
+    /*
+     * Main block container layout
+     * - padding-top: 3.25rem ensures the persistent top banner clears Streamlit's top header/toolbar.
+     * - padding-bottom: 3.5rem ensures boxes near the bottom are never clipped by the viewport edge.
+     * - padding-left / right: 2rem symmetric padding prevents content from touching or clipping at edges.
+     * - width: 100% with no restrictive max-width constraint ensures wide layout tables and cards fit comfortably.
+     */
     .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2.5rem;
-        padding-left: 2rem;
-        padding-right: 2rem;
-        max-width: 1300px;
+        padding-top: 3.25rem !important;
+        padding-bottom: 3.5rem !important;
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 
     /* Top persistent advisory banner */
@@ -61,12 +68,14 @@ THEME_CSS = """
         border-left: 4px solid #D97706;
         border-radius: 6px;
         padding: 10px 16px;
-        margin-bottom: 20px;
+        margin-top: 0.25rem;
+        margin-bottom: 1.25rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        box-sizing: border-box;
     }
     .chakra-advisory-banner-text {
         color: #92400E;
@@ -82,10 +91,11 @@ THEME_CSS = """
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
-        padding: 3px 8px;
+        padding: 4px 8px;
         border-radius: 4px;
         white-space: nowrap;
         letter-spacing: 0.4px;
+        flex-shrink: 0;
     }
 
     /* Header component */
@@ -96,6 +106,7 @@ THEME_CSS = """
         padding: 18px 22px;
         margin-bottom: 20px;
         box-shadow: 0 1px 3px rgba(16, 36, 59, 0.04);
+        box-sizing: border-box;
     }
     .chakra-breadcrumb {
         font-size: 11.5px;
@@ -174,6 +185,7 @@ THEME_CSS = """
         border-radius: 6px;
         padding: 12px 14px;
         box-shadow: 0 1px 2px rgba(16, 36, 59, 0.03);
+        box-sizing: border-box;
     }
     div[data-testid="stMetricLabel"] {
         color: #64748B;
@@ -194,6 +206,14 @@ THEME_CSS = """
         border-color: #DFE5EC !important;
         background-color: #FFFFFF;
         border-radius: 6px;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+
+    /* Ensure tables, dataframes, and code containers scroll internally without clipping parent containers */
+    div[data-testid="stDataFrame"], div[data-testid="stTable"] {
+        width: 100%;
+        overflow-x: auto;
     }
 
     /* Badges */
@@ -231,6 +251,7 @@ THEME_CSS = """
     /* Monospace elements */
     code, pre {
         font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important;
+        word-break: break-all;
     }
 </style>
 """

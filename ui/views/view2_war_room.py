@@ -169,7 +169,18 @@ def render_view2(data_service: DataService) -> None:
     with feat_cols[2]:
         ml_val = float(feats.get("m_local", 0.6244))
         ml_cont = float(contribs.get("m_local", -0.0266))
-        st.metric("Merchant Stability (M_local)", f"{ml_val:.4f}", delta=f"{ml_cont:+.4f} (Protective)", delta_color="inverse")
+        # Positive contribution increases risk (up arrow, normal/risk color);
+        # negative contribution decreases risk / provides merchant protection (down arrow, inverse/protective color).
+        if ml_cont < 0:
+            ml_delta_label = f"{ml_cont:+.4f} (Protective)"
+            ml_delta_color = "inverse"
+        elif ml_cont > 0:
+            ml_delta_label = f"{ml_cont:+.4f} (Raises risk)"
+            ml_delta_color = "normal"
+        else:
+            ml_delta_label = "0.0000 (Neutral)"
+            ml_delta_color = "off"
+        st.metric("Merchant Stability (M_local)", f"{ml_val:.4f}", delta=ml_delta_label, delta_color=ml_delta_color)
         st.caption("`RC_LOCAL_MERCHANT_PROTECTION`")
 
     with feat_cols[3]:

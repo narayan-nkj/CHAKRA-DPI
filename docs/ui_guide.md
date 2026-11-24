@@ -257,7 +257,22 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 
 ---
 
-## 7. How to Launch & Verify
+## 7. Visual Checklist & Layout Integrity Standards
+
+To ensure clean enterprise presentation across different screen widths (1024px, 1280px, 1440px) and zoom levels (100%, 125%):
+
+1. **Advisory Banner Fully Visible:** Top persistent statutory banner (`⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions`) and the prototype tag (`Synthetic data prototype / not an official system`) must be completely unobscured with no vertical clipping at the top.
+2. **Symmetric Margin Alignment:** Headings, cards, and text maintain consistent horizontal padding (~2rem) on both left and right edges. Main content does not touch or bleed past viewport borders.
+3. **Internal Container Scrolling:** Wide data tables (e.g. Dual-Pane Inspection in View 1, Evaluation tables in View 4) scroll horizontally inside their container with all columns fully reachable (`overflow-x: auto`), never overflowing outside the viewport or truncating trailing columns.
+4. **Bottom Box Visibility:** Explanatory callouts, statutory notes, and compliance disclaimers near the bottom of views (e.g. PRD Section 2.2 / NFR Protected Attributes box) remain fully visible with generous bottom clearance (~3.5rem) and zero clipping.
+5. **Signed Feature Arrow & Label Fidelity:** Feature contribution deltas follow mathematical sign truth:
+   - Positive contribution ($C_i > 0$): increases risk $\rightarrow$ positive delta ($+C_i$), up arrow, risk color (`normal`), honest label (e.g. `Raises risk`).
+   - Negative contribution ($C_i < 0$): decreases risk $\rightarrow$ negative delta ($-C_i$), down arrow, protective color (`inverse`), label `(Protective)`.
+   - Zero contribution ($C_i = 0$): neutral $\rightarrow$ zero delta, neutral color (`off`), label `(Neutral)` or supporting note.
+
+---
+
+## 8. How to Launch & Verify
 
 ```bash
 # 1. Run UI in standalone mode (single command)

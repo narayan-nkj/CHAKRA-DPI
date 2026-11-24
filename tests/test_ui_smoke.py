@@ -23,19 +23,22 @@ APP_PATH = str(Path(__file__).resolve().parent.parent / "ui" / "app.py")
 
 
 def test_ui_app_loads_without_exceptions():
-    """Verify ui/app.py initializes cleanly with the mandatory top advisory banner."""
+    """Verify ui/app.py initializes cleanly with the mandatory top advisory banner and prototype tag."""
     at = AppTest.from_file(APP_PATH, default_timeout=30.0)
     at.run()
 
     assert not at.exception, f"App raised unhandled exception: {at.exception}"
 
-    # Verify persistent advisory banner text exists in markdown
+    # Verify persistent advisory banner text and prototype tag exist in markdown
     banner_found = False
+    tag_found = False
     for md in at.markdown:
         if "ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions." in md.value:
             banner_found = True
-            break
+        if "Synthetic data prototype / not an official system" in md.value:
+            tag_found = True
     assert banner_found, "MANDATORY STATUTORY BANNER MISSING from UI!"
+    assert tag_found, "MANDATORY PROTOTYPE TAG MISSING from UI!"
 
 
 def test_ui_scenario_switching():
@@ -117,11 +120,43 @@ def test_ui_multi_page_navigation():
         view_router = at.sidebar.radio[1]
         view_router.set_value(view_label).run()
         assert not at.exception, f"Navigation to '{view_label}' failed with exception: {at.exception}"
-        # Ensure mandatory advisory banner remains persistent on EVERY page
+        # Ensure mandatory advisory banner and prototype tag remain persistent on EVERY page
         banner_present = any(
             "ADVISORY ONLY - SYNTHETIC DATA" in md.value for md in at.markdown
         )
+        tag_present = any(
+            "Synthetic data prototype / not an official system" in md.value for md in at.markdown
+        )
         assert banner_present, f"Mandatory banner disappeared when navigating to {view_label}!"
+        assert tag_present, f"Mandatory prototype tag disappeared when navigating to {view_label}!"
+
+
+def test_ui_view2_feature_contributions_sign_fidelity():
+    """Verify feature contributions follow sign fidelity for protective vs risk-raising cases."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 2
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("2. ⚖️ Nodal Officer War-Room Desk").run()
+    assert not at.exception
+
+    # Default case in active database is SYN-0004 (m_local = 0.1534, contribution = +0.1115, raises risk)
+    metrics_04 = {m.label: m.delta for m in at.metric}
+    assert "Merchant Stability (M_local)" in metrics_04
+    assert "Raises risk" in metrics_04["Merchant Stability (M_local)"]
+    assert "+" in metrics_04["Merchant Stability (M_local)"]
+
+    # Select case SYN-0003 or SYN-0002 (m_local contribution is negative, should show Protective)
+    case_selector = at.selectbox(key="war_room_case_selector")
+    assert case_selector is not None
+    case_selector.select("SYN-0003").run()
+    assert not at.exception
+
+    metrics_03 = {m.label: m.delta for m in at.metric}
+    assert "Merchant Stability (M_local)" in metrics_03
+    assert "Protective" in metrics_03["Merchant Stability (M_local)"]
+    assert "-" in metrics_03["Merchant Stability (M_local)"]
 
 
 def test_ui_proportionality_calculator_known_inputs_outputs():
