@@ -72,3 +72,10 @@ docs/generated/*.html
 *.swp
 *.zip
 docs/chakra_dpi_detailed_execution_guide.md
+CLAUDE.md
+AGENTS.md
+.cursorrules
+*.pdf
+*.zip
+data/ground_truth/
+docs/chakra_dpi_detailed_execution_guide.md
