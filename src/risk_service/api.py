@@ -834,24 +834,22 @@ def list_cases(limit: int = 50, offset: int = 0) -> CaseListResponse:
     if not os.path.exists(service_manager.db_path):
         return CaseListResponse(total_cases=0, cases=[])
 
-    conn = sqlite3.connect(service_manager.db_path)
-    cur = conn.cursor()
+    with sqlite3.connect(service_manager.db_path) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM advisory_cases;")
+        total = int(cur.fetchone()[0])
 
-    cur.execute("SELECT COUNT(*) FROM advisory_cases;")
-    total = int(cur.fetchone()[0])
-
-    cur.execute(
-        """
-        SELECT case_id, target_token, score_p, score_band, participating_banks_count,
-               total_banks_count, stale_feed_flag, model_version, created_at
-        FROM advisory_cases
-        ORDER BY created_at DESC
-        LIMIT ? OFFSET ?;
-        """,
-        (limit, offset),
-    )
-    rows = cur.fetchall()
-    conn.close()
+        cur.execute(
+            """
+            SELECT case_id, target_token, score_p, score_band, participating_banks_count,
+                   total_banks_count, stale_feed_flag, model_version, created_at
+            FROM advisory_cases
+            ORDER BY created_at DESC
+            LIMIT ? OFFSET ?;
+            """,
+            (limit, offset),
+        )
+        rows = cur.fetchall()
 
     cases = [
         CaseSummary(
@@ -883,20 +881,19 @@ def get_case(case_id: str) -> Dict[str, Any]:
     else:
         cid_alias = f"CASE-{cid_norm}"
 
-    conn = sqlite3.connect(service_manager.db_path)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        SELECT case_id, target_token, score_p, score_band, feature_values_json,
-               feature_contributions_json, linked_tokens_json, participating_banks_count,
-               total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at
-        FROM advisory_cases
-        WHERE case_id=? OR case_id=?;
-        """,
-        (cid_norm, cid_alias),
-    )
-    row = cur.fetchone()
-    conn.close()
+    with sqlite3.connect(service_manager.db_path) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT case_id, target_token, score_p, score_band, feature_values_json,
+                   feature_contributions_json, linked_tokens_json, participating_banks_count,
+                   total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at
+            FROM advisory_cases
+            WHERE case_id=? OR case_id=?;
+            """,
+            (cid_norm, cid_alias),
+        )
+        row = cur.fetchone()
 
     if not row:
         raise HTTPException(
@@ -970,32 +967,31 @@ def _persist_advisory_case(
     if not os.path.exists(db_path):
         return
 
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT OR REPLACE INTO advisory_cases
-        (case_id, target_token, score_p, score_band, feature_values_json,
-         feature_contributions_json, linked_tokens_json, participating_banks_count,
-         total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-        """,
-        (
-            case_id,
-            target_token,
-            score_p,
-            score_band,
-            feature_values_json,
-            feature_contributions_json,
-            linked_tokens_json,
-            participating_banks_count,
-            total_banks_count,
-            stale_feed_flag,
-            model_version,
-            feature_version,
-            run_id,
-            created_at,
-        ),
-    )
-    conn.commit()
-    conn.close()
+    with sqlite3.connect(db_path) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO advisory_cases
+            (case_id, target_token, score_p, score_band, feature_values_json,
+             feature_contributions_json, linked_tokens_json, participating_banks_count,
+             total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                case_id,
+                target_token,
+                score_p,
+                score_band,
+                feature_values_json,
+                feature_contributions_json,
+                linked_tokens_json,
+                participating_banks_count,
+                total_banks_count,
+                stale_feed_flag,
+                model_version,
+                feature_version,
+                run_id,
+                created_at,
+            ),
+        )
+        conn.commit()
