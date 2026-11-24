@@ -159,12 +159,12 @@ CHAKRA-DPI/
 │   ├── token_service/        # Mock HSM pseudonymization & PSI comparative benchmark
 │   ├── risk_service/         # Temporal graph engine, scoring model, API, and explainer
 │   └── compliance/           # Vernacular notice engine, SLA tracker, and audit ledger
-├── tests/                    # 149 automated pytest suites (unit, smoke, regression, e2e)
+├── tests/                    # 156 automated pytest suites (155 passing, 1 skipped)
 ├── ui/                       # Streamlit multi-page review console
 │   ├── app.py                # Dashboard entrypoint and navigation shell
 │   ├── data_service.py       # Decoupled presentation data access layer
 │   └── views/                # 4 core war-room views (Privacy, War-Room, Notices, Eval Lab)
-├── scripts/                  # Developer utilities (e.g. check_links.py)
+├── scripts/                  # Developer utilities (e.g. check_links.py, reset_demo.sh)
 ├── Dockerfile                # CPU-only slim Python 3.12 container specification
 ├── docker-compose.yml        # Multi-service container orchestration
 ├── Makefile                  # Build, test, lint, and run task automation
@@ -173,14 +173,48 @@ CHAKRA-DPI/
 
 ---
 
-## 6. Testing & Evaluation
+## 6. Implementation Status & Feature Classification
 
-### 6.1 Running Unit & Smoke Tests
+### 6.1 Feature Classification
+
+#### IMPLEMENTED (Working Source Code & Verified by Tests)
+- **Layer 1: Bank-Local Vaults (`src/bank_local/`):** Physically isolated SQLite databases, derived feature extraction ($Z_{\text{dormancy}}$, $M_{\text{local}}$), fail-closed Pydantic whitelist, zero demographic attributes.
+- **Layer 2: Mock Key Management Service (`src/token_service/`):** Epoch-scoped 256-bit HMAC-SHA256 tokenization, sliding 24h dual-key overlap window, emergency key revocation (<0.55ms latency), rate-limiting, access logging.
+- **Layer 3: Temporal Graph Engine (`src/risk_service/graph_engine.py`):** NetworkX MultiDiGraph, sliding-window min-heap eviction, statutory INR 1,000 thresholding, $V_p$ velocity, $H_{\text{out}}/H_{\text{in}}$ entropy, 2-hop aggregation, ego subgraph extraction. Input validation handles NaN/infinite amounts, cyclic transfers, and empty tokens.
+- **Layer 3: Chronological Dataset Pipeline (`src/risk_service/dataset.py`, `src/risk_service/splits.py`):** 60/20/20 chronological partitioning, anti-leakage time-travel guards, fraud ring atomicity, Parquet/CSV artifacts with SHA-256 manifest hash.
+- **Layer 3: Risk Scoring & Probabilistic Calibration (`src/risk_service/baseline_model.py`, `src/risk_service/calibration.py`):** Regularized logistic regression with domain sign conventions ($w_{m_{\text{local}}} \le 0, w_{v_p} \ge 0$), Platt scaling calibration (Test ECE $0.0153 \le 0.0500$), confusion matrix and threshold analysis helpers.
+- **Layer 3: Explainability & Demographics Guard (`src/risk_service/explainer.py`):** Signed feature contributions ($C_i = w_i \cdot x_i$), human-interpretable reason codes, strict demographic attribute blocklist verification.
+- **Layer 3: Central Risk Relay API (`src/risk_service/api.py`):** FastAPI service with PII boundary validation, `/health`, `/version`, `/ingest/edges`, `/score/{target_token}`, `/cases`. Prohibits autonomous freeze/lien routes (HTTP 404).
+- **Layer 4: Compliance Notice Engine (`src/compliance/notice_engine.py`):** Multilingual customer advisories (EN, BN, HI), surgical proportional lien arithmetic (₹85,000 balance vs ₹2,500 lien), synthetic FIU-IND STR & NCRP JSON export.
+- **Layer 4: Statutory SLA Tracker (`src/compliance/sla_tracker.py`):** 60-day statutory countdown ($t_0 \to 20\text{d} \to 30\text{d} \to 60\text{d}$) under RBI Annex III, dynamic window evaluation, expiration alerts.
+- **Layer 4: Tamper-Evident Audit Ledger (`src/compliance/audit_ledger.py`):** SHA-256 hash chaining ($\text{prev\_hash} \parallel \text{canonical\_payload}$), fixed genesis block, SQLite update/delete abort triggers, full chain verification tool.
+- **Layer 4: Nodal Officer War-Room Dashboard (`ui/`):** Streamlit 4-view console (Privacy Boundary, War-Room Desk, Notices & SLA Desk, Evaluation Lab), live boundary PII audit, proportionality calculator, downloadable structured anomaly reports (JSON and CSV).
+
+#### PARTIALLY IMPLEMENTED / SIMULATED BY DESIGN
+- **Hardware Security Module:** Implemented as a pure software simulation (`hsm_mock.py`). Does not use physical FIPS 140-2/3 certified hardware.
+- **Statutory Legal & Linguistic Texts:** Citations (RBI Draft KYC Directions 2026 Annex III) and vernacular Bengali/Hindi translations are research drafts requiring certified legal and native-speaker validation before production deployment.
+
+#### PLANNED (Future Work Beyond Undergraduate Prototype Scope)
+- Production HSM integration with PKCS#11 hardware appliances.
+- Log-compressed dormancy $Z_{\log}$ and non-linear feature interaction terms ($V_p \times Z_{\log}$) to address class imbalance and increase priority recall on low-dormancy mules.
+- Real-time Kafka / Apache Flink event stream ingestion.
+
+### 6.2 Test Suite Evolution & Discrepancy Reconciliation
+- **Day 10 Milestone Checkpoint (`REAUDIT_REPORT.md` on 2026-11-22):** Reported **48 passing tests** covering Phase 1 foundations (Bank vaults, generator, scenarios, mock HSM).
+- **Day 28 Milestone Checkpoint:** Advertised **149 tests** following the completion of ML, calibration, explainer, API, compliance, and UI smoke tests.
+- **Current Verified Suite:** **156 tests collected (155 passing, 1 skipped)** across 22 test modules. The single skipped test (`test_e2e_docker_compose_lifecycle`) verifies multi-container Docker compose lifecycle and automatically skips when executed on development hosts without an active background Docker daemon.
+
+---
+
+## 7. Testing & Evaluation
+
+### 7.1 Running Unit & Smoke Tests
 ```bash
-# Run the complete test suite (149 tests)
+# Run the complete test suite (156 collected: 155 passed, 1 skipped)
 make test
 # Or manually:
 # pytest tests/ -v
+```
 
 # Run UI smoke tests only
 pytest tests/test_ui_smoke.py -v
