@@ -18,7 +18,9 @@ from src.risk_service.baseline_model import (
     CORE_FEATURES,
     HeuristicRuleBaseline,
     RegularizedLogisticRegression,
+    compute_confusion_matrix,
     evaluate_model,
+    evaluate_threshold_analysis,
 )
 
 
@@ -136,3 +138,15 @@ def test_evaluate_model_metrics(train_data):
     assert 0.0 <= metrics["pr_auc"] <= 1.0
     assert 0.0 <= metrics["precision"] <= 1.0
     assert 0.0 <= metrics["recall"] <= 1.0
+    assert metrics["tp"] + metrics["fn"] == float(train_data["is_fraud"].sum())
+    assert metrics["tn"] + metrics["fp"] == float((1 - train_data["is_fraud"]).sum())
+
+    # Test threshold analysis
+    probs = model.predict_proba(train_data[CORE_FEATURES])[:, 1]
+    th_analysis = evaluate_threshold_analysis(train_data["is_fraud"], probs)
+    assert len(th_analysis) == 6
+    assert th_analysis[0]["threshold"] == 0.10
+    assert th_analysis[-1]["threshold"] == 0.85
+    # As threshold increases, recall should generally be non-increasing
+    recalls = [r["recall"] for r in th_analysis]
+    assert recalls[0] >= recalls[-1]

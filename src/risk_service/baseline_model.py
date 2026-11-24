@@ -341,6 +341,56 @@ class RegularizedLogisticRegression:
         return model
 
 
+def compute_confusion_matrix(
+    y_true: Union[np.ndarray, pd.Series, List[int]],
+    y_pred: Union[np.ndarray, pd.Series, List[int]],
+) -> Dict[str, int]:
+    """Compute basic confusion matrix counts: TP, FP, TN, FN."""
+    yt = np.asarray(y_true, dtype=int)
+    yp = np.asarray(y_pred, dtype=int)
+
+    tn = int(np.sum((yt == 0) & (yp == 0)))
+    fp = int(np.sum((yt == 0) & (yp == 1)))
+    fn = int(np.sum((yt == 1) & (yp == 0)))
+    tp = int(np.sum((yt == 1) & (yp == 1)))
+
+    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn}
+
+
+def evaluate_threshold_analysis(
+    y_true: Union[np.ndarray, pd.Series, List[int]],
+    probabilities: Union[np.ndarray, pd.Series, List[float]],
+    thresholds: Optional[List[float]] = None,
+) -> List[Dict[str, Any]]:
+    """Evaluate precision, recall, F1, and confusion matrix across multiple decision thresholds."""
+    yt = np.asarray(y_true, dtype=int)
+    probs = np.asarray(probabilities, dtype=np.float64)
+
+    if thresholds is None:
+        thresholds = [0.10, 0.20, 0.35, 0.50, 0.70, 0.85]
+
+    results = []
+    for th in thresholds:
+        yp = (probs >= th).astype(int)
+        cm = compute_confusion_matrix(yt, yp)
+        prec = float(round(precision_score(yt, yp, zero_division=0), 4))
+        rec = float(round(recall_score(yt, yp, zero_division=0), 4))
+        f1 = float(round(f1_score(yt, yp, zero_division=0), 4))
+
+        results.append({
+            "threshold": float(th),
+            "precision": prec,
+            "recall": rec,
+            "f1": f1,
+            "tp": cm["tp"],
+            "fp": cm["fp"],
+            "tn": cm["tn"],
+            "fn": cm["fn"],
+        })
+
+    return results
+
+
 def evaluate_model(
     model: Union[HeuristicRuleBaseline, RegularizedLogisticRegression],
     X: Union[np.ndarray, pd.DataFrame],
@@ -363,6 +413,13 @@ def evaluate_model(
     metrics["precision"] = float(round(precision_score(y_true, pred, zero_division=0), 4))
     metrics["recall"] = float(round(recall_score(y_true, pred, zero_division=0), 4))
     metrics["f1"] = float(round(f1_score(y_true, pred, zero_division=0), 4))
+
+    # Confusion matrix counts
+    cm = compute_confusion_matrix(y_true, pred)
+    metrics["tp"] = float(cm["tp"])
+    metrics["fp"] = float(cm["fp"])
+    metrics["tn"] = float(cm["tn"])
+    metrics["fn"] = float(cm["fn"])
 
     # ROC-AUC & PR-AUC if both classes present
     if len(np.unique(y_true)) > 1:
