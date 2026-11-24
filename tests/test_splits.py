@@ -163,3 +163,39 @@ def test_zero_pii_in_splits():
         for tok in df["token"].head(20):
             assert len(tok) == 64
             assert all(c in "0123456789abcdefABCDEF" for c in tok)
+
+
+def test_splits_module_helpers():
+    """Verify that src.risk_service.splits module functions operate correctly."""
+    from src.risk_service.splits import (
+        DatasetBuilder as DSBuilder,
+        DatasetRecord as DSRecord,
+        load_splits,
+        load_split_manifest,
+        verify_split_boundaries,
+    )
+
+    # 1. Classes re-exported
+    assert DSBuilder is not None
+    assert DSRecord is not None
+
+    # 2. Manifest loader
+    manifest = load_split_manifest()
+    assert "split_version_hash" in manifest or "split_hash" in manifest
+    assert manifest["train_positives"] > 0
+
+    # 3. Splits loader (CSV and Parquet)
+    train_df, val_df, test_df = load_splits(file_format="csv")
+    assert len(train_df) > 0 and len(val_df) > 0 and len(test_df) > 0
+
+    train_p, val_p, test_p = load_splits(file_format="parquet")
+    assert len(train_p) == len(train_df)
+    assert len(val_p) == len(val_df)
+    assert len(test_p) == len(test_df)
+
+    # 4. Boundary verification helper
+    boundary_info = verify_split_boundaries(train_df, val_df, test_df)
+    assert boundary_info["valid"] is True
+    assert boundary_info["train_val_gap_sec"] >= 0.0
+    assert boundary_info["val_test_gap_sec"] >= 0.0
+
