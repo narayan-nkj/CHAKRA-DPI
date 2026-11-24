@@ -28,6 +28,7 @@ import pandas as pd
 from typing import Any, Dict, Optional
 
 from ui.data_service import DataService
+from ui.components.tables import render_html_table
 
 
 def render_view2(data_service: DataService) -> None:
@@ -208,30 +209,30 @@ def render_view2(data_service: DataService) -> None:
 
     linked_tokens = case_data.get("linked_tokens", [])
     if linked_tokens:
+        subgraph_cols = [
+            {"key": "token", "label": "Token (HMAC)", "width": "26%", "align": "left", "monospace": True},
+            {"key": "role", "label": "Role / Distance", "width": "22%", "align": "left"},
+            {"key": "in_deg", "label": "In-Deg", "width": "12%", "align": "right"},
+            {"key": "out_deg", "label": "Out-Deg", "width": "12%", "align": "right"},
+            {"key": "in_vol", "label": "Inflow (INR)", "width": "14%", "align": "right"},
+            {"key": "out_vol", "label": "Outflow (INR)", "width": "14%", "align": "right"},
+        ]
         subgraph_rows = []
         for lt in linked_tokens:
             tok = str(lt.get("token", ""))
+            tok_short = f"{tok[:8]}..{tok[-6:]}" if len(tok) > 16 else tok
+            in_v = float(lt.get("in_volume_inr", 0))
+            out_v = float(lt.get("out_volume_inr", 0))
             subgraph_rows.append({
-                "Token (HMAC)": f"{tok[:10]}..{tok[-6:]}",
-                "Role / Distance": "Target (Hop 0)" if lt.get("is_target") else f"Neighbor (Hop {lt.get('hop_distance', 1)})",
-                "In-Deg": lt.get("in_degree", 0),
-                "Out-Deg": lt.get("out_degree", 0),
-                "Inflow (INR)": float(lt.get("in_volume_inr", 0)),
-                "Outflow (INR)": float(lt.get("out_volume_inr", 0)),
+                "token": {"display": tok_short, "full": f"Full Token: {tok}"},
+                "role": "Target (Hop 0)" if lt.get("is_target") else f"Neighbor (Hop {lt.get('hop_distance', 1)})",
+                "in_deg": str(lt.get("in_degree", 0)),
+                "out_deg": str(lt.get("out_degree", 0)),
+                "in_vol": {"display": f"₹{in_v:,.0f}", "full": f"Exact Inflow: ₹{in_v:,.2f}"},
+                "out_vol": {"display": f"₹{out_v:,.0f}", "full": f"Exact Outflow: ₹{out_v:,.2f}"},
             })
-        st.dataframe(
-            pd.DataFrame(subgraph_rows),
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Token (HMAC)": st.column_config.TextColumn("Token (HMAC)", width="medium"),
-                "Role / Distance": st.column_config.TextColumn("Role / Distance", width="medium"),
-                "In-Deg": st.column_config.NumberColumn("In-Deg", format="%d", width="small"),
-                "Out-Deg": st.column_config.NumberColumn("Out-Deg", format="%d", width="small"),
-                "Inflow (INR)": st.column_config.NumberColumn("Inflow (INR)", format="₹%d", width="medium"),
-                "Outflow (INR)": st.column_config.NumberColumn("Outflow (INR)", format="₹%d", width="medium"),
-            },
-        )
+        html_subgraph = render_html_table(subgraph_cols, subgraph_rows, table_id="tbl_subgraph_topology")
+        st.markdown(html_subgraph, unsafe_allow_html=True)
 
     # ---------------------------------------------------------
     # 5. PROPORTIONALITY CALCULATOR PANEL (Mandatory Feature)

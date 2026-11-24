@@ -32,6 +32,7 @@ from typing import Any, Dict
 
 from ui.data_service import DataService
 from ui.styles import render_page_header
+from ui.components.tables import render_html_table
 
 
 def render_view1(data_service: DataService) -> None:
@@ -176,41 +177,35 @@ def render_view1(data_service: DataService) -> None:
     with pane_col1:
         with st.container(border=True):
             st.markdown("""
-            <div style="border-left: 4px solid #DC2626; padding-left: 10px; margin-bottom: 12px; min-height: 48px;">
-                <div style="font-weight: 700; color: #991B1B; font-size: 14px;">🏦 Bank-Local Private Domain (Inside Firewall)</div>
-                <div style="font-size: 12px; color: #64748B;">Bank operational records (reference - needs legal review: Section 45E of RBI Act, DPDP Act 2023). Never transmitted.</div>
+            <div style="border-left: 4px solid #DC2626; padding-left: 10px; margin-bottom: 12px; height: 52px; display: flex; flex-direction: column; justify-content: center;">
+                <div style="font-weight: 700; color: #991B1B; font-size: 13.5px;">🏦 Bank-Local Private Domain (Inside Firewall)</div>
+                <div style="font-size: 11.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Bank operational records (reference - needs legal review). Never transmitted.</div>
             </div>
             """, unsafe_allow_html=True)
 
             if raw_records:
-                left_table_data = []
+                left_cols = [
+                    {"key": "txn", "label": "Txn", "width": "18%", "align": "left", "monospace": True},
+                    {"key": "bank", "label": "Bank", "width": "14%", "align": "left"},
+                    {"key": "account", "label": "Account (PII)", "width": "24%", "align": "left", "monospace": True},
+                    {"key": "name", "label": "Name (PII)", "width": "20%", "align": "left"},
+                    {"key": "amount", "label": "Amount (INR)", "width": "24%", "align": "right"},
+                ]
+                left_rows = []
                 for r in raw_records:
-                    acc = r["src_account_id"]
-                    acc_short = f"{acc[:7]}..{acc[-4:]}" if len(acc) > 13 else acc
-                    left_table_data.append({
-                        "Txn": r["txn_id"].replace("TXN_", ""),
-                        "Bank": r["bank_id"],
-                        "Account (PII)": acc_short,
-                        "Name (PII)": r["src_customer_name"].replace("Synth_", ""),
-                        "Amount (INR)": r["amount_inr"],
-                        "Balance (INR)": r["src_balance_inr"],
-                        "Rail": r["channel"],
+                    acc = str(r["src_account_id"])
+                    acc_short = f"{acc[:6]}..{acc[-4:]}" if len(acc) > 12 else acc
+                    amt_full = f"₹{r['amount_inr']:,.2f}"
+                    bal_full = f"₹{r['src_balance_inr']:,.2f}"
+                    left_rows.append({
+                        "txn": {"display": r["txn_id"].replace("TXN_", ""), "full": r["txn_id"]},
+                        "bank": r["bank_id"],
+                        "account": {"display": acc_short, "full": f"Account: {acc} | Balance: {bal_full}"},
+                        "name": {"display": r["src_customer_name"].replace("Synth_", ""), "full": r["src_customer_name"]},
+                        "amount": {"display": amt_full, "full": f"Amount: {amt_full} | Channel: {r['channel']}"},
                     })
-                df_left = pd.DataFrame(left_table_data)
-                st.dataframe(
-                    df_left,
-                    use_container_width=True,
-                    hide_index=True,
-                    column_config={
-                        "Txn": st.column_config.TextColumn("Txn", width="small"),
-                        "Bank": st.column_config.TextColumn("Bank", width="small"),
-                        "Account (PII)": st.column_config.TextColumn("Account (PII)", width="medium"),
-                        "Name (PII)": st.column_config.TextColumn("Name (PII)", width="medium"),
-                        "Amount (INR)": st.column_config.NumberColumn("Amount (INR)", format="₹%d", width="small"),
-                        "Balance (INR)": st.column_config.NumberColumn("Balance (INR)", format="₹%d", width="small"),
-                        "Rail": st.column_config.TextColumn("Rail", width="small"),
-                    },
-                )
+                html_left = render_html_table(left_cols, left_rows, table_id="tbl_bank_local")
+                st.markdown(html_left, unsafe_allow_html=True)
             else:
                 st.warning("No raw bank transactions found for this scenario.")
 
@@ -218,56 +213,74 @@ def render_view1(data_service: DataService) -> None:
     with pane_col2:
         with st.container(border=True):
             st.markdown("""
-            <div style="border-left: 4px solid #16A34A; padding-left: 10px; margin-bottom: 12px; min-height: 48px;">
-                <div style="font-weight: 700; color: #166534; font-size: 14px;">🌐 Central Advisory Relay Domain (Zero-PII)</div>
-                <div style="font-size: 12px; color: #64748B;">Ingested into Central Multigraph under PRD Section 3 (reference - needs legal review: PMLA Section 12AA). Zero citizen PII.</div>
+            <div style="border-left: 4px solid #16A34A; padding-left: 10px; margin-bottom: 12px; height: 52px; display: flex; flex-direction: column; justify-content: center;">
+                <div style="font-weight: 700; color: #166534; font-size: 13.5px;">🌐 Central Advisory Relay Domain (Zero-PII)</div>
+                <div style="font-size: 11.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Central multigraph relay (reference - needs legal review: PMLA Section 12AA). Zero PII.</div>
             </div>
             """, unsafe_allow_html=True)
 
             if relay_edges:
-                right_table_data = []
+                right_cols = [
+                    {"key": "edge", "label": "Edge", "width": "18%", "align": "left", "monospace": True},
+                    {"key": "src", "label": "Src Token", "width": "24%", "align": "left", "monospace": True},
+                    {"key": "dst", "label": "Dst Token", "width": "24%", "align": "left", "monospace": True},
+                    {"key": "weight", "label": "w(e)=log(1+Amt)", "width": "20%", "align": "right"},
+                    {"key": "delta_t", "label": "Δt (s)", "width": "14%", "align": "right"},
+                ]
+                right_rows = []
                 for e in relay_edges:
-                    src = e["src_token"]
-                    dst = e["dst_token"]
+                    src = str(e["src_token"])
+                    dst = str(e["dst_token"])
                     src_short = f"{src[:6]}..{src[-4:]}" if len(src) > 12 else src
                     dst_short = f"{dst[:6]}..{dst[-4:]}" if len(dst) > 12 else dst
-                    right_table_data.append({
-                        "Edge": e["edge_id"].replace("EDGE_", ""),
-                        "Src Token": src_short,
-                        "Dst Token": dst_short,
-                        "w(e)=log(1+Amt)": e["log_amount"],
-                        "Δt": f"{e['delta_t_sec']}s",
-                        "Rail": e["channel_id"],
-                        "Origin": e["source_bank_id"],
+                    w_disp = f"{e['log_amount']:.4f}"
+                    dt_disp = f"{e['delta_t_sec']:.1f}s"
+                    right_rows.append({
+                        "edge": {"display": e["edge_id"].replace("EDGE_", ""), "full": e["edge_id"]},
+                        "src": {"display": src_short, "full": f"Full Token: {src}"},
+                        "dst": {"display": dst_short, "full": f"Full Token: {dst}"},
+                        "weight": {"display": w_disp, "full": f"Log Weight: {w_disp} | Origin: {e['source_bank_id']}"},
+                        "delta_t": {"display": dt_disp, "full": f"Inter-Arrival: {dt_disp} | Rail: {e['channel_id']}"},
                     })
-                df_right = pd.DataFrame(right_table_data)
-                st.dataframe(
-                    df_right,
-                    use_container_width=True,
-                    hide_index=True,
-                    column_config={
-                        "Edge": st.column_config.TextColumn("Edge", width="small"),
-                        "Src Token": st.column_config.TextColumn("Src Token", width="medium"),
-                        "Dst Token": st.column_config.TextColumn("Dst Token", width="medium"),
-                        "w(e)=log(1+Amt)": st.column_config.NumberColumn("w(e)=log(1+Amt)", format="%.4f", width="small"),
-                        "Δt": st.column_config.TextColumn("Δt", width="small"),
-                        "Rail": st.column_config.TextColumn("Rail", width="small"),
-                        "Origin": st.column_config.TextColumn("Origin", width="small"),
-                    },
-                )
+                html_right = render_html_table(right_cols, right_rows, table_id="tbl_central_relay")
+                st.markdown(html_right, unsafe_allow_html=True)
             else:
                 st.warning("No central relay edges found for this scenario.")
 
-    with st.expander("🔍 View Complete Raw Data & Full Cryptographic Tokens", expanded=False):
+    with st.expander("🔍 Show Full Identifiers & Complete Ledger Records", expanded=False):
         exp_col1, exp_col2 = st.columns(2)
         with exp_col1:
-            st.markdown("**Complete Bank-Local Records (Full Account IDs & Timestamps):**")
+            st.markdown("**Complete Bank-Local Records (Full Account IDs, Balances & Timestamps):**")
             if raw_records:
-                st.dataframe(pd.DataFrame(raw_records), use_container_width=True, hide_index=True)
+                left_full_data = []
+                for r in raw_records:
+                    left_full_data.append({
+                        "Txn ID": r["txn_id"],
+                        "Bank": r["bank_id"],
+                        "From Account (PII)": r["src_account_id"],
+                        "Customer Name (PII)": r["src_customer_name"],
+                        "Amount (INR)": f"₹{r['amount_inr']:,.2f}",
+                        "Balance (PII)": f"₹{r['src_balance_inr']:,.2f}",
+                        "Rail": r["channel"],
+                        "Timestamp": r["timestamp"].replace("T", " ").replace("Z", ""),
+                    })
+                st.dataframe(pd.DataFrame(left_full_data), use_container_width=True, hide_index=True)
         with exp_col2:
-            st.markdown("**Complete Central Relay Records (Full 64-char HMAC Tokens & Epochs):**")
+            st.markdown("**Complete Central Relay Records (Full 64-char HMAC Tokens, Epochs & Channels):**")
             if relay_edges:
-                st.dataframe(pd.DataFrame(relay_edges), use_container_width=True, hide_index=True)
+                right_full_data = []
+                for e in relay_edges:
+                    right_full_data.append({
+                        "Edge ID": e["edge_id"],
+                        "Source Token (HMAC)": e["src_token"],
+                        "Destination Token (HMAC)": e["dst_token"],
+                        "w(e) = log(1+Amt)": f"{e['log_amount']:.4f}",
+                        "Δt (s)": f"{e['delta_t_sec']}s",
+                        "Rail": e["channel_id"],
+                        "Origin Bank": e["source_bank_id"],
+                        "Epoch ID": e["epoch_id"],
+                    })
+                st.dataframe(pd.DataFrame(right_full_data), use_container_width=True, hide_index=True)
 
     # ---------------------------------------------------------
     # 4. Cryptographic Boundary & Governance Policy Table

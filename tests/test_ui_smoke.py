@@ -41,34 +41,45 @@ def test_ui_app_loads_without_exceptions():
     assert tag_found, "MANDATORY PROTOTYPE TAG MISSING from UI!"
 
 
-def test_ui_view1_dual_pane_compact_columns():
-    """Verify View 1 renders compact, unclipped dual-pane dataframes with expected columns."""
+def test_ui_html_table_renderer_unit():
+    """Verify render_html_table correctly escapes HTML, applies alignment, and preserves hover titles."""
+    from ui.components.tables import render_html_table
+
+    cols = [
+        {"key": "col1", "label": "Account <Tag>", "width": "50%", "align": "left", "monospace": True},
+        {"key": "col2", "label": "Amount (INR)", "width": "50%", "align": "right"},
+    ]
+    rows = [
+        {
+            "col1": {"display": "ACC..0042", "full": "ACC_BANK_A_000042 & Special"},
+            "col2": {"display": "₹5,00,000.00", "full": "₹5,00,000.00"},
+        }
+    ]
+    tbl_html = render_html_table(cols, rows, table_id="test_table")
+
+    assert "table-layout: fixed" in tbl_html
+    assert 'id="test_table"' in tbl_html
+    assert "Account &lt;Tag&gt;" in tbl_html  # Header escaped
+    assert 'text-align: right' in tbl_html     # Numeric right-aligned
+    assert 'title="ACC_BANK_A_000042 &amp; Special"' in tbl_html  # Full value in title attribute
+    assert "ACC..0042" in tbl_html            # Display value rendered
+    assert "₹5,00,000.00" in tbl_html         # Full amount rendered
+
+
+def test_ui_view1_dual_pane_compact_tables():
+    """Verify View 1 renders compact, unclipped HTML dual-pane tables with full expander fallback."""
     at = AppTest.from_file(APP_PATH, default_timeout=30.0)
     at.run()
 
-    # Find rendered dataframes in View 1 (left pane and right pane)
-    dfs = at.dataframe
-    assert len(dfs) >= 2, "Expected at least 2 dataframes in View 1 dual-pane layout"
-
-    # Verify left pane columns
-    left_cols = list(dfs[0].value.columns)
-    assert "Txn" in left_cols
-    assert "Bank" in left_cols
-    assert "Account (PII)" in left_cols
-    assert "Name (PII)" in left_cols
-    assert "Amount (INR)" in left_cols
-    assert "Balance (INR)" in left_cols
-    assert "Rail" in left_cols
-
-    # Verify right pane columns
-    right_cols = list(dfs[1].value.columns)
-    assert "Edge" in right_cols
-    assert "Src Token" in right_cols
-    assert "Dst Token" in right_cols
-    assert "w(e)=log(1+Amt)" in right_cols
-    assert "Δt" in right_cols
-    assert "Rail" in right_cols
-    assert "Origin" in right_cols
+    # Markdown elements must contain our custom HTML tables
+    md_text = " ".join(md.value for md in at.markdown)
+    assert 'id="tbl_bank_local"' in md_text
+    assert 'id="tbl_central_relay"' in md_text
+    assert "table-layout: fixed" in md_text
+    assert "Txn" in md_text
+    assert "Amount (INR)" in md_text
+    assert "Src Token" in md_text
+    assert "w(e)=log(1+Amt)" in md_text
 
 
 def test_ui_scenario_switching():
