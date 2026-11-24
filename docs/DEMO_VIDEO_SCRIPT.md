@@ -72,12 +72,13 @@ docker compose up -d
 
 ### Scene 2: View 1 — Privacy Boundary Inspector & Tokenization (0:15 – 1:00 | 45s)
 
-* **Visual:** Console 1: `1. 🛡️ Scenario & Privacy Boundary Inspector`. Dual-pane display showing raw bank-local vault tables on the left vs. central risk relay edge tables on the right.
+* **Visual:** Console 1: `1. 🛡️ Scenario & Privacy Boundary Inspector`. Institutional layout with persistent advisory banner, prototype pill tag, Archetype Classification card, and fixed-layout dual-pane tables with complete ₹5,00,000.00 rupee amounts.
 * **Exact Clicks:**
   1. Click sidebar radio: `1. 🛡️ Scenario & Privacy Boundary Inspector`.
-  2. Scroll slightly to show the dual-pane comparison: Left pane (Bank A local vault) vs Right pane (Central Risk Relay).
-  3. Toggle the switch: `🔄 Ephemeral Key Rotation & Overlap Inspector`.
-  4. Click the primary button: `🔍 Run Live Zero-PII Leakage Audit`.
+  2. Point out the top persistent advisory banner and prototype tag (`Synthetic data prototype / not an official system`), then review the Archetype Classification card (`CRITICAL ILLICIT MULE RING`).
+  3. Scroll to Section 3 Dual-Pane comparison: Left pane (Bank-Local Private Domain inside firewall) vs Right pane (Central Advisory Relay Domain with zero PII), showing unclipped tabular numerals and hover full-value tooltips.
+  4. Toggle the switch: `🔄 Ephemeral Key Rotation & Overlap Inspector`.
+  5. Click the primary button: `🔍 Run Live Zero-PII Leakage Audit`.
 * **Spoken Script (English):**
   > "Here in Console 1, we inspect the Konnagar ₹5,00,000 fraud trail across 5 banks. Notice our physical boundary architecture: on the left, inside Bank A's private vault, raw account numbers, customer names, and rupee balances never leave the bank.
   > 
