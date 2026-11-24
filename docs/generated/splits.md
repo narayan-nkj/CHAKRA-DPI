@@ -1,9 +1,9 @@
 # CHAKRA-DPI Chronological Dataset Splits & Leakage Audit
 
-**Governing Standard:** `docs/PRD.md` Section 5 & Phase 08A Specification  
-**Generated At:** `2026-11-24T04:25:44.105176+00:00`  
-**Split Version Hash:** `1090413570a2138e`  
-**Scoring Strategy:** Source-Initiated Transaction Evaluation (Outflow Risk)  
+**Governing Standard:** `docs/PRD.md` Section 5 & Phase 08A Specification
+**Generated At:** `2026-11-24T12:04:55.800655+00:00`
+**Split Version Hash:** `1090413570a2138e`
+**Scoring Strategy:** Source-Initiated Transaction Evaluation (Outflow Risk)
 
 ---
 

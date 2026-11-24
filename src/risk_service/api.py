@@ -52,6 +52,9 @@ from src.risk_service.graph_engine import GraphEdge, TemporalGraphEngine
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("chakra.risk_service")
 
+# HTTP 422 status code constant compatible across Starlette/FastAPI versions without deprecation warnings
+HTTP_422: int = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422)
+
 # Statutory disclaimer string mandated on all responses
 STATUTORY_DISCLAIMER: str = (
     "Advisory-only risk intelligence under Indian citizen protection safeguards (PRD Layer 3 / Layer 4). "
@@ -568,7 +571,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     is_privacy_leak = any(k in error_msg.lower() for k in PROHIBITED_PII_KEYWORDS) or "account_id" in error_msg.lower()
 
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=HTTP_422,
         content={
             "detail": "PRIVACY BOUNDARY VIOLATION: Request payload contains prohibited raw bank identifiers or invalid schema."
             if is_privacy_leak
@@ -649,7 +652,7 @@ async def ingest_edges(request: Request) -> Dict[str, Any]:
             raise ValueError("Expected list of edges or object with 'edges' array")
     except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=HTTP_422,
             detail=f"Validation failed: {str(e)}",
         )
 
@@ -686,7 +689,7 @@ def score_token(target_token: str, req_body: Optional[ScoreRequest] = None) -> S
     """
     if not re.fullmatch(r"[0-9a-f]{64}", target_token.lower()):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=HTTP_422,
             detail=f"Invalid target_token: must be 64-char lowercase hex string, got '{target_token}'",
         )
 
@@ -831,24 +834,22 @@ def list_cases(limit: int = 50, offset: int = 0) -> CaseListResponse:
     if not os.path.exists(service_manager.db_path):
         return CaseListResponse(total_cases=0, cases=[])
 
-    conn = sqlite3.connect(service_manager.db_path)
-    cur = conn.cursor()
+    with sqlite3.connect(service_manager.db_path) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM advisory_cases;")
+        total = int(cur.fetchone()[0])
 
-    cur.execute("SELECT COUNT(*) FROM advisory_cases;")
-    total = int(cur.fetchone()[0])
-
-    cur.execute(
-        """
-        SELECT case_id, target_token, score_p, score_band, participating_banks_count,
-               total_banks_count, stale_feed_flag, model_version, created_at
-        FROM advisory_cases
-        ORDER BY created_at DESC
-        LIMIT ? OFFSET ?;
-        """,
-        (limit, offset),
-    )
-    rows = cur.fetchall()
-    conn.close()
+        cur.execute(
+            """
+            SELECT case_id, target_token, score_p, score_band, participating_banks_count,
+                   total_banks_count, stale_feed_flag, model_version, created_at
+            FROM advisory_cases
+            ORDER BY created_at DESC
+            LIMIT ? OFFSET ?;
+            """,
+            (limit, offset),
+        )
+        rows = cur.fetchall()
 
     cases = [
         CaseSummary(
@@ -880,20 +881,19 @@ def get_case(case_id: str) -> Dict[str, Any]:
     else:
         cid_alias = f"CASE-{cid_norm}"
 
-    conn = sqlite3.connect(service_manager.db_path)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        SELECT case_id, target_token, score_p, score_band, feature_values_json,
-               feature_contributions_json, linked_tokens_json, participating_banks_count,
-               total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at
-        FROM advisory_cases
-        WHERE case_id=? OR case_id=?;
-        """,
-        (cid_norm, cid_alias),
-    )
-    row = cur.fetchone()
-    conn.close()
+    with sqlite3.connect(service_manager.db_path) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT case_id, target_token, score_p, score_band, feature_values_json,
+                   feature_contributions_json, linked_tokens_json, participating_banks_count,
+                   total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at
+            FROM advisory_cases
+            WHERE case_id=? OR case_id=?;
+            """,
+            (cid_norm, cid_alias),
+        )
+        row = cur.fetchone()
 
     if not row:
         raise HTTPException(
@@ -932,12 +932,12 @@ def assert_no_raw_pii(payload: Any) -> None:
         for k, v in payload.items():
             if str(k).lower() in PROHIBITED_PII_KEYWORDS:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=HTTP_422,
                     detail=f"PRIVACY BOUNDARY VIOLATION: Prohibited raw column '{k}' detected in central payload",
                 )
             if isinstance(v, str) and ACCOUNT_ID_PATTERN.search(v):
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=HTTP_422,
                     detail=f"PRIVACY BOUNDARY VIOLATION: Raw account ID detected in field '{k}'",
                 )
             assert_no_raw_pii(v)
@@ -967,32 +967,31 @@ def _persist_advisory_case(
     if not os.path.exists(db_path):
         return
 
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT OR REPLACE INTO advisory_cases
-        (case_id, target_token, score_p, score_band, feature_values_json,
-         feature_contributions_json, linked_tokens_json, participating_banks_count,
-         total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-        """,
-        (
-            case_id,
-            target_token,
-            score_p,
-            score_band,
-            feature_values_json,
-            feature_contributions_json,
-            linked_tokens_json,
-            participating_banks_count,
-            total_banks_count,
-            stale_feed_flag,
-            model_version,
-            feature_version,
-            run_id,
-            created_at,
-        ),
-    )
-    conn.commit()
-    conn.close()
+    with sqlite3.connect(db_path) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO advisory_cases
+            (case_id, target_token, score_p, score_band, feature_values_json,
+             feature_contributions_json, linked_tokens_json, participating_banks_count,
+             total_banks_count, stale_feed_flag, model_version, feature_version, run_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                case_id,
+                target_token,
+                score_p,
+                score_band,
+                feature_values_json,
+                feature_contributions_json,
+                linked_tokens_json,
+                participating_banks_count,
+                total_banks_count,
+                stale_feed_flag,
+                model_version,
+                feature_version,
+                run_id,
+                created_at,
+            ),
+        )
+        conn.commit()

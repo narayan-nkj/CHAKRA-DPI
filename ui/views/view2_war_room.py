@@ -23,6 +23,7 @@ _repo_root = str(Path(__file__).resolve().parents[2])
 if _repo_root not in sys.path:
     sys.path.insert(0, _repo_root)
 
+import json
 import streamlit as st
 import pandas as pd
 from typing import Any, Dict, Optional
@@ -478,4 +479,98 @@ def render_view2(data_service: DataService) -> None:
                 "Row Hash (SHA-256)": st.column_config.TextColumn("Row Hash (SHA-256)", width="small"),
                 "Timestamp": st.column_config.TextColumn("Timestamp", width="small"),
             },
+        )
+
+    # ---------------------------------------------------------
+    # 7. Downloadable Structured Anomaly Dossier (JSON & CSV Export)
+    # ---------------------------------------------------------
+    st.markdown("---")
+    st.markdown("""
+    <div style="margin-bottom: 12px;">
+        <h3 style="margin: 0; color: #0F172A; font-size: 18px; font-weight: 700;">
+            📥 Downloadable Structured Anomaly Report
+        </h3>
+        <p style="margin: 2px 0 0 0; color: #64748B; font-size: 13px;">
+            Export standardized detection dossier for compliance records, law enforcement coordination, or internal analytics (JSON / CSV).
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Determine latest review status for selected case
+    latest_review_status = "PENDING_NODAL_REVIEW"
+    if recent_decisions:
+        for d in recent_decisions:
+            if d.get("case_id") == selected_case_id:
+                latest_review_status = str(d.get("decision_type", "REVIEWED"))
+                break
+
+    # Build structured anomaly record
+    report_dict = {
+        "detection_id": str(case_data.get("case_id", selected_case_id)),
+        "detected_object": str(case_data.get("target_token", "")),
+        "confidence_score": float(round(score_val, 4)),
+        "risk_score": float(round(score_val, 4)),
+        "risk_band": str(band_val),
+        "transaction_references": [
+            str(lt.get("token", ""))[:16] + "..." for lt in linked_tokens[:5]
+        ] if linked_tokens else [f"TXN-REF-{selected_case_id}"],
+        "graph_related_evidence": {
+            "pass_through_velocity_vp": float(feats.get("v_p", 0.0)),
+            "dispersal_entropy_hout": float(feats.get("h_out", 0.0)),
+            "dormancy_surge_zd": float(feats.get("z_dormancy", 0.0)),
+            "merchant_stability_mlocal": float(feats.get("m_local", 0.0)),
+            "participating_banks_coverage": f"{part_banks} of {tot_banks}",
+        },
+        "detection_timestamp": str(case_data.get("created_at", "2026-11-24T00:00:00Z")),
+        "review_status": latest_review_status,
+        "explanation": (
+            f"Case {selected_case_id} scored in {band_val} band (p={score_val:.4f}). "
+            f"Dormancy spike Z={feats.get('z_dormancy', 0):.1f}σ, "
+            f"Pass-through velocity V_p={feats.get('v_p', 0):.4f}, "
+            f"Merchant stability M_local={feats.get('m_local', 0):.4f}."
+        ),
+        "disclaimer": (
+            "Advisory risk determination only. Generated from synthetic prototype data. "
+            "Human nodal officer review required under RBI Annex III safeguards."
+        ),
+    }
+
+    report_json_str = json.dumps(report_dict, indent=2, ensure_ascii=False)
+
+    # Flatten for CSV export
+    report_csv_df = pd.DataFrame([{
+        "detection_id": report_dict["detection_id"],
+        "detected_object": report_dict["detected_object"],
+        "confidence_score": report_dict["confidence_score"],
+        "risk_score": report_dict["risk_score"],
+        "risk_band": report_dict["risk_band"],
+        "transaction_references": "; ".join(report_dict["transaction_references"]),
+        "velocity_vp": report_dict["graph_related_evidence"]["pass_through_velocity_vp"],
+        "entropy_hout": report_dict["graph_related_evidence"]["dispersal_entropy_hout"],
+        "dormancy_zd": report_dict["graph_related_evidence"]["dormancy_surge_zd"],
+        "merchant_mlocal": report_dict["graph_related_evidence"]["merchant_stability_mlocal"],
+        "detection_timestamp": report_dict["detection_timestamp"],
+        "review_status": report_dict["review_status"],
+        "explanation": report_dict["explanation"],
+    }])
+    report_csv_str = report_csv_df.to_csv(index=False)
+
+    c_dl1, c_dl2 = st.columns(2)
+    with c_dl1:
+        st.download_button(
+            label="📥 Download Anomaly Dossier (JSON)",
+            data=report_json_str,
+            file_name=f"anomaly_dossier_{selected_case_id}.json",
+            mime="application/json",
+            key="view2_download_json_dossier",
+            help="Download structured JSON report containing detection ID, graph evidence, risk scores, and review status.",
+        )
+    with c_dl2:
+        st.download_button(
+            label="📊 Download Anomaly Report (CSV)",
+            data=report_csv_str,
+            file_name=f"anomaly_report_{selected_case_id}.csv",
+            mime="text/csv",
+            key="view2_download_csv_report",
+            help="Download flat tabular CSV report suitable for spreadsheet analysis and audit archives.",
         )

@@ -10,6 +10,14 @@ Implements:
    - 2-hop structural aggregation (upstream/downstream distinct tokens & volumes).
 5. Linked-token ego subgraph extraction with node capping for War-Room UI inspection.
 6. DB replay and high-throughput streaming ingestion.
+
+Algorithmic Time & Space Complexity:
+-------------------------------------
+- Edge Ingestion: O(log K) per edge (O(1) graph insertion + O(log K) min-heap push, where K is active window edges).
+- Sliding Window Eviction: O(M log K) where M is the number of expired edges evicted at time t.
+- Node Feature Computation: O(deg(u) + sum_{v in N(u)} deg(v)), strictly linear in the 2-hop neighborhood size.
+- Ego Subgraph Extraction: O(|V_sub| + |E_sub|) via bounded breadth-first search capped at max_nodes.
+- Space Complexity: O(|V| + |E_t|) where E_t is the set of edges active within the rolling window (typically 24h).
 """
 
 from __future__ import annotations
@@ -146,46 +154,72 @@ class TemporalGraphEngine:
         """Ingest a pseudonymous transaction edge into the active sliding multigraph.
 
         Enforces:
+        - Input validation: rejects missing accounts, empty tokens, non-numeric or NaN amounts.
         - Statutory threshold filter: amount >= rbi_threshold_inr (INR 1,000).
         - Idempotency: duplicate edge_ids are ignored.
         - Temporal ordering: edges older than the current sliding window cutoff are rejected.
         - Automatic window advancement if event_ts > current_window_end.
 
         Returns:
-            True if edge was ingested, False if filtered out or duplicate.
+            True if edge was ingested, False if filtered out, invalid, or duplicate.
         """
         if isinstance(edge, GraphEdge):
-            edge_id = edge.edge_id
-            src = edge.src_token
-            dst = edge.dst_token
-            log_amt = edge.log_amount
-            amt_inr = edge.amount_inr
-            delta_t = edge.delta_t_sec
-            channel = edge.channel_id
-            bank_id = edge.source_bank_id
-            epoch_id = edge.epoch_id
-            event_ts, event_unix = edge.event_ts, edge.event_unix
-        else:
-            edge_id = str(edge["edge_id"])
-            src = str(edge["src_token"])
-            dst = str(edge["dst_token"])
+            edge_id = str(edge.edge_id)
+            src = str(edge.src_token).strip()
+            dst = str(edge.dst_token).strip()
+            log_amt = float(edge.log_amount)
+            amt_inr = float(edge.amount_inr)
+            delta_t = float(edge.delta_t_sec)
+            channel = str(edge.channel_id)
+            bank_id = str(edge.source_bank_id)
+            epoch_id = str(edge.epoch_id)
+            event_ts, event_unix = str(edge.event_ts), float(edge.event_unix)
+        elif isinstance(edge, dict):
+            # Validate required dictionary keys
+            if not all(k in edge for k in ("edge_id", "src_token", "dst_token", "event_ts")):
+                return False
 
-            # Compute / reconcile amount_inr and log_amount
-            if "log_amount" in edge and "amount_inr" not in edge:
-                log_amt = float(edge["log_amount"])
-                amt_inr = round(max(0.0, math.exp(log_amt) - 1.0), 2)
-            elif "amount_inr" in edge and "log_amount" not in edge:
-                amt_inr = float(edge["amount_inr"])
-                log_amt = round(math.log(1.0 + max(0.0, amt_inr)), 4)
-            else:
-                log_amt = float(edge.get("log_amount", 0.0))
-                amt_inr = float(edge.get("amount_inr", 0.0))
+            edge_id = str(edge["edge_id"]).strip()
+            src = str(edge["src_token"]).strip()
+            dst = str(edge["dst_token"]).strip()
 
-            delta_t = float(edge.get("delta_t_sec", 0.0))
+            # Reject empty account references or self-loops
+            if not edge_id or not src or not dst or src == dst:
+                return False
+
+            # Compute / reconcile amount_inr and log_amount safely
+            try:
+                if "log_amount" in edge and "amount_inr" not in edge:
+                    log_amt = float(edge["log_amount"])
+                    amt_inr = round(max(0.0, math.exp(log_amt) - 1.0), 2)
+                elif "amount_inr" in edge and "log_amount" not in edge:
+                    amt_inr = float(edge["amount_inr"])
+                    log_amt = round(math.log(1.0 + max(0.0, amt_inr)), 4)
+                else:
+                    log_amt = float(edge.get("log_amount", 0.0))
+                    amt_inr = float(edge.get("amount_inr", 0.0))
+            except (ValueError, TypeError, OverflowError):
+                return False
+
+            try:
+                delta_t = float(edge.get("delta_t_sec", 0.0))
+            except (ValueError, TypeError):
+                delta_t = 0.0
+
             channel = str(edge.get("channel_id", "UPI"))
             bank_id = str(edge.get("source_bank_id", "UNKNOWN"))
             epoch_id = str(edge.get("epoch_id", "EPOCH-DEFAULT"))
-            event_ts, event_unix = self.parse_timestamp(edge["event_ts"])
+
+            try:
+                event_ts, event_unix = self.parse_timestamp(edge["event_ts"])
+            except (ValueError, TypeError):
+                return False
+        else:
+            return False
+
+        # Reject NaN, Inf, or negative amounts
+        if math.isnan(amt_inr) or math.isinf(amt_inr) or math.isnan(log_amt) or math.isinf(log_amt):
+            return False
 
         # 1. Statutory Threshold Filter (ADR-010)
         # Transactions under the statutory threshold (default: INR 1,000) are excluded from the central graph

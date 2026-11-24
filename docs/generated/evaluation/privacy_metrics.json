@@ -1,6 +1,6 @@
 {
   "evaluation_pillar": "Pillar 3: Privacy & Security Boundaries",
-  "evaluated_at": "2026-11-24T04:25:53.442720+00:00",
+  "evaluated_at": "2026-11-24T12:05:05.268381+00:00",
   "linkability_vs_overlap": {
     "evaluated_accounts": 50,
     "overlap_configurations": {
@@ -38,10 +38,10 @@
   "revocation_latency": {
     "n_trials": 100,
     "revocation_latency_ms": {
-      "mean": 0.485,
-      "p50": 0.473,
-      "p95": 0.561,
-      "p99": 0.744
+      "mean": 0.503,
+      "p50": 0.493,
+      "p95": 0.576,
+      "p99": 0.718
     },
     "immediate_cutoff_enforcement_pct": 100.0,
     "statutory_compliance": "PASS: Emergency key revocation propagates in sub-millisecond time (<5ms)."
