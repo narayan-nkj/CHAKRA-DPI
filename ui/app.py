@@ -1,13 +1,15 @@
 """CHAKRA-DPI Nodal Officer War-Room Dashboard (Streamlit).
 
 Main entrypoint and navigation shell:
-1. Persistent top banner on EVERY page: "ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions."
-2. Sidebar system telemetry: run_id, model_version, feature_version, feed freshness, and operating mode switch.
+1. Persistent top banner on EVERY page:
+   "ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions."
+   with prototype tag: "Synthetic data prototype / not an official system".
+2. Institutional sidebar: run telemetry, feed status, operating mode switch, and statutory reference.
 3. Multi-page router:
-   - View 1: Scenario & Privacy Boundary Inspector (Active)
-   - View 2: Nodal Officer War-Room Desk (Preview)
-   - View 3: Vernacular Notice & RBI SLA Desk (Preview)
-   - View 4: Evaluation & Governance Laboratory (Preview)
+   - View 1: 🛡️ Scenario & Privacy Boundary Inspector
+   - View 2: ⚖️ Nodal Officer War-Room Desk
+   - View 3: 📜 Vernacular Notice & RBI SLA Desk
+   - View 4: 🧪 Evaluation & Governance Laboratory
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ if _repo_root not in sys.path:
 import streamlit as st
 
 from ui.data_service import DataService
+from ui.styles import THEME_CSS
 from ui.views.view1_privacy import render_view1
 from ui.views.view2_war_room import render_view2
 from ui.views.view3_notices import render_view3
@@ -43,77 +46,21 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Custom styling for high projector visibility and crisp enterprise UI
-st.markdown("""
-<style>
-    /* Global styling */
-    .stApp {
-        background-color: #FFFFFF;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    
-    /* Persistent top banner styling */
-    .persistent-advisory-banner {
-        background-color: #FEF3C7;
-        border: 2px solid #F59E0B;
-        border-radius: 8px;
-        padding: 12px 18px;
-        margin-bottom: 24px;
-        text-align: center;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    }
-    .persistent-advisory-banner-text {
-        color: #92400E;
-        font-weight: 800;
-        font-size: 15px;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
-    }
-
-    /* Metric cards styling */
-    div[data-testid="stMetric"] {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 12px 16px;
-    }
-    div[data-testid="stMetricLabel"] {
-        color: #64748B;
-        font-weight: 600;
-        font-size: 13px;
-    }
-    div[data-testid="stMetricValue"] {
-        color: #0F172A;
-        font-weight: 800;
-    }
-
-    /* Sidebar headers */
-    .sidebar-header {
-        font-size: 20px;
-        font-weight: 800;
-        color: #0F172A;
-        letter-spacing: -0.5px;
-        margin-bottom: 2px;
-    }
-    .sidebar-sub {
-        font-size: 12px;
-        color: #64748B;
-        font-weight: 600;
-        text-transform: uppercase;
-        margin-bottom: 20px;
-    }
-</style>
-""", unsafe_allow_html=True)
+# Inject single unified institutional stylesheet
+st.markdown(THEME_CSS, unsafe_allow_html=True)
 
 
 # -----------------------------------------------------------------------------
 # 2. Persistent Top Advisory Banner (Mandatory on EVERY page)
 # -----------------------------------------------------------------------------
 st.markdown("""
-<div class="persistent-advisory-banner">
-    <span class="persistent-advisory-banner-text">
+<div class="chakra-advisory-banner">
+    <div class="chakra-advisory-banner-text">
         ⚠️ ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.
-    </span>
+    </div>
+    <div class="chakra-prototype-tag">
+        Synthetic data prototype / not an official system
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -122,15 +69,19 @@ st.markdown("""
 # 3. Sidebar Router & Telemetry Controls
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown('<div class="sidebar-header">🛡️ CHAKRA-DPI</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sidebar-sub">Nodal Officer War-Room & Governance Desk</div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div class="sidebar-brand-box">
+        <div class="sidebar-title">🛡️ CHAKRA-DPI</div>
+        <div class="sidebar-subtitle">Cross-Bank Fraud Risk Telemetry & Governance Desk</div>
+    </div>
+    """, unsafe_allow_html=True)
 
     # Operating Mode Toggle: Standalone vs FastAPI
     mode_selection = st.radio(
         "Operating Architecture:",
         options=["Standalone (Direct SQLite)", "FastAPI Central Service"],
         index=0,
-        help="Standalone runs locally on laptop with zero external dependencies. FastAPI connects to http://localhost:8000.",
+        help="Standalone runs locally with zero external dependencies. FastAPI connects to http://localhost:8000.",
     )
     ui_mode = "STANDALONE" if "Standalone" in mode_selection else "API"
 
@@ -139,7 +90,7 @@ with st.sidebar:
     sys_info = data_service.get_system_info()
 
     st.markdown("---")
-    st.markdown("### 🧭 War-Room Views")
+    st.markdown("### 🧭 Operating Consoles")
     active_view = st.radio(
         "Select Operating Console:",
         options=[
@@ -154,14 +105,14 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### ⚙️ System Telemetry")
     st.markdown(f"""
-    <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; font-size: 12px;">
-        <div style="margin-bottom: 6px;"><b>Run ID:</b> <code>{sys_info.run_id}</code></div>
-        <div style="margin-bottom: 6px;"><b>Model Version:</b> <code>{sys_info.model_version.split()[0]}</code></div>
-        <div style="margin-bottom: 6px;"><b>Feature Engine:</b> <code>{sys_info.feature_version}</code></div>
-        <div style="margin-bottom: 6px;"><b>Feed Status:</b> {sys_info.feed_freshness}</div>
-        <div style="margin-bottom: 6px;"><b>Central Graph:</b> {sys_info.total_edges_central:,} edges</div>
-        <div style="margin-bottom: 6px;"><b>Bank Network:</b> {len(sys_info.participating_banks)}/{len(sys_info.participating_banks) + len(sys_info.unjoined_banks)} participating</div>
-        {"<div><span style='color: #B45309; font-weight: 700;'>🔑 Demo keys: deterministic, not for production</span></div>" if sys_info.deterministic_demo_keys else ""}
+    <div class="sidebar-telemetry-box">
+        <div style="margin-bottom: 5px;"><b>Run ID:</b> <code>{sys_info.run_id}</code></div>
+        <div style="margin-bottom: 5px;"><b>Model Version:</b> <code>{sys_info.model_version.split()[0]}</code></div>
+        <div style="margin-bottom: 5px;"><b>Feature Engine:</b> <code>{sys_info.feature_version}</code></div>
+        <div style="margin-bottom: 5px;"><b>Feed Status:</b> {sys_info.feed_freshness}</div>
+        <div style="margin-bottom: 5px;"><b>Central Graph:</b> {sys_info.total_edges_central:,} edges</div>
+        <div style="margin-bottom: 5px;"><b>Network Coverage:</b> {len(sys_info.participating_banks)}/{len(sys_info.participating_banks) + len(sys_info.unjoined_banks)} banks participating</div>
+        {"<div style='margin-top: 6px;'><span style='color: #B45309; font-weight: 700;'>🔑 Demo keys: deterministic, not for production</span></div>" if sys_info.deterministic_demo_keys else ""}
     </div>
     """, unsafe_allow_html=True)
 
