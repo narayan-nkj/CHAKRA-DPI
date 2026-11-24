@@ -71,3 +71,4 @@ docs/generated/*.html
 .vscode/
 *.swp
 *.zip
+docs/chakra_dpi_detailed_execution_guide.md
