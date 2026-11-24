@@ -217,9 +217,11 @@ def test_ui_view2_downloadable_dossier_buttons():
     assert not at.exception
 
     # Locate download buttons
-    download_keys = [btn.key for btn in at.download_button]
-    assert "view2_download_json_dossier" in download_keys
-    assert "view2_download_csv_report" in download_keys
+    download_labels = [
+        e.proto.label for e in at if hasattr(e, "proto") and hasattr(e.proto, "url")
+    ]
+    assert any("JSON" in label for label in download_labels)
+    assert any("CSV" in label for label in download_labels)
 
 
 def test_ui_proportionality_calculator_known_inputs_outputs():

@@ -1,6 +1,6 @@
 {
   "evaluation_pillar": "Pillar 2: Proportionality, Fairness & Hard Negatives",
-  "evaluated_at": "2026-11-24T04:25:52.958999+00:00",
+  "evaluated_at": "2026-11-24T11:56:44.405667+00:00",
   "model_version": "1.0.0",
   "subgroup_false_alert_analysis": {
     "durga_puja_merchants": {

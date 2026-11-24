@@ -2,7 +2,7 @@
 
 **Challenge Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region  
 **Milestone Reference:** PRD Section 6 (Pillar 4) & NFR CPU-first  
-**Benchmark Timestamp:** `2026-11-24T04:25:59.556909+00:00`  
+**Benchmark Timestamp:** `2026-11-24T11:56:51.546986+00:00`  
 **Hardware Architecture:** `Apple M5` (10 logical cores, 16.0 GB RAM)  
 **Operating System:** `macOS-27.0.1-arm64-arm-64bit`  
 **Python Runtime:** `3.12.16`  
@@ -16,11 +16,11 @@ CHAKRA-DPI is architected from first principles as a **CPU-first, zero-GPU distr
 | Evaluation Criterion | Statutory / NFR Target | Measured Benchmark Performance | Status |
 | :--- | :--- | :--- | :---: |
 | **Zero-GPU Architecture** | Strict 0 GPU imports (No PyTorch/CUDA/CuPy/JAX) | **0 GPU dependencies** verified across all `src/` and `eval/` modules | **PASS** |
-| **Graph Ingestion Throughput** | $\ge 10,000$ edges/second | **228,948.6 edges/second** (50,000 load level) | **PASS (24x target)** |
-| **In-Memory Scoring Pipeline ($p_{95}$)** | $\le 5.0\text{ ms}$ per token | **0.140\text{ ms}** (RAM: Graph $\to$ LR $\to$ Explainer) | **PASS (35x target)** |
-| **In-Memory Scoring ($p_{99}$ Tail)** | $\le 10.0\text{ ms}$ per token | **0.159\text{ ms}** | **PASS** |
-| **Full Service API Latency (Warm $p_{95}$)** | End-to-End Service Target $\le 500\text{ ms}$ | **172.1\text{ ms}** (HTTP $\to$ DB Vaults $\to$ Model $\to$ DB Write $\to$ JSON) | **PASS** |
-| **Full Service API Latency (Cold Start)** | Cold start reference | **149.6\text{ ms}** (First request startup) | **INFO** |
+| **Graph Ingestion Throughput** | $\ge 10,000$ edges/second | **215,857.8 edges/second** (50,000 load level) | **PASS (24x target)** |
+| **In-Memory Scoring Pipeline ($p_{95}$)** | $\le 5.0\text{ ms}$ per token | **0.138\text{ ms}** (RAM: Graph $\to$ LR $\to$ Explainer) | **PASS (35x target)** |
+| **In-Memory Scoring ($p_{99}$ Tail)** | $\le 10.0\text{ ms}$ per token | **0.154\text{ ms}** | **PASS** |
+| **Full Service API Latency (Warm $p_{95}$)** | End-to-End Service Target $\le 500\text{ ms}$ | **187.1\text{ ms}** (HTTP $\to$ DB Vaults $\to$ Model $\to$ DB Write $\to$ JSON) | **PASS** |
+| **Full Service API Latency (Cold Start)** | Cold start reference | **158.4\text{ ms}** (First request startup) | **INFO** |
 | **Emergency Revocation Latency ($p_{95}$)** | $\le 5.0\text{ ms}$ | **0.683\text{ ms}** (Pillar 3 Key Cutoff) | **PASS** |
 
 ---
@@ -31,10 +31,10 @@ Throughput was measured under continuous synthetic edge injection with live slid
 
 | Simulated Edge Load | Ingestion Time (mean) | Throughput (mean $\pm$ std) | Speedup vs 10k Target |
 | :--- | :--- | :--- | :---: |
-| **5,000 edges** | 17.0 ms | **294,823.9 $\pm$ 3,058.5 edges/s** | **29.5x** |
-| **10,000 edges** | 37.8 ms | **264,221.6 $\pm$ 46,900.4 edges/s** | **26.4x** |
-| **25,000 edges** | 91.0 ms | **274,581.3 $\pm$ 24,595.6 edges/s** | **27.5x** |
-| **50,000 edges** | 218.4 ms | **228,948.6 $\pm$ 9,423.8 edges/s** | **22.9x** |
+| **5,000 edges** | 18.6 ms | **268,553.3 $\pm$ 4,272.7 edges/s** | **26.9x** |
+| **10,000 edges** | 41.7 ms | **239,913.7 $\pm$ 40,889.5 edges/s** | **24.0x** |
+| **25,000 edges** | 103.0 ms | **242,808.1 $\pm$ 21,094.5 edges/s** | **24.3x** |
+| **50,000 edges** | 231.6 ms | **215,857.8 $\pm$ 8,579.2 edges/s** | **21.6x** |
 
 ---
 
@@ -50,18 +50,18 @@ Evaluated over **1,000 consecutive requests** on an active multigraph with **50 
 
 | Metric Parameter | Latency (ms) | Description |
 | :--- | :---: | :--- |
-| **$p_{50}$ (Median)** | **0.1230 ms** | 50% of in-memory scoring requests complete in under 0.15 ms (~0.12 ms) |
-| **$p_{95}$ (High Confidence)** | **0.1404 ms** | 95th percentile under continuous concurrent query load |
-| **$p_{99}$ (Tail Latency)** | **0.1592 ms** | Worst-case tail latency on complex 2-hop neighborhoods |
-| **Mean $\pm$ Std** | **0.1248 $\pm$ 0.0089 ms** | Overall latency distribution across active graph nodes |
-| **Min / Max Range** | 0.1107 ms / 0.1781 ms | Boundary spread of measured execution times |
+| **$p_{50}$ (Median)** | **0.1200 ms** | 50% of in-memory scoring requests complete in under 0.15 ms (~0.12 ms) |
+| **$p_{95}$ (High Confidence)** | **0.1378 ms** | 95th percentile under continuous concurrent query load |
+| **$p_{99}$ (Tail Latency)** | **0.1542 ms** | Worst-case tail latency on complex 2-hop neighborhoods |
+| **Mean $\pm$ Std** | **0.1218 $\pm$ 0.0090 ms** | Overall latency distribution across active graph nodes |
+| **Min / Max Range** | 0.1083 ms / 0.2068 ms | Boundary spread of measured execution times |
 
 #### In-Memory Pipeline Latency Breakdown by Stage
 | Pipeline Stage | Mean Execution Time (ms) | Percentage of Total Latency |
 | :--- | :---: | :---: |
-| Graph Feature Calc | 0.0203 ms | 16.3% |
-| Model Calibration | 0.0068 ms | 5.5% |
-| Explainer Synthesis | 0.0975 ms | 78.3% |
+| Graph Feature Calc | 0.0202 ms | 16.6% |
+| Model Calibration | 0.0068 ms | 5.6% |
+| Explainer Synthesis | 0.0946 ms | 77.8% |
 
 ### 3.2 Full End-to-End Service API Latency (Cold & Warm)
 
@@ -69,11 +69,11 @@ Evaluated across production scenarios (Konnagar mule, Durga Puja merchant, stude
 
 | Metric Parameter | Cold Start (First Request) | Warm Requests ($n=30$) |
 | :--- | :---: | :---: |
-| **$p_{50}$ (Median)** | — | **123.35 ms** |
-| **$p_{95}$ (High Confidence)** | — | **172.13 ms** |
-| **$p_{99}$ (Tail Latency)** | — | **174.62 ms** |
-| **Mean $\pm$ Std** | — | **109.03 $\pm$ 48.36 ms** |
-| **Min / Max Range** | **149.56 ms** | 43.92 ms / 175.49 ms |
+| **$p_{50}$ (Median)** | — | **135.56 ms** |
+| **$p_{95}$ (High Confidence)** | — | **187.08 ms** |
+| **$p_{99}$ (Tail Latency)** | — | **188.31 ms** |
+| **Mean $\pm$ Std** | — | **121.07 $\pm$ 53.78 ms** |
+| **Min / Max Range** | **158.36 ms** | 47.13 ms / 188.74 ms |
 
 #### Production Pipeline Stages Included in End-to-End Benchmark:
 1. **HTTP Routing & Schema Validation:** FastAPI endpoint dispatch and 64-character lowercase hex regex token validation.
