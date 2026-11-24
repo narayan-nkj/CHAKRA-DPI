@@ -182,7 +182,13 @@ def test_ui_view2_feature_contributions_sign_fidelity():
     view_router.set_value("2. ⚖️ Nodal Officer War-Room Desk").run()
     assert not at.exception
 
-    # Default case in active database is SYN-0004 (m_local = 0.1534, contribution = +0.1115, raises risk)
+    # Select case SYN-0004 (m_local = 0.1534, contribution = +0.1115, raises risk)
+    case_selector = at.selectbox(key="war_room_case_selector")
+    assert case_selector is not None
+    if "SYN-0004" in case_selector.options:
+        case_selector.select("SYN-0004").run()
+    assert not at.exception
+
     metrics_04 = {m.label: m.delta for m in at.metric}
     assert "Merchant Stability (M_local)" in metrics_04
     assert "Raises risk" in metrics_04["Merchant Stability (M_local)"]
@@ -198,6 +204,22 @@ def test_ui_view2_feature_contributions_sign_fidelity():
     assert "Merchant Stability (M_local)" in metrics_03
     assert "Protective" in metrics_03["Merchant Stability (M_local)"]
     assert "-" in metrics_03["Merchant Stability (M_local)"]
+
+
+def test_ui_view2_downloadable_dossier_buttons():
+    """Verify that View 2 renders structured anomaly dossier download buttons for JSON and CSV."""
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+
+    # Navigate to View 2
+    view_router = at.sidebar.radio[1]
+    view_router.set_value("2. ⚖️ Nodal Officer War-Room Desk").run()
+    assert not at.exception
+
+    # Locate download buttons
+    download_keys = [btn.key for btn in at.download_button]
+    assert "view2_download_json_dossier" in download_keys
+    assert "view2_download_csv_report" in download_keys
 
 
 def test_ui_proportionality_calculator_known_inputs_outputs():
