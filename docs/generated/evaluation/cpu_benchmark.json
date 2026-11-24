@@ -1,5 +1,5 @@
 {
-  "benchmark_timestamp": "2026-11-23T08:30:57.601756+00:00",
+  "benchmark_timestamp": "2026-11-24T04:25:59.556786+00:00",
   "machine_spec": {
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "system": "Darwin",
@@ -11,37 +11,37 @@
   },
   "gpu_free_verified": true,
   "throughput_edges_per_sec": {
-    "5000": 288391.9,
-    "10000": 257835.6,
-    "25000": 270342.5,
-    "50000": 225600.6
+    "5000": 294823.9,
+    "10000": 264221.6,
+    "25000": 274581.3,
+    "50000": 228948.6
   },
   "in_memory_scoring_latency_ms": {
     "n_requests": 1000,
     "warm_up_runs_excluded": 50,
-    "p50_latency_ms": 0.1197,
-    "p95_latency_ms": 0.1438,
-    "p99_latency_ms": 0.156,
-    "mean_latency_ms": 0.1217,
-    "std_latency_ms": 0.0097,
-    "min_latency_ms": 0.1071,
-    "max_latency_ms": 0.1856,
+    "p50_latency_ms": 0.123,
+    "p95_latency_ms": 0.1404,
+    "p99_latency_ms": 0.1592,
+    "mean_latency_ms": 0.1248,
+    "std_latency_ms": 0.0089,
+    "min_latency_ms": 0.1107,
+    "max_latency_ms": 0.1781,
     "stage_breakdowns_mean_ms": {
-      "graph_feature_calc_ms": 0.0208,
-      "model_calibration_ms": 0.0069,
-      "explainer_synthesis_ms": 0.0939
+      "graph_feature_calc_ms": 0.0203,
+      "model_calibration_ms": 0.0068,
+      "explainer_synthesis_ms": 0.0975
     }
   },
   "service_api_latency_ms": {
     "n_warm_requests": 30,
-    "cold_latency_ms": 160.56,
-    "warm_p50_latency_ms": 152.06,
-    "warm_p95_latency_ms": 171.62,
-    "warm_p99_latency_ms": 181.28,
-    "warm_mean_latency_ms": 148.98,
-    "warm_std_latency_ms": 16.34,
-    "warm_min_latency_ms": 123.91,
-    "warm_max_latency_ms": 184.68,
+    "cold_latency_ms": 149.56,
+    "warm_p50_latency_ms": 123.35,
+    "warm_p95_latency_ms": 172.13,
+    "warm_p99_latency_ms": 174.62,
+    "warm_mean_latency_ms": 109.03,
+    "warm_std_latency_ms": 48.36,
+    "warm_min_latency_ms": 43.92,
+    "warm_max_latency_ms": 175.49,
     "pipeline_stages_included": [
       "HTTP Request Parsing & Schema Validation",
       "Bank-Local Vault SQLite Queries (Z_dormancy, M_local)",
@@ -54,18 +54,18 @@
     ]
   },
   "query_latency_ms": {
-    "p50": 0.1197,
-    "p95": 0.1438,
-    "p99": 0.156,
-    "mean": 0.1217,
-    "std": 0.0097
+    "p50": 0.123,
+    "p95": 0.1404,
+    "p99": 0.1592,
+    "mean": 0.1248,
+    "std": 0.0089
   },
   "scoring_latency_ms": {
-    "p50": 0.1197,
-    "p95": 0.1438,
-    "p99": 0.156,
-    "mean": 0.1217,
-    "std": 0.0097
+    "p50": 0.123,
+    "p95": 0.1404,
+    "p99": 0.1592,
+    "mean": 0.1248,
+    "std": 0.0089
   },
   "revocation_latency_ms": {
     "p50": 0.524,
