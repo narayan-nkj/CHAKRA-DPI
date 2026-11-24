@@ -252,11 +252,12 @@ All numbers below cite exact figures from published reports in `docs/generated/`
 In adherence to scientific integrity and open documentation:
 
 1. **Synthetic Data Prototype:** All training, evaluation, and scenario demonstrations execute on synthetic data generated via an AMLSim-inspired engine. Real-world commercial banking environments feature complex remittance patterns, seasonal quirks, and cross-border payment structures not captured here.
-2. **Extreme $Z_{\text{dormancy}}$ Dependence:**
+2. **Extreme $Z_{\text{dormancy}}$ Dependence & $V_p$ Zero Weight:**
    * In this version, $Z_{\text{dormancy}}$ is an unbounded linear z-score. On synthetic retail and student accounts with small 90-day volume variances ($\sigma = ₹94.74$ to $₹636.07$), sudden ₹5,00,000 layerings or ₹70,926 tuition remittances generate four-digit z-scores ($>1500\sigma$).
    * As proven in [zdormancy_clipping_analysis.md](docs/generated/zdormancy_clipping_analysis.md), **clipping $Z_{\text{dormancy}}$ to $[-10, 10]$ drops mule detection recall on the test split from 10.26% to 0.0%**, because the trained model's positive risk determination depends almost entirely on extreme dormancy spikes.
+   * **$V_p$ Zero Weight finding:** The baseline logistic regression assigns weight 0.0 to $V_p$ (pass-through velocity; $w_{v_p} = 0.0000$ vs $w_{z_{\text{dormancy}}} = 0.4753$), so on this synthetic data detection is driven mainly by $Z_{\text{dormancy}}$; the dashboard still displays $V_p$ as an explanatory graph feature for officers (e.g. $V_p = 0.7635$ on Case `SYN-0042`), but it does not change the score in this model version (see [vp_weight_analysis.md](docs/generated/vp_weight_analysis.md)).
    * **Scores on this synthetic dataset must not be read as evidence of real-world operational performance.**
-   * Recommended future work: implement a non-linear log-compressed volume ratio $Z_{\log}$ with model retraining, recalibration, and re-evaluation.
+   * Recommended future work: log-compressed dormancy $Z_{\log}$, an interaction term ($V_p \times Z_{\log}$), account-age features, or a two-stage design with model retraining, recalibration, and re-evaluation. **None of it was validated.**
 3. **Student Pass-Through Temporal Shock:** Rapid parental fee remittances ($<180\text{s}$ holding time) mimic exit mule velocity ($V_p$). While standard evaluation horizons score students safely ($p = 0.0785$), scoring at the exact millisecond of deposit creates a false-priority risk. Beneficiary nodal whitelisting (`nodal_whitelisted`) would reduce this risk, but requires empirical validation on real university account data.
 4. **Mock HSM / Non-Certified Cryptography:** The cryptographic key management service is a Python software simulation (`hsm_mock.py`). It is **not** a hardware-certified FIPS 140-2/3 HSM. In production, physical tamper-resistant hardware security modules are mandatory.
 5. **Residual Linkability & Pseudonymity:** Tokens are pseudonymous within an active epoch. While forward secrecy prevents cross-epoch deanonymization post-expiration, high-degree graph nodes within an epoch remain vulnerable to traffic analysis and topological fingerprinting.
@@ -284,5 +285,6 @@ CHAKRA-DPI is developed as an academic and technological contribution to public 
 * **End-to-End System Integration Report:** [docs/generated/e2e_report.md](docs/generated/e2e_report.md)
 * **CPU Latency & Throughput Benchmark Report:** [docs/generated/cpu_benchmark_report.md](docs/generated/cpu_benchmark_report.md)
 * **Z_dormancy Clipping Analysis:** [docs/generated/zdormancy_clipping_analysis.md](docs/generated/zdormancy_clipping_analysis.md)
+* **V_p Zero Weight Analysis:** [docs/generated/vp_weight_analysis.md](docs/generated/vp_weight_analysis.md)
 * **Data Dictionary:** [docs/data_dictionary.md](docs/data_dictionary.md)
 * **User Interface Guide:** [docs/ui_guide.md](docs/ui_guide.md)

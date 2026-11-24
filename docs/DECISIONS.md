@@ -408,6 +408,27 @@
 
 ---
 
+### ADR-016: Pass-Through Velocity (V_p) Zero Weight and Feature Masking by Dormancy
+* **Status:** ACCEPTED (FINDING DISCLOSED)
+* **Context & Conflict:**
+  * In `data/models/baseline_lr.json`, the trained regularized logistic regression assigns weight $w_{v_p} = 0.0000$ exactly, while $w_{h_{\text{out}}} = 0.0116$, $w_{m_{\text{local}}} = -0.0489$, $w_{z_{\text{dormancy}}} = 0.4753$, and $b = -2.5191$.
+  * An investigation documented in `docs/generated/vp_weight_analysis.md` revealed that $V_p$ is neither constant nor zero in the training split ($N = 4,461$, 101 non-zero values up to $0.7808$, $\mu = 0.0019$, $\sigma = 0.0257$).
+  * However, the flagship multi-hop fraud scenario (`konnagar_scam`) occurred on Day 7, placing its rapid forwarding hops ($V_p \in [0.7263, 0.7635]$, including SYN-0042 at $0.7635$) entirely in the validation split (`val.csv`).
+  * In the training split (`train.csv`), $88$ of $101$ mule rows have $V_p = 0.0$ and the remaining $13$ have mean $V_p = 0.0592$ (max $0.0791$), whereas innocent student tuition pass-throughs (`student_fee_passthrough`, label $= 0$) exhibit mean $V_p = 0.5611$ (max $0.7808$).
+  * The unconstrained optimizer therefore selected a negative weight ($w_{v_p} = -0.1000$ at $\alpha = 0.1$; up to $-0.7764$ at $\alpha = 0.001$) to discount students, which the domain constraint $w_{v_p} \ge 0.0$ clamped to the boundary $0.0000$.
+  * In addition, $Z_{\text{dormancy}}$ strongly correlates with mule labels in training ($r = 0.3089$), absorbing all positive variance. When fit without $Z_{\text{dormancy}}$, $V_p$ becomes active at $w_{v_p} = +0.2652$.
+* **Precedence Rule Applied:** Honest Scientific Disclosure (CLAUDE.md Section 2 / PRD Section 5).
+* **Decision & Resolution:**
+  * **The baseline logistic regression assigns weight 0.0 to V_p (pass-through velocity), so on this synthetic data detection is driven mainly by Z_dormancy; the dashboard still displays V_p as an explanatory graph feature for officers, but it does not change the score in this model version.**
+  * Decision: no change to model weights, training pipeline, or datasets in this version; the finding is fully disclosed in documentation and UI View 2.
+  * Recommended future work: cross-split multi-hop scenario balancing, log-compressed dormancy $Z_{\text{log}}$, an interaction term ($V_p \times Z_{\text{log}}$), account-age features, or a two-stage design (graph velocity stage followed by account baseline adjustment). **None of it was validated.**
+* **Impact Analysis:**
+  * Zero changes to model parameters, features, or configurations.
+  * UI View 2 adds an explanatory note next to $V_p$: `"Displayed for review; zero weight in this baseline model (see model card)"`.
+  * All 149 test assertions remain untouched and passing.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown

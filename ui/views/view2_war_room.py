@@ -155,6 +155,7 @@ def render_view2(data_service: DataService) -> None:
         vp_cont = float(contribs.get("v_p", 0.0))
         st.metric("Pass-Through Velocity (V_p)", f"{vp_val:.4f}", delta=f"{vp_cont:+.4f} risk" if vp_cont != 0 else "High Inflow Velocity")
         st.caption("`RC_HIGH_PASS_THROUGH_VELOCITY`")
+        st.caption("Displayed for review; zero weight in this baseline model (see model card)")
 
     with feat_cols[1]:
         zd_val = float(feats.get("z_dormancy", 1567.46))

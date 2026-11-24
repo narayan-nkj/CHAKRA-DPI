@@ -71,7 +71,10 @@ def render_view3(data_service: DataService) -> None:
     # 2. Case Selection & Dossier Context
     # -------------------------------------------------------------------------
     cases = data_service.get_advisory_cases()
-    case_ids = [c["case_id"] for c in cases]
+    if not cases:
+        case_ids = ["SYN-0042"]
+    else:
+        case_ids = [c["case_id"] for c in cases]
     default_idx = 0
     if "SYN-0042" in case_ids:
         default_idx = case_ids.index("SYN-0042")
