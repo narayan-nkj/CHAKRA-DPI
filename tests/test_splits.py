@@ -163,3 +163,15 @@ def test_zero_pii_in_splits():
         for tok in df["token"].head(20):
             assert len(tok) == 64
             assert all(c in "0123456789abcdefABCDEF" for c in tok)
+
+
+def test_splits_module_interface():
+    """Verify that src.risk_service.splits cleanly wires and exports the splitting interface."""
+    from src.risk_service.splits import DatasetBuilder, run_dataset_pipeline, create_chronological_splits
+    assert DatasetBuilder is not None
+    assert callable(run_dataset_pipeline)
+    assert callable(create_chronological_splits)
+    builder = DatasetBuilder(base_data_dir="data")
+    assert hasattr(builder, "chronological_split")
+    assert hasattr(builder, "save_splits")
+    assert hasattr(builder, "generate_splits_report")

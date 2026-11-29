@@ -17,7 +17,7 @@ CHAKRA-DPI addresses this through:
 1. **Zero-PII Pseudonymous Relaying:** Bank-local identities are converted inside bank firewalls into epoch-scoped HMAC-SHA-256 tokens. No customer names, account numbers, Aadhaar, phone numbers, or raw account balances cross the bank boundary into the central relay.
 2. **Temporal Graph Velocity Scoring ($V_p, H_{\text{out}}, Z_{\text{dormancy}}, M_{\text{local}}$):** Detects rapid pass-through dispersal hops across banking institutions in a sliding time window.
 3. **Local Merchant & Livelihood Safeguards ($M_{\text{local}}$):** Measures repeat customer stability and absence of rapid outward sweeps to actively suppress false positive alerts on legitimate commerce.
-4. **Surgical Disputed Lien Arithmetic:** Advises human officers to restrict only the specific disputed inflow (e.g., ₹2,500) while leaving the remaining balance (e.g., ₹85,000 of ₹87,500, or 97.14%) freely accessible for daily livelihood.
+4. **Surgical Disputed Lien Arithmetic:** Advises human officers to restrict only the specific disputed inflow (e.g., ₹2,500) while leaving the remaining balance (e.g., ₹85,000 of ₹87,500 (97.14 percent) unrestricted, ₹2,500 disputed (2.86 percent)) freely accessible for daily livelihood.
 5. **Vernacular Notices & Statutory Timeline Tracking:** Generates customer advisories in English, Bengali, and Hindi, and tracks the 60-day statutory resolution timeline ($t_0 \to 20\text{d} \to 30\text{d} \to 60\text{d}$) under an append-only, SHA-256 hash-chained compliance ledger.
 
 ---
@@ -76,7 +76,7 @@ flowchart TD
 ### 4.2 Local Setup
 ```bash
 # 1. Clone repository and navigate to root
-git clone https://github.com/SFIC-WB-3789/CHAKRA-DPI.git
+git clone https://github.com/narayan-nkj/CHAKRA-DPI.git
 cd CHAKRA-DPI
 
 # 2. Set up virtual environment and install dependencies
@@ -159,7 +159,7 @@ CHAKRA-DPI/
 │   ├── token_service/        # Mock HSM pseudonymization & PSI comparative benchmark
 │   ├── risk_service/         # Temporal graph engine, scoring model, API, and explainer
 │   └── compliance/           # Vernacular notice engine, SLA tracker, and audit ledger
-├── tests/                    # 149 automated pytest suites (unit, smoke, regression, e2e)
+├── tests/                    # 159 automated pytest suites (unit, smoke, regression, e2e)
 ├── ui/                       # Streamlit multi-page review console
 │   ├── app.py                # Dashboard entrypoint and navigation shell
 │   ├── data_service.py       # Decoupled presentation data access layer
@@ -177,7 +177,7 @@ CHAKRA-DPI/
 
 ### 6.1 Running Unit & Smoke Tests
 ```bash
-# Run the complete test suite (149 tests)
+# Run the complete test suite (159 tests)
 make test
 # Or manually:
 # pytest tests/ -v
@@ -234,16 +234,16 @@ All numbers below cite exact figures from published reports in `docs/generated/`
 
 ### 7.4 Pillar 4: CPU-First Throughput & Latency Benchmarks
 *From [cpu_benchmark_report.md](docs/generated/cpu_benchmark_report.md):*
-* **Graph Ingestion Throughput:** **`225,600.6 edges/second`** at 50,000 edge load level (**22.6x** the NFR target of $\ge 10,000$ edges/s).
+* **Graph Ingestion Throughput:** **`228,948.6 edges/second`** at 50,000 edge load level (**22.9x** the NFR target of $\ge 10,000$ edges/s).
 * **In-Memory Scoring Pipeline Latency (RAM only):**
   * $p_{50}$: **`0.123 ms`**
-  * $p_{95}$: **`0.144 ms`** (Target $\le 5.0\text{ ms}$, **35x faster**)
-  * $p_{99}$: **`0.156 ms`**
+  * $p_{95}$: **`0.140 ms`** (Target $\le 5.0\text{ ms}$, **35x faster**)
+  * $p_{99}$: **`0.159 ms`**
 * **Complete End-to-End Service API Latency (Full Stack):**
   * Measured across HTTP routing, SQLite vault queries for $Z_{\text{dormancy}}/M_{\text{local}}$, graph traversal across 19,819 edges, model inference, provenance calculation, and audit database logging:
-  * Warm $p_{50}$: **`147.2 ms`**
-  * Warm $p_{95}$: **`171.6 ms`** (Well within the $\le 500\text{ ms}$ service SLA)
-  * Cold Start: **`160.6 ms`**
+  * Warm $p_{50}$: **`123.4 ms`**
+  * Warm $p_{95}$: **`172.1 ms`** (Well within the $\le 500\text{ ms}$ service SLA)
+  * Cold Start: **`149.6 ms`**
 
 ---
 
@@ -289,3 +289,9 @@ CHAKRA-DPI is developed as an academic and technological contribution to public 
 * **V_p Zero Weight Analysis:** [docs/generated/vp_weight_analysis.md](docs/generated/vp_weight_analysis.md)
 * **Data Dictionary:** [docs/data_dictionary.md](docs/data_dictionary.md)
 * **User Interface Guide:** [docs/ui_guide.md](docs/ui_guide.md)
+
+---
+
+## 11. License
+
+This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.

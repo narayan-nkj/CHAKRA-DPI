@@ -341,3 +341,9 @@ def test_rfc2409_modp_1024_safe_prime_properties_and_psi():
     intersection, stats = psi.run_psi(set_a, set_b)
     assert intersection == {"ACC_COMMON_01", "ACC_COMMON_02"}
     assert stats["communication_rounds"] == 2
+
+
+def test_dependency_alignment():
+    """Verify that requirements.txt and pyproject.toml have identical pinned dependencies."""
+    from scripts.check_deps import main as check_deps_main
+    assert check_deps_main() == 0

@@ -29,6 +29,7 @@ setup:
 
 init-db:
 	@if [ -f $(VENV_PYTHON) ]; then $(VENV_PYTHON) src/init_dbs.py; else $(PYTHON) src/init_dbs.py; fi
+	@if [ ! -f data/splits/train.csv ] || [ ! -f data/splits/train.parquet ]; then $(MAKE) splits; fi
 
 init-db-reset:
 	@if [ -f $(VENV_PYTHON) ]; then $(VENV_PYTHON) src/init_dbs.py --reset; else $(PYTHON) src/init_dbs.py --reset; fi

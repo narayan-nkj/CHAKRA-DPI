@@ -447,6 +447,21 @@ Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day plan
 
 ---
 
+### ADR-018: Open Source Licensing (MIT License)
+* **Status:** PROPOSED (AUTHOR CONFIRMATION REQUIRED)
+* **Context & Conflict:**
+  * Review request cr10-C requires adding a standard open-source license to the repository root and documenting the licensing choice.
+* **Precedence Rule Applied:** Repository Hygiene & Open Source Standards.
+* **Decision & Resolution:**
+  * Added the standard MIT License (`LICENSE`) attributing copyright to `Narayan Kumar Jha` (2026).
+  * Added a license reference in `README.md` Section 11.
+  * **Note for Repository Author:** The repository owner (Narayan Kumar Jha) must review and confirm this licensing choice before public distribution.
+* **Impact Analysis:**
+  * Provides clear permissive terms for academic review and public code inspection.
+  * Zero impact on system functionality, schemas, or models.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
