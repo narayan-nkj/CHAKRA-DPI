@@ -71,11 +71,11 @@ View 2 serves as the primary investigative and compliance adjudication interface
 3. **2-Hop Subgraph Neighborhood:**
    * Tabulates the multi-hop topological flow surrounding the suspect token, showing distance, degree, and transaction volumes.
 4. **Surgical Proportional Lien & Livelihood Calculator:**
-   * **Interactive Controls:** Account Ledger Balance (default ₹85,000), Disputed Flow (default ₹2,500), Proposed Restrictive Hold, and Merchant Business Tier.
+   * **Interactive Controls:** Account Ledger Balance (default ₹87,500), Disputed Flow (default ₹2,500), Proposed Restrictive Hold, and Merchant Business Tier.
    * **Output Metrics (Display Only):**
-     * **Unrestricted Livelihood Balance:** ₹82,500.00 (97.14% preserved for rent, rations, and daily survival).
+     * **Unrestricted Livelihood Balance:** ₹85,000.00 (97.14% preserved for rent, rations, and daily survival).
      * **Surgical Disputed Lien:** ₹2,500.00 (2.86% restricted, isolated exclusively to the traced illicit flow).
-     * **Legacy Blanket Freeze Contrast:** ₹85,000.00 (100% frozen — disproportionate; reference - needs legal review: Article 14).
+     * **Legacy Blanket Freeze Contrast:** ₹87,500.00 (100% frozen — disproportionate; reference - needs legal review: Article 14).
    * **Dynamic Proportionality Warnings:**
      * Triggers violation alert if proposed hold exceeds the disputed flow by >10%.
      * Triggers merchant protection alert if account is a high-repeat-patron local kirana.
@@ -92,8 +92,8 @@ View 3 bridges technical algorithmic detection with humane customer communicatio
 
 ### Key Components
 1. **Surgical Proportional Lien Panel:**
-   * Demonstrates the proportional split: Total Account Ledger Balance (e.g. ₹85,000) vs Disputed Inflow (e.g. ₹2,500).
-   * **Unrestricted Livelihood Fund:** ₹82,500 remains fully accessible for daily living expenses, groceries, and medicine.
+   * Demonstrates the proportional split: Total Account Ledger Balance (e.g. ₹87,500) vs Disputed Inflow (e.g. ₹2,500).
+   * **Unrestricted Livelihood Fund:** ₹85,000 remains fully accessible for daily living expenses, groceries, and medicine.
    * **Surgical Disputed Lien:** ₹2,500 held provisionally without freezing the citizen's broader livelihood.
    * Explicitly displays the constitutional safeguard banner: *"DISPLAY ONLY — THE CHAKRA-DPI SYSTEM NEVER PLACES LIENS OR FREEZES ACCOUNTS AUTONOMOUSLY."*
 2. **Statutory 60-Day SLA Timeline Tracker:**
@@ -200,7 +200,7 @@ For demonstration reports, SFIC submission slides, and audit dossiers, capture t
 
 - [ ] **Screenshot 10 — Surgical Proportionality Calculator & Over-Restriction Warning**
   * *View:* View 2, lower section.
-  * *Elements to show:* Proportionality calculator metrics (₹82,500 Unrestricted vs ₹2,500 Lien), 2.94% affected ratio, legacy freeze contrast (₹85,000), dynamic warning alerts, and constitutional safeguard directive note.
+  * *Elements to show:* Proportionality calculator metrics (₹85,000 Unrestricted vs ₹2,500 Lien), 2.86% affected ratio, legacy freeze contrast (₹87,500), dynamic warning alerts, and constitutional safeguard directive note.
   * *File Name Suggestion:* `docs/screenshots/10_proportionality_calculator.png`
 
 ### View 3: Vernacular Notice & Statutory SLA Desk

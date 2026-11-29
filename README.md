@@ -17,7 +17,7 @@ CHAKRA-DPI addresses this through:
 1. **Zero-PII Pseudonymous Relaying:** Bank-local identities are converted inside bank firewalls into epoch-scoped HMAC-SHA-256 tokens. No customer names, account numbers, Aadhaar, phone numbers, or raw account balances cross the bank boundary into the central relay.
 2. **Temporal Graph Velocity Scoring ($V_p, H_{\text{out}}, Z_{\text{dormancy}}, M_{\text{local}}$):** Detects rapid pass-through dispersal hops across banking institutions in a sliding time window.
 3. **Local Merchant & Livelihood Safeguards ($M_{\text{local}}$):** Measures repeat customer stability and absence of rapid outward sweeps to actively suppress false positive alerts on legitimate commerce.
-4. **Surgical Disputed Lien Arithmetic:** Advises human officers to restrict only the specific disputed inflow (e.g., ₹2,500) while leaving the remaining balance (e.g., ₹82,500 of ₹85,000, or 97.14%) freely accessible for daily livelihood.
+4. **Surgical Disputed Lien Arithmetic:** Advises human officers to restrict only the specific disputed inflow (e.g., ₹2,500) while leaving the remaining balance (e.g., ₹85,000 of ₹87,500, or 97.14%) freely accessible for daily livelihood.
 5. **Vernacular Notices & Statutory Timeline Tracking:** Generates customer advisories in English, Bengali, and Hindi, and tracks the 60-day statutory resolution timeline ($t_0 \to 20\text{d} \to 30\text{d} \to 60\text{d}$) under an append-only, SHA-256 hash-chained compliance ledger.
 
 ---
@@ -222,7 +222,7 @@ All numbers below cite exact figures from published reports in `docs/generated/`
 ### 7.2 Pillar 2: Proportionality, Citizen Protection & Fairness
 *From [hard_negatives_report.md](docs/generated/hard_negatives_report.md) & [e2e_report.md](docs/generated/e2e_report.md):*
 * **Durga Puja Kirana Merchants ($N = 433$):** **`0.00%` False Priority Alert Rate** during simulated $10\times$ festive sales surges ($M_{\text{local}} \ge 0.70$ provides mathematical invariance against surges).
-* **Surgical Disputed Lien Arithmetic (Case `SYN-0042`):** Total balance ₹85,000 $\to$ Disputed lien ₹2,500 $\to$ **₹82,500 (97.14%) freely accessible** for citizen livelihood.
+* **Surgical Disputed Lien Arithmetic (Case `SYN-0042`):** Total balance ₹87,500 $\to$ Disputed lien ₹2,500 $\to$ **₹85,000 (97.14%) freely accessible** for citizen livelihood.
 * **Student Tuition Fee Remittance:** Scored at default horizon yields $p = 0.0785$ (`NO_ELEVATED_ALERT`), but exhibits a known false-alert risk if scored at the exact millisecond of parental deposit (1 of 25 student pass-through accounts in this synthetic run; documented finding).
 
 ### 7.3 Pillar 3: Privacy Boundaries & Cryptographic Security

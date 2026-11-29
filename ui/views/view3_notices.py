@@ -141,11 +141,11 @@ def render_view3(data_service: DataService) -> None:
         total_balance = st.number_input(
             "Total Account Ledger Balance (₹):",
             min_value=0.0,
-            value=85000.0,
+            value=87500.0,
             step=1000.0,
             format="%.2f",
             key="view3_balance_input",
-            help="Total customer balance in bank ledger. In legacy practice, all ₹85,000 would be frozen.",
+            help="Total customer balance in bank ledger. In legacy practice, all ₹87,500 would be frozen.",
         )
 
     with col_in2:
@@ -377,40 +377,37 @@ def render_view3(data_service: DataService) -> None:
 
     notice_body = notice_dict["notice_body"]
 
-    # Prominent Research Draft Banner for Bengali and Hindi
-    if lang_code in ("BN", "HI"):
-        st.warning(
-            "⚠️ **MANDATORY LEGAL DISCLAIMER:** This vernacular advisory notice is a research prototype draft. "
-            "Prior to dispatch to real account holders, all Bengali and Hindi translations require certified native-speaker "
-            "and legal counsel review under Indian banking and administrative law."
-        )
-
-    # Render notice in a card with web-safe Unicode font fallback stack
+    # Render notice in a card with web-safe Unicode font fallback stack and scoped CSS
     escaped_body = html.escape(notice_body)
-    st.markdown(
-        """
-    <style>
-        .vernacular-notice-preview {
-            font-family: 'Noto Sans Bengali', 'Bangla MN', 'Mukti', 'SolaimanLipi',
-                         'Noto Sans Devanagari', 'Mangal', 'Lohit Devanagari', 'Nirmala UI',
-                         -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-radius: 8px;
-            padding: 24px;
-            white-space: pre-wrap;
-            font-size: 13.5px;
-            line-height: 1.6;
-            color: #0F172A;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            max-height: 480px;
-            overflow-y: auto;
-        }
-    </style>
-    """
-        + f'<div class="vernacular-notice-preview">{escaped_body}</div>',
-        unsafe_allow_html=True,
+    notice_preview_html = (
+        "<style>\n"
+        ".vernacular-notice-preview {\n"
+        "    font-family: 'Noto Sans Bengali', 'Bangla MN', 'Mukti', 'SolaimanLipi',\n"
+        "                 'Noto Sans Devanagari', 'Mangal', 'Lohit Devanagari', 'Nirmala UI',\n"
+        "                 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n"
+        "    background-color: #FFFFFF;\n"
+        "    border: 1px solid #CBD5E1;\n"
+        "    border-radius: 8px;\n"
+        "    padding: 24px;\n"
+        "    white-space: pre-wrap;\n"
+        "    font-size: 13.5px;\n"
+        "    line-height: 1.6;\n"
+        "    color: #0F172A;\n"
+        "    box-shadow: 0 1px 3px rgba(0,0,0,0.05);\n"
+        "    max-height: 480px;\n"
+        "    overflow-y: auto;\n"
+        "}\n"
+        ".vernacular-notice-preview h1, .vernacular-notice-preview h2, .vernacular-notice-preview h3,\n"
+        ".vernacular-notice-preview h4, .vernacular-notice-preview h5 {\n"
+        "    font-size: 14px !important;\n"
+        "    font-weight: 700 !important;\n"
+        "    margin: 8px 0 4px 0 !important;\n"
+        "    color: #0F172A !important;\n"
+        "}\n"
+        "</style>\n"
+        f'<div class="vernacular-notice-preview">{escaped_body}</div>'
     )
+    st.markdown(notice_preview_html, unsafe_allow_html=True)
 
     st.markdown("<hr style='margin: 20px 0;'>", unsafe_allow_html=True)
 
@@ -570,34 +567,56 @@ def render_view3(data_service: DataService) -> None:
     else:
         st.error(f"❌ HASH CHAIN INTEGRITY FAILURE DETECTED: {errors}")
 
-    # Fetch existing grievances
-    grievances = data_service.get_grievances(case_id=selected_case_id)
-
     col_g_list, col_g_form = st.columns([1.5, 1])
 
     with col_g_list:
-        st.markdown(f"**Logged Grievances & Customer Objections for `{selected_case_id}`:**")
-        if grievances:
-            df_g = pd.DataFrame(grievances)[
-                ["entry_id", "actor", "statement_text", "escalation_ref", "logged_at", "row_hash"]
-            ]
-            # Format row hash to first 12 chars
-            df_g["short_hash"] = df_g["row_hash"].apply(lambda h: f"{h[:12]}...")
-            st.dataframe(
-                df_g[["entry_id", "actor", "statement_text", "short_hash", "logged_at"]],
-                use_container_width=True,
-                hide_index=True,
-                height=220,
-                column_config={
-                    "entry_id": st.column_config.TextColumn("Entry ID", width="small"),
-                    "actor": st.column_config.TextColumn("Actor", width="small"),
-                    "statement_text": st.column_config.TextColumn("Statement / Reason", width="large"),
-                    "short_hash": st.column_config.TextColumn("Row Hash", width="small"),
-                    "logged_at": st.column_config.TextColumn("Logged At", width="medium"),
-                },
-            )
-        else:
-            st.info(f"No grievance or dispute records logged yet for `{selected_case_id}`.")
+        tab_grievances, tab_audit = st.tabs(["📝 Customer / Officer Grievances", "🔍 System Audit Events"])
+
+        with tab_grievances:
+            grievances = data_service.get_grievances(case_id=selected_case_id, exclude_system_events=True)
+            if grievances:
+                df_g = pd.DataFrame(grievances)[
+                    ["entry_id", "actor", "statement_text", "escalation_ref", "logged_at", "row_hash"]
+                ]
+                df_g["short_hash"] = df_g["row_hash"].apply(lambda h: f"{h[:12]}...")
+                st.dataframe(
+                    df_g[["entry_id", "actor", "statement_text", "short_hash", "logged_at"]],
+                    use_container_width=True,
+                    hide_index=True,
+                    height=200,
+                    column_config={
+                        "entry_id": st.column_config.TextColumn("Entry ID", width="small"),
+                        "actor": st.column_config.TextColumn("Actor", width="small"),
+                        "statement_text": st.column_config.TextColumn("Statement / Reason", width="large"),
+                        "short_hash": st.column_config.TextColumn("Row Hash", width="small"),
+                        "logged_at": st.column_config.TextColumn("Logged At", width="medium"),
+                    },
+                )
+            else:
+                st.info(f"No customer or officer objections logged yet for `{selected_case_id}`.")
+
+        with tab_audit:
+            audit_events = data_service.get_audit_events(case_id=selected_case_id)
+            if audit_events:
+                df_a = pd.DataFrame(audit_events)[
+                    ["entry_id", "actor", "statement_text", "escalation_ref", "logged_at", "row_hash"]
+                ]
+                df_a["short_hash"] = df_a["row_hash"].apply(lambda h: f"{h[:12]}...")
+                st.dataframe(
+                    df_a[["entry_id", "actor", "statement_text", "short_hash", "logged_at"]],
+                    use_container_width=True,
+                    hide_index=True,
+                    height=200,
+                    column_config={
+                        "entry_id": st.column_config.TextColumn("Entry ID", width="small"),
+                        "actor": st.column_config.TextColumn("Event Type", width="small"),
+                        "statement_text": st.column_config.TextColumn("System Log", width="large"),
+                        "short_hash": st.column_config.TextColumn("Row Hash", width="small"),
+                        "logged_at": st.column_config.TextColumn("Logged At", width="medium"),
+                    },
+                )
+            else:
+                st.info(f"No system lifecycle audit events recorded yet for `{selected_case_id}`.")
 
     with col_g_form:
         st.markdown("**Record Customer Disagreement / Officer Escalation:**")

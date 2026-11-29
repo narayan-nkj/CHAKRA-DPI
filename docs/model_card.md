@@ -114,7 +114,7 @@ Runtime assertions (`assert_no_protected_attributes()`) enforce 100% compliance 
 * **Legacy 100% Blanket Account Freeze Total:** INR 15,351,753.22
 * **Surgical Disputed Lien Applied:** INR 8,766,906.92
 * **Unrestricted Livelihood Funds Protected:** INR 6,584,846.30 (**`42.89%` aggregate preservation**)
-* **Innocent Kirana Store Benchmark (Case `SYN-0042`):** Total Balance ₹85,000.00 $\rightarrow$ Disputed Lien ₹2,500.00 $\rightarrow$ **₹82,500.00 (97.14%) freely accessible**.
+* **Innocent Kirana Store Benchmark (Case `SYN-0042-INNOCENT`):** Total Balance ₹87,500.00 $\rightarrow$ Disputed Lien ₹2,500.00 $\rightarrow$ **₹85,000.00 (97.14%) freely accessible**.
 
 ---
 

@@ -50,13 +50,13 @@ A programmatic walkthrough of all four operational dashboard consoles was execut
   - **Risk Band:** `PRIORITY` (exceeds $p \ge 0.85$ threshold)
   - **Risk Band Status:** `CALIBRATED_UNVERIFIED_ADVISORY_ONLY`
 - **Telemetry Freshness & Consortium Coverage:** **PASS**
-  - **Telemetry Freshness Card:** Value displays **`Simulated feed`** with delta `Freshness: <5m (Synchronized)`.
-  - **Coverage Metric Label:** Displays unambiguous **`Consortium Coverage in Case`** showing `2 of 5 banks (40%)` with delta `Consortium: 3 of 5 participating`.
+  - **Telemetry Freshness Card:** Value displays **`<5m`** with delta `Synchronized`.
+  - **Coverage Metric Label:** Displays unambiguous **`Network Coverage`** showing `2 of 5 banks` with delta `40% visible`.
 - **Surgical Lien Calculator:** **PASS**
-  - **Total Account Ledger Balance:** `₹85,000.00`
-  - **Surgical Disputed Lien Amount:** `₹2,500.00` (2.94% restricted)
-  - **Preserved Livelihood Fund:** `₹82,500.00` (97.06% preserved)
-  - **Legacy Contrast Metric:** Displays `₹85,000.00` under *Legacy Blanket Freeze Contrast (100% Frozen - Prohibited)*.
+  - **Total Account Ledger Balance:** `₹87,500.00`
+  - **Surgical Disputed Lien Amount:** `₹2,500.00` (2.86% restricted)
+  - **Preserved Livelihood Fund:** `₹85,000.00` (97.14% preserved)
+  - **Legacy Contrast Metric:** Displays `₹87,500.00` under *Legacy Blanket Freeze Contrast (100% Frozen - Prohibited)*.
 - **Graph & Behavioral Features:** **PASS**
   - **Pass-Through Velocity ($V_p$):** `0.7635` *(Annotated with mandatory disclaimer: "Displayed for review; zero weight in this baseline model (see model card)")*
   - **Dormancy Surge ($Z_{\text{dormancy}}$):** `1567.5σ` (Risk contribution: `+7.0744`)
@@ -72,18 +72,18 @@ A programmatic walkthrough of all four operational dashboard consoles was execut
 - **Risk Score Label:** **PASS**
   - Displays `Calibrated (unverified advisory) risk score` whenever status is `CALIBRATED_UNVERIFIED_ADVISORY_ONLY`, guaranteeing "Calibrated" is always accompanied by "unverified".
 - **Lien Math:** **PASS**
-  - **Total Ledger Balance:** `₹85,000.00`
+  - **Total Ledger Balance:** `₹87,500.00`
   - **Surgical Disputed Lien:** `₹2,500.00`
-  - **Unrestricted Livelihood Fund:** `₹82,500.00`
+  - **Unrestricted Livelihood Fund:** `₹85,000.00`
 - **Vernacular Notice Language Toggle (EN / BN / HI):** **PASS**
   - Radio options: `English (EN)`, `বাংলা (Bengali - BN)`, `हिन्दी (Hindi - HI)`.
   - **English (EN):** Renders statutory notice with formal legal disclosure ("Notice of Temporary Disputed Transaction Lien", Section 43A IT Act & RBI Master Direction).
   - **Bengali (BN):** Renders authentic Bengali text (1,072 Bengali script characters in Unicode range `U+0980`–`U+09FF`), including:
     - Title: `সাময়িক বিরোধ লেনদেন নোটিশ (Notice of Temporary Disputed Transaction Lien)`
-    - Body: `প্রিয় গ্রাহক ... আপনার অ্যাকাউন্টের ₹85,000.00 ব্যালেন্সের মধ্যে শুধুমাত্র বিরোধপূর্ণ লেনদেনের ₹2,500.00 টাকার উপর একটি অস্থায়ী লিয়েন ধার্য করা হয়েছে।`
+    - Body: `প্রিয় গ্রাহক ... আপনার অ্যাকাউন্টের মোট ₹87,500.00 ব্যালেন্সের মধ্যে শুধুমাত্র বিরোধপূর্ণ লেনদেনের ₹2,500.00 টাকার উপর একটি অস্থায়ী লিয়েন ধার্য করা হয়েছে। অবশিষ্টাংশ ₹85,000.00 আপনার দৈনন্দিন খরচের জন্য সম্পূর্ণ উন্মুক্ত রয়েছে।`
   - **Hindi (HI):** Renders authentic Hindi text (973 Devanagari characters in Unicode range `U+0900`–`U+097F`), including:
     - Title: `अस्थायी विवादित लेन-देन ग्रहणाधिकार सूचना (Notice of Temporary Disputed Transaction Lien)`
-    - Body: `प्रिय ग्राहक ... आपके खाते की कुल ₹85,000.00 शेष राशि में से केवल विवादित लेन-देन ₹2,500.00 पर एक अस्थायी ग्रहणाधिकार (Lien) लगाया गया है। शेष ₹82,500.00 पूरी तरह से सुरक्षित है।`
+    - Body: `प्रिय ग्राहक ... आपके खाते की कुल ₹87,500.00 शेष राशि में से केवल विवादित लेन-देन ₹2,500.00 पर एक अस्थायी ग्रहणाधिकार (Lien) लगाया गया है। शेष ₹85,000.00 आपके उपयोग के लिए पूरी तरह से उपलब्ध है।`
 - **Statutory 60-Day SLA Timeline:** **PASS**
   - Interactive day simulation slider (0 to 75 days) dynamically updates statutory stages:
     - **Day 0:** Dispute Notice Served (`Days Elapsed: 0.0 d`)

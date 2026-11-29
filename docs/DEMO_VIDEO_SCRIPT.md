@@ -101,14 +101,14 @@ docker compose up -d
   4. Hover over Feature Contributions, highlighting $Z_{\text{dormancy}} = 1567.5\sigma$ and the note next to $V_p = 0.7635$.
   5. Scroll to Surgical Proportional Lien Calculator showing ₹85,000.00 vs ₹2,500.00.
   6. In Review Decision form, select radio: `Approve Disputed Lien Only (₹2,500.00)`.
-  7. Type in Review Notes: `Approved surgical lien of ₹2,500; ₹82,500 livelihood fund preserved.`
+  7. Type in Review Notes: `Approved surgical lien of ₹2,500; ₹85,000 livelihood fund preserved.`
   8. Click button: `Commit Officer Review Decision to Hash-Chained Audit Ledger`.
 * **Spoken Script (English):**
   > "Console 2 is the Nodal Officer War-Room. Here is case SYN-0042 from the Konnagar scam. The model outputs an advisory score of 0.9892 in the PRIORITY band, marked CALIBRATED_UNVERIFIED_ADVISORY_ONLY.
   > 
   > Look at the feature decomposition: the score is driven by dormancy surge—a 1,567.5 sigma awakening contributing +7.07 to log-odds. Pass-through velocity is 0.7635; as stated in our model card, V_p has zero weight in this baseline model and is displayed strictly as supporting evidence.
   > 
-  > Notice the network visibility warning: 2 of 5 banks touch this case. Because funds route to non-participating institutions, human judgment is mandatory. Instead of a blanket freeze of the citizen's entire ₹85,000 balance, the officer approves a surgical lien of exactly the disputed ₹2,500, preserving ₹82,500—over 97% of their livelihood fund. We commit this decision to the cryptographic ledger."
+  > Notice the network visibility warning: 2 of 5 banks touch this case. Because funds route to non-participating institutions, human judgment is mandatory. Instead of a blanket freeze of the citizen's entire ₹87,500 balance, the officer approves a surgical lien of exactly the disputed ₹2,500, preserving ₹85,000—over 97% of their livelihood fund. We commit this decision to the cryptographic ledger."
 * **Expected Result:**
   - Decision commits with green banner: `✅ DECISION COMMITTED TO AUDIT LEDGER — Entry ID: REV-...`.
 * **Fallback:** If case dropdown shows empty on a fresh restart without scoring, select `SYN-0042` from the fallback list.
@@ -127,7 +127,7 @@ docker compose up -d
 * **Spoken Script (English):**
   > "Console 3 operationalizes natural justice under RBI statutory timelines. When a lien is approved, an automated vernacular notice is generated in the citizen's mother tongue.
   > 
-  > Toggling to Bengali and Hindi, the notice plainly explains that only the disputed ₹2,500 is restricted, while ₹82,500 remains accessible.
+  > Toggling to Bengali and Hindi, the notice plainly explains that only the disputed ₹2,500 is restricted, while ₹85,000 remains accessible.
   > 
   > The statutory timeline tracks the 60-day legal countdown: Day 20 for customer explanation, Day 30 for bank determination, and Day 60 as the hard statutory ceiling where liens automatically expire without formal charges. Below, every grievance and notice is verified against our SHA-256 Merkle hash chain—zero tampering detected."
 * **Expected Result:**
@@ -190,7 +190,7 @@ Every single number in the spoken script and on-screen visuals is drawn directly
 | **`PRIORITY`** | Case SYN-0042 risk band tier | PRIORITY ($p \ge 0.85$) | [`generated/e2e_report.md`](generated/e2e_report.md) | Section 1 (Risk Tiering) |
 | **₹85,000.00** | Case SYN-0042 total ledger balance | ₹85,000.00 | [`generated/demo_walkthrough.md`](generated/demo_walkthrough.md) | Section 2 (Surgical Lien Calculator) |
 | **₹2,500.00** | Case SYN-0042 surgical disputed lien | ₹2,500.00 | [`generated/demo_walkthrough.md`](generated/demo_walkthrough.md) | Section 2 (Surgical Lien Calculator) |
-| **₹82,500.00** | Case SYN-0042 preserved livelihood fund | ₹82,500.00 (97.06%) | [`generated/demo_walkthrough.md`](generated/demo_walkthrough.md) | Section 2 (Surgical Lien Calculator) |
+| **₹85,000.00** | Case SYN-0042 preserved livelihood fund | ₹85,000.00 (97.14%) | [`generated/demo_walkthrough.md`](generated/demo_walkthrough.md) | Section 2 (Surgical Lien Calculator) |
 | **2.94%** | Disputed balance affected ratio | 2.94% | [`../ui/views/view2_war_room.py`](../ui/views/view2_war_room.py) | `affected_ratio = (disputed_hold / total_bal) * 100` |
 | **`1567.5σ`** | Case SYN-0042 dormancy surge ($Z_{\text{dormancy}}$) | 1,567.47 | [`generated/vp_weight_analysis.md`](generated/vp_weight_analysis.md) | Section 4 (Explainer Synthesis) |
 | **`+7.0744`** | Case SYN-0042 dormancy log-odds contribution | +7.0744 | [`generated/vp_weight_analysis.md`](generated/vp_weight_analysis.md) | Section 4 (Explainer Synthesis) |

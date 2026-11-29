@@ -81,12 +81,13 @@ def render_html_table(
             esc_disp = html.escape(disp_val)
             esc_full = html.escape(full_val)
             mono_style = ' font-family: ui-monospace, Menlo, Consolas, monospace;' if is_mono else ""
+            should_wrap = col.get("wrap", False)
+            wrap_style = 'white-space: normal; word-break: break-word;' if should_wrap else 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'
 
             tbody_parts.append(
                 f'<td title="{esc_full}" style="text-align: {align}; padding: 7px 8px; '
                 f'font-size: 11.5px; color: #172536; vertical-align: middle; '
-                f'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'
-                f'font-variant-numeric: tabular-nums;{mono_style}">{esc_disp}</td>'
+                f'{wrap_style} font-variant-numeric: tabular-nums;{mono_style}">{esc_disp}</td>'
             )
         tbody_parts.append('</tr>')
     tbody_parts.append('</tbody>')

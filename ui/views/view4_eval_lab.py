@@ -30,6 +30,7 @@ import pandas as pd
 import streamlit as st
 
 from ui.data_service import DataService
+from ui.components.tables import render_html_table
 
 
 def render_view4(data_service: DataService) -> None:
@@ -279,20 +280,15 @@ def render_view4(data_service: DataService) -> None:
     with col_tier_tbl:
         st.markdown("**False-Positive Rates Across Merchant Enterprise Size Tiers:**")
         tiers = data_service.get_merchant_size_tier_breakdown()
-        df_tiers = pd.DataFrame(tiers)
-        st.dataframe(
-            df_tiers[["tier", "daily_turnover", "sample_size", "false_alert_rate", "protection_mechanism"]],
-            use_container_width=True,
-            hide_index=True,
-            height=160,
-            column_config={
-                "tier": st.column_config.TextColumn("Tier", width="small"),
-                "daily_turnover": st.column_config.TextColumn("Daily Turnover", width="medium"),
-                "sample_size": st.column_config.NumberColumn("Accounts", format="%d", width="small"),
-                "false_alert_rate": st.column_config.TextColumn("False Alert Rate", width="small"),
-                "protection_mechanism": st.column_config.TextColumn("Protection", width="medium"),
-            },
-        )
+        tier_cols = [
+            {"key": "tier", "label": "Tier", "width": "16%", "align": "left"},
+            {"key": "daily_turnover", "label": "Daily Turnover", "width": "20%", "align": "left"},
+            {"key": "sample_size", "label": "Accounts", "width": "14%", "align": "right"},
+            {"key": "false_alert_rate", "label": "False Alert", "width": "18%", "align": "right"},
+            {"key": "protection_mechanism", "label": "Protection Mechanism", "width": "32%", "align": "left", "wrap": True},
+        ]
+        html_tiers = render_html_table(tier_cols, tiers, table_id="tbl_merchant_size_tiers")
+        st.markdown(html_tiers, unsafe_allow_html=True)
 
     with col_stress:
         st.markdown("**Durga Puja Festive Commerce Volume Stress Test:**")
@@ -352,12 +348,15 @@ def render_view4(data_service: DataService) -> None:
     with col_rot:
         st.markdown("**HMAC Key-Rotation Sliding Overlap Trade-Off:**")
         rot_data = data_service.get_hmac_rotation_tradeoff_data()
-        df_rot = pd.DataFrame(rot_data)
-        st.dataframe(
-            df_rot[["config", "overlap_hours", "bridge_availability", "post_window_linkability", "forward_secrecy"]],
-            use_container_width=True,
-            height=160,
-        )
+        rot_cols = [
+            {"key": "config", "label": "Config", "width": "18%", "align": "left"},
+            {"key": "overlap_hours", "label": "Overlap", "width": "14%", "align": "right"},
+            {"key": "bridge_availability", "label": "Bridge Availability", "width": "22%", "align": "left", "wrap": True},
+            {"key": "post_window_linkability", "label": "Linkability", "width": "20%", "align": "left"},
+            {"key": "forward_secrecy", "label": "Forward Secrecy", "width": "26%", "align": "left", "wrap": True},
+        ]
+        html_rot = render_html_table(rot_cols, rot_data, table_id="tbl_key_rotation")
+        st.markdown(html_rot, unsafe_allow_html=True)
         st.caption("Standard 24h sliding overlap maintains 100% graph continuity during midnight rotation with zero string collision and 0.0% post-window linkability.")
 
     with col_psi:
@@ -401,41 +400,38 @@ def render_view4(data_service: DataService) -> None:
     tput_map = cpu_bench.get("throughput_edges_per_sec", {})
     tput_val = tput_map.get("50000", 228948.6)
 
-    c_cpu1, c_cpu2, c_cpu3, c_cpu4, c_cpu5 = st.columns(5)
+    c_cpu1, c_cpu2, c_cpu3, c_cpu4 = st.columns(4)
     with c_cpu1:
         st.metric(
-            label="Ingestion Throughput (50k Load)",
-            value=f"~{int(tput_val):,} edges/s",
-            delta="CPU-only in-memory multigraph",
+            label="Ingestion Throughput",
+            value=f"{int(tput_val):,} edges/s",
+            delta="50k load / CPU-only",
             delta_color="normal",
+            help="Raw multigraph edge ingestion rate on commodity CPU without hardware acceleration",
         )
     with c_cpu2:
         st.metric(
-            label="Node Query Latency (p95)",
-            value=f"{lat_50k.get('p95', 0.140):.3f} ms",
-            delta=f"p50: {lat_50k.get('p50', 0.123):.3f} ms | p99: {lat_50k.get('p99', 0.159):.3f} ms",
-            delta_color="off",
-        )
-    with c_cpu3:
-        st.metric(
-            label="In-Memory Graph Scoring Latency (CPU)",
+            label="In-Memory Scoring Latency",
             value=f"{in_mem_p95:.3f} ms",
             delta=f"p50: {in_mem_p50:.3f} ms | p99: {in_mem_p99:.3f} ms",
             delta_color="off",
+            help="Graph traversal and feature computation latency per transaction node in CPU memory",
         )
-    with c_cpu4:
+    with c_cpu3:
         st.metric(
-            label="Service API Latency (Warm p95)",
+            label="Service API Latency",
             value=f"{svc_p95:.1f} ms",
             delta=f"p50: {svc_p50:.1f} ms | cold: {svc_cold:.1f} ms",
             delta_color="off",
+            help="End-to-end HTTP JSON service API latency under warm load",
         )
-    with c_cpu5:
+    with c_cpu4:
         st.metric(
-            label="Emergency Revocation Latency (p95)",
+            label="Revocation Latency",
             value=f"{rev_lat.get('p95', 0.683):.3f} ms",
             delta=f"p50: {rev_lat.get('p50', 0.524):.3f} ms | p99: {rev_lat.get('p99', 1.033):.3f} ms",
             delta_color="normal",
+            help="Emergency HSM HMAC key revocation propagation time (<5ms SLA requirement)",
         )
 
     st.markdown("<hr style='margin: 20px 0;'>", unsafe_allow_html=True)
