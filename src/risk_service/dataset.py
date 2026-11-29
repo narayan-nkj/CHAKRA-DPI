@@ -71,6 +71,8 @@ def extract_ring_id(scenario_label: str) -> str:
     if not scenario_label or "normal" in scenario_label.lower():
         return "normal"
     lbl = scenario_label.lower()
+    if lbl.startswith("train_") or lbl.startswith("val_") or lbl.startswith("test_") or "_ring_" in lbl or "_chain_" in lbl:
+        return lbl
     if "konnagar" in lbl or "innocent_kirana" in lbl:
         return "konnagar_scam"
     elif "smurfing" in lbl:

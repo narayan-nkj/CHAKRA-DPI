@@ -1,6 +1,6 @@
 # CHAKRA-DPI Synthetic Ledger Generation Summary
 
-**Generation Timestamp:** 2026-11-24T04:25:24.317656+00:00
+**Generation Timestamp:** 2026-11-29T18:24:09.637886+00:00
 **Random Seed:** `42`
 **Simulated Time Horizon:** `7` days (2026-11-15 to 2026-11-22)
 
@@ -23,22 +23,22 @@
 
 ## 2. Transaction Dynamics & Velocity
 
-* **Total Transactions Generated:** 115,599
-* **Total Transaction Volume:** INR 154,339,588.91
-* **Cross-Bank Inter-Institutional Transactions:** 85,644 (74.1%)
-* **Intra-Bank Domestic Transactions:** 29,955 (25.9%)
+* **Total Transactions Generated:** 115,655
+* **Total Transaction Volume:** INR 157,414,430.47
+* **Cross-Bank Inter-Institutional Transactions:** 85,699 (74.1%)
+* **Intra-Bank Domestic Transactions:** 29,956 (25.9%)
 
 ### Transaction Volume by Payment Channel
 | Channel | Transaction Count | Share (%) | Volume (INR) |
 | :--- | :--- | :--- | :--- |
-| `UPI` | 112,810 | 97.6% | INR 83,060,305.91 |
-| `IMPS` | 2,774 | 2.4% | INR 65,501,790.86 |
-| `RTGS` | 15 | 0.0% | INR 5,777,492.14 |
+| `UPI` | 112,840 | 97.6% | INR 83,991,315.01 |
+| `IMPS` | 2,799 | 2.4% | INR 67,472,069.52 |
+| `RTGS` | 16 | 0.0% | INR 5,951,045.94 |
 
 ### Transaction Breakdown by Behavioral Scenario
 | Scenario Archetype | Count | Share (%) | Description |
 | :--- | :--- | :--- | :--- |
-| `durga_puja_merchant_surge` | 81,590 | 70.6% | Normal synthetic activity flow |
+| `durga_puja_merchant_surge` | 81,590 | 70.5% | Normal synthetic activity flow |
 | `normal_merchant_payment` | 12,982 | 11.2% | Normal synthetic activity flow |
 | `normal_retail_p2p` | 10,199 | 8.8% | Normal synthetic activity flow |
 | `warm_up_merchant_payment` | 3,826 | 3.3% | Normal synthetic activity flow |
@@ -47,12 +47,19 @@
 | `normal_bill_payment` | 1,416 | 1.2% | Normal synthetic activity flow |
 | `normal_student_transfer` | 1,083 | 0.9% | Normal synthetic activity flow |
 | `normal_student_allowance` | 199 | 0.2% | Normal synthetic activity flow |
-| `student_fee_parent_inflow` | 25 | 0.0% | Normal synthetic activity flow |
-| `student_fee_university_outflow` | 25 | 0.0% | Normal synthetic activity flow |
+| `student_fee_parent_inflow` | 36 | 0.0% | Normal synthetic activity flow |
+| `student_fee_university_outflow` | 36 | 0.0% | Normal synthetic activity flow |
 | `smurfing_fan_out_hop` | 15 | 0.0% | Normal synthetic activity flow |
 | `dormant_awakening_dispersal` | 15 | 0.0% | Normal synthetic activity flow |
 | `concentrator_fan_in_feeder` | 12 | 0.0% | Normal synthetic activity flow |
+| `train_smurfing_ring_1` | 8 | 0.0% | Normal synthetic activity flow |
+| `train_concentrator_ring_1` | 7 | 0.0% | Normal synthetic activity flow |
+| `train_mule_chain_4` | 6 | 0.0% | Normal synthetic activity flow |
+| `train_mule_chain_3` | 5 | 0.0% | Normal synthetic activity flow |
 | `dormant_awakening_inflow` | 5 | 0.0% | Normal synthetic activity flow |
+| `train_mule_chain_1` | 4 | 0.0% | Normal synthetic activity flow |
+| `train_mule_chain_2` | 3 | 0.0% | Normal synthetic activity flow |
+| `train_smurfing_ring_1_inflow` | 1 | 0.0% | Normal synthetic activity flow |
 | `smurfing_fan_out_funding_inflow` | 1 | 0.0% | Normal synthetic activity flow |
 | `innocent_kirana_victim_payment` | 1 | 0.0% | Normal synthetic activity flow |
 | `konnagar_scam_hop_1` | 1 | 0.0% | Normal synthetic activity flow |
@@ -69,13 +76,13 @@
 ### Amount Percentiles (INR)
 | Percentile | Value (INR) |
 | :--- | :--- |
-| **p10** | INR 183.04 |
-| **p25** | INR 294.52 |
-| **p50 (Median)** | INR 500.51 |
-| **p75** | INR 874.45 |
-| **p90** | INR 1,576.14 |
-| **p95** | INR 2,509.61 |
-| **p99** | INR 27,465.61 |
+| **p10** | INR 183.10 |
+| **p25** | INR 294.62 |
+| **p50 (Median)** | INR 500.75 |
+| **p75** | INR 875.30 |
+| **p90** | INR 1,580.10 |
+| **p95** | INR 2,522.88 |
+| **p99** | INR 27,963.19 |
 | **Max** | INR 500,000.00 |
 
 ---

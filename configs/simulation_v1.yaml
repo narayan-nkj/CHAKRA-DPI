@@ -50,12 +50,12 @@ scenarios:
     duration_hours: 48
     participating_merchants_fraction: 0.85
 
-  # 3. Student Fee Pass-Through: Hard Negative (Rapid in-and-out tuition payments)
+  # 3. Student Fee Pass-Through: Hard Negative (Rapid in-and-out tuition payments across all periods)
   student_fee_passthrough:
     enabled: true
     amount_range_inr: [25000, 75000]
     hold_time_max_sec: 180
-    count: 25
+    count: 36
 
   # 4. Smurfing / Fan-Out: High recipient entropy, micro-layering
   smurfing_fan_out:
@@ -85,3 +85,45 @@ scenarios:
     chain_hops: 4
     leakage_bank: BANK_E
     amount_inr: 250000
+
+  # 9. Train Window Scenarios: Seeded realistic fraud rings in the training split (Days 1-2)
+  train_scenarios:
+    enabled: true
+    mule_chains:
+      - ring_id: "train_mule_chain_1"
+        hops: 4
+        amount_inr: 38500
+        hold_time_sec_min: 50
+        hold_time_sec_max: 110
+        start_day_offset: 1.35  # Day 1 at 08:24 UTC
+      - ring_id: "train_mule_chain_2"
+        hops: 3
+        amount_inr: 850         # Below 1,000 INR statutory threshold (micro-layering)
+        hold_time_sec_min: 60
+        hold_time_sec_max: 140
+        start_day_offset: 1.60  # Day 1 at 14:24 UTC
+      - ring_id: "train_mule_chain_3"
+        hops: 5
+        amount_inr: 75000
+        hold_time_sec_min: 40
+        hold_time_sec_max: 90
+        start_day_offset: 2.15  # Day 2 at 03:36 UTC
+      - ring_id: "train_mule_chain_4"
+        hops: 6
+        amount_inr: 145000
+        hold_time_sec_min: 55
+        hold_time_sec_max: 120
+        start_day_offset: 2.55  # Day 2 at 13:12 UTC
+    smurfing:
+      - ring_id: "train_smurfing_ring_1"
+        source_amount_inr: 160000
+        mule_count: 8
+        amount_per_mule_range: [18000, 22000]
+        burst_window_sec: 400
+        start_day_offset: 1.80  # Day 1 at 19:12 UTC
+    concentrator:
+      - ring_id: "train_concentrator_ring_1"
+        mule_count: 7
+        amount_per_mule_range: [14000, 21000]
+        burst_window_sec: 500
+        start_day_offset: 2.35  # Day 2 at 08:24 UTC

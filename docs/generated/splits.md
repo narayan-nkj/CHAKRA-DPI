@@ -1,8 +1,8 @@
 # CHAKRA-DPI Chronological Dataset Splits & Leakage Audit
 
 **Governing Standard:** `docs/PRD.md` Section 5 & Phase 08A Specification  
-**Generated At:** `2026-11-24T04:25:44.105176+00:00`  
-**Split Version Hash:** `1090413570a2138e`  
+**Generated At:** `2026-11-29T18:24:34.720460+00:00`  
+**Split Version Hash:** `3e8af78657967eb0`  
 **Scoring Strategy:** Source-Initiated Transaction Evaluation (Outflow Risk)  
 
 ---
@@ -21,10 +21,10 @@ To prevent temporal lookahead bias and model overfitting, the feature table is p
 
 | Split | Time Window | Total Rows | Fraud Positives (`is_fraud = 1`) | Benign Negatives (`is_fraud = 0`) | Positive Rate (%) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Train (60%)** | Start $\rightarrow$ Cutoff 1 | 4,461 | 14 | 4,447 | 0.31% |
-| **Validation (20%)** | Cutoff 1 $\rightarrow$ Cutoff 2 | 7,385 | 22 | 7,363 | 0.30% |
-| **Test (20%)** | Cutoff 2 $\rightarrow$ Horizon End | 7,973 | 20 | 7,953 | 0.25% |
-| **Total Combined** | Complete Horizon | **19,819** | **56** | **19,763** | **0.28%** |
+| **Train (60%)** | Start $\rightarrow$ Cutoff 1 | 4,505 | 45 | 4,460 | 1.00% |
+| **Validation (20%)** | Cutoff 1 $\rightarrow$ Cutoff 2 | 7,393 | 22 | 7,371 | 0.30% |
+| **Test (20%)** | Cutoff 2 $\rightarrow$ Horizon End | 7,975 | 20 | 7,955 | 0.25% |
+| **Total Combined** | Complete Horizon | **19,873** | **87** | **19,786** | **0.44%** |
 
 ### Statistical Power Verification for Test Set
 * **Test Set Positive Count:** `20` positive instances.
@@ -39,11 +39,17 @@ To ensure that machine learning models learn genuine topological patterns rather
 
 | Fraud Ring Identifier | Assigned Partition | Event Count | First Active Event | Final Active Event |
 | :--- | :--- | :---: | :--- | :--- |
-| `concentrator_fan_in` | `VAL` | 13 | `2026-11-18T18:00:31Z` | `2026-11-18T18:18:36Z` |
-| `dormant_awakening` | `TEST` | 20 | `2026-11-20T11:15:00Z` | `2026-11-20T15:55:58Z` |
+| `concentrator_fan_in` | `VAL` | 13 | `2026-11-18T18:04:10Z` | `2026-11-18T18:21:03Z` |
+| `dormant_awakening` | `TEST` | 20 | `2026-11-20T11:15:00Z` | `2026-11-20T15:26:44Z` |
 | `konnagar_scam` | `VAL` | 5 | `2026-11-18T14:15:00Z` | `2026-11-18T14:18:49Z` |
-| `smurfing_fan_out` | `TRAIN` | 14 | `2026-11-17T11:20:00Z` | `2026-11-17T11:37:53Z` |
-| `unjoined_leakage` | `VAL` | 4 | `2026-11-19T16:20:00Z` | `2026-11-19T16:24:59Z` |
+| `smurfing_fan_out` | `TRAIN` | 14 | `2026-11-17T11:20:00Z` | `2026-11-17T11:37:45Z` |
+| `train_concentrator_ring_1` | `TRAIN` | 7 | `2026-11-17T08:24:42Z` | `2026-11-17T08:31:16Z` |
+| `train_mule_chain_1` | `TRAIN` | 4 | `2026-11-16T08:24:00Z` | `2026-11-16T08:27:52Z` |
+| `train_mule_chain_3` | `TRAIN` | 5 | `2026-11-17T03:36:00Z` | `2026-11-17T03:39:46Z` |
+| `train_mule_chain_4` | `TRAIN` | 6 | `2026-11-17T13:12:00Z` | `2026-11-17T13:20:15Z` |
+| `train_smurfing_ring_1` | `TRAIN` | 8 | `2026-11-16T19:12:33Z` | `2026-11-16T19:18:39Z` |
+| `train_smurfing_ring_1_inflow` | `TRAIN` | 1 | `2026-11-16T18:57:00Z` | `2026-11-16T18:57:00Z` |
+| `unjoined_leakage` | `VAL` | 4 | `2026-11-19T16:20:00Z` | `2026-11-19T16:25:49Z` |
 
 ### Boundary Straddle Audit
 - *None: All fraud rings were strictly contained within single temporal windows.*

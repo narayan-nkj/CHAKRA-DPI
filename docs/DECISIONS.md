@@ -431,6 +431,22 @@ Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day plan
 
 ---
 
+### ADR-017: Realism-Driven Training Window Scenarios (cr10-A Step 1)
+* **Status:** ACCEPTED
+* **Context & Conflict:**
+  * Reviewer audit correctly identified that the training split (Days 1–2) previously contained only 14 positive instances across a single scenario ring (`smurfing_fan_out`). Rapid multi-hop pass-through mule activity was only scheduled on Day 3+ (Validation split).
+  * Consequently, the training split lacked realistic multi-hop pass-through velocity patterns, leaving innocent student tuition pass-throughs as the primary high-$V_p$ flows in training.
+* **Precedence Rule Applied:** Realism & Temporal Anti-Leakage (PRD Section 5 & DECISIONS.md).
+* **Decision & Resolution:**
+  * Injected realistic, seeded fraud scenario instances strictly within the training window (Days 1–2, ending well before the Day 3 train cutoff): 4 rapid multi-hop pass-through mule chains (3 to 6 hops, 40–140s holding time, amounts above and below ₹1,000 statutory threshold), 1 fan-out smurfing ring (8 mules), and 1 concentrator fan-in ring (7 feeders).
+  * Maintained strict fraud ring atomicity: every ring is assigned to a single split based on its earliest event; zero rings straddle split boundaries.
+  * Preserved Konnagar SYN-0042 in its exact position, and ensured hard negatives (student fee pass-through and Durga Puja merchants) exist across all splits.
+* **Impact Analysis:**
+  * Increases training split positives from 14 to statistically meaningful coverage across multiple topological archetypes.
+  * Enables the model to observe authentic multi-hop pass-through fraud during training without artificial data leakage.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
