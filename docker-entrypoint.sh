@@ -17,9 +17,18 @@ if [ ! -f "data/banks/bank_a.db" ]; then
     echo "[*] Ingesting pseudonymous edges across privacy boundary..."
     python src/token_service/hsm_mock.py
 
+    echo "[*] Generating dataset splits..."
+    python src/risk_service/dataset.py
+
     echo "[✔] First-start initialization complete."
 else
     echo "[✔] Existing databases detected in data/ volume. Skipping initialization."
+fi
+
+# Ensure splits exist in container volume if missing
+if [ ! -f "data/splits/train.csv" ] || [ ! -f "data/splits/train.parquet" ]; then
+    echo "[*] Dataset splits missing: generating splits..."
+    python src/risk_service/dataset.py
 fi
 
 # Execute the passed container command

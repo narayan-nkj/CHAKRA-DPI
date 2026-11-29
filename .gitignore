@@ -51,6 +51,10 @@ data/audit/*.db
 data/ground_truth/
 data/ground_truth/*.csv
 
+# Dataset splits (generated locally; manifest.json tracked)
+data/splits/*.csv
+data/splits/*.parquet
+
 # Private defense, panel & presentation materials
 docs/*.pdf
 docs/private/

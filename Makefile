@@ -1,4 +1,4 @@
-.PHONY: setup init-db init-db-reset test run-api run-ui eval clean help check-links docker-build docker-up docker-down
+.PHONY: setup init-db init-db-reset splits test run-api run-ui eval clean help check-links docker-build docker-up docker-down
 
 PYTHON ?= python3.12
 VENV ?= .venv
@@ -11,6 +11,7 @@ help:
 	@echo "make setup         : Create Python 3.12 virtualenv and install dependencies"
 	@echo "make init-db       : Instantiate all 4 SQLite databases"
 	@echo "make init-db-reset : Wipe and recreate all 4 SQLite databases"
+	@echo "make splits        : Build and save chronological train/val/test splits"
 	@echo "make test          : Run pytest test suite"
 	@echo "make check-links   : Run markdown relative link checker"
 	@echo "make run-api       : Start the Central Risk Relay FastAPI service"
@@ -32,7 +33,11 @@ init-db:
 init-db-reset:
 	@if [ -f $(VENV_PYTHON) ]; then $(VENV_PYTHON) src/init_dbs.py --reset; else $(PYTHON) src/init_dbs.py --reset; fi
 
+splits:
+	@if [ -f $(VENV_PYTHON) ]; then PYTHONPATH=. $(VENV_PYTHON) src/risk_service/dataset.py; else PYTHONPATH=. $(PYTHON) src/risk_service/dataset.py; fi
+
 test:
+	@if [ ! -f data/splits/train.csv ] || [ ! -f data/splits/train.parquet ]; then $(MAKE) splits; fi
 	@if [ -f $(VENV_PYTHON) ]; then $(VENV_PYTHON) -m pytest tests/ -v; else $(PYTHON) -m pytest tests/ -v; fi
 
 check-links:
