@@ -348,9 +348,10 @@ class AwsSync:
         worker = threading.Thread(target=self._drain_worker, daemon=True, name="AwsSyncDrain")
         worker.start()
 
-    def _drain_worker(self) -> None:
+    def _drain_worker(self, blocking: bool = False) -> None:
         """Drain local outbox files into S3 in an idempotent, append-only order."""
-        if not self._drain_lock.acquire(blocking=False):
+        timeout = 5.0 if blocking else -1
+        if not self._drain_lock.acquire(blocking=blocking, timeout=timeout):
             return
         try:
             client = self.get_s3_client()
@@ -430,6 +431,6 @@ class AwsSync:
     def sync_outbox_now(self) -> int:
         """Synchronously drain outbox (used in tests or manual trigger). Returns count synced."""
         before = self.get_pending_outbox_count()
-        self._drain_worker()
+        self._drain_worker(blocking=True)
         after = self.get_pending_outbox_count()
         return before - after

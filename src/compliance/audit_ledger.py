@@ -47,6 +47,121 @@ def compute_row_hash(prev_hash: str, payload_dict: Dict[str, Any]) -> str:
     return hashlib.sha256(combined.encode("utf-8")).hexdigest()
 
 
+def _ensure_receipts_table(conn: sqlite3.Connection) -> None:
+    """Ensure audit_receipts table exists in the compliance ledger database."""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS audit_receipts (
+            receipt_id TEXT PRIMARY KEY,
+            case_id TEXT NOT NULL,
+            chain_index INTEGER NOT NULL,
+            event_type TEXT NOT NULL,
+            decision_type TEXT,
+            language_code TEXT,
+            timestamp TEXT NOT NULL,
+            prev_hash TEXT NOT NULL,
+            row_hash TEXT NOT NULL,
+            notice_body_sha256 TEXT,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+
+
+def _emit_cloud_receipt(
+    ledger: "AuditLedger",
+    case_id: str,
+    event_type: str,
+    timestamp: str,
+    decision_type: Optional[str] = None,
+    language_code: Optional[str] = None,
+    notice_body_sha256: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """Record receipt in local SQLite ledger and enqueue for S3 cloud sync."""
+    try:
+        conn = ledger._get_connection()
+        _ensure_receipts_table(conn)
+        cur = conn.cursor()
+
+        # Find latest receipt for this case
+        cur.execute(
+            "SELECT chain_index, row_hash FROM audit_receipts WHERE case_id = ? ORDER BY chain_index DESC LIMIT 1;",
+            (case_id,),
+        )
+        last_receipt = cur.fetchone()
+
+        if last_receipt:
+            chain_index = int(last_receipt["chain_index"]) + 1
+            prev_hash = str(last_receipt["row_hash"])
+        else:
+            chain_index = 0
+            prev_hash = GENESIS_HASH
+
+        receipt_id = f"RCPT-{uuid.uuid4().hex[:16].upper()}"
+        receipt: Dict[str, Any] = {
+            "schema_version": "1.0",
+            "receipt_id": receipt_id,
+            "case_id": str(case_id),
+            "event_type": str(event_type),
+            "timestamp": str(timestamp),
+            "chain_index": int(chain_index),
+            "prev_hash": str(prev_hash),
+            "model_version": "baseline_lr_v1",
+            "feature_version": "v1",
+            "run_id": "CHAKRA-RUN-001",
+            "advisory_only": True,
+            "disclaimer": "Advisory only - requires human officer adjudication under Indian law",
+            "environment_marker": "SYNTHETIC",
+        }
+        if decision_type is not None:
+            receipt["decision_type"] = str(decision_type)
+        if language_code is not None:
+            receipt["language_code"] = str(language_code)
+        if notice_body_sha256 is not None:
+            receipt["notice_body_sha256"] = str(notice_body_sha256)
+
+        # Compute hash over all fields excluding row_hash
+        payload_copy = {k: v for k, v in receipt.items()}
+        row_hash = compute_row_hash(prev_hash, payload_copy)
+        receipt["row_hash"] = row_hash
+
+        cur.execute(
+            """
+            INSERT INTO audit_receipts
+            (receipt_id, case_id, chain_index, event_type, decision_type, language_code, timestamp, prev_hash, row_hash, notice_body_sha256, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                receipt_id,
+                str(case_id),
+                chain_index,
+                str(event_type),
+                str(decision_type) if decision_type else None,
+                str(language_code) if language_code else None,
+                str(timestamp),
+                str(prev_hash),
+                str(row_hash),
+                str(notice_body_sha256) if notice_body_sha256 else None,
+                datetime.now(timezone.utc).isoformat(),
+            ),
+        )
+        conn.commit()
+        conn.close()
+
+        # Non-blocking enqueue to AWS sync layer
+        try:
+            from src.aws_sync import AwsSync
+
+            sync = AwsSync.get_instance()
+            sync.enqueue_receipt(receipt)
+        except Exception:
+            pass
+
+        return receipt
+    except Exception:
+        return None
+
+
 class AuditLedger:
     """Cryptographic tamper-evident compliance audit ledger."""
 
@@ -136,6 +251,14 @@ class AuditLedger:
         record["decision_id"] = dec_id
         record["prev_hash"] = prev_hash
         record["row_hash"] = row_hash
+
+        _emit_cloud_receipt(
+            self,
+            case_id=case_id,
+            event_type="DECISION",
+            timestamp=decided_ts,
+            decision_type=decision_type,
+        )
         return record
 
     def append_grievance(
@@ -146,6 +269,7 @@ class AuditLedger:
         escalation_ref: Optional[str] = None,
         logged_at: Optional[str] = None,
         entry_id: Optional[str] = None,
+        _cloud_event_type: Optional[str] = "GRIEVANCE",
     ) -> Dict[str, Any]:
         """Append a customer or officer disagreement statement to grievance_disagreement_log."""
         if actor not in VALID_ACTORS:
@@ -195,6 +319,14 @@ class AuditLedger:
         record["entry_id"] = ent_id
         record["prev_hash"] = prev_hash
         record["row_hash"] = row_hash
+
+        if _cloud_event_type:
+            _emit_cloud_receipt(
+                self,
+                case_id=case_id,
+                event_type=_cloud_event_type,
+                timestamp=log_ts,
+            )
         return record
 
     def verify_chain(self, table_name: str = "reviewer_decisions") -> Tuple[bool, List[str]]:
@@ -297,14 +429,23 @@ class AuditLedger:
         logged_at: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Record an SLA status transition into the hash-chained grievance/transition audit log."""
+        log_ts = logged_at or datetime.now(timezone.utc).isoformat()
         statement = f"SLA_TRANSITION to '{new_status}'. Reason: {reason}"
-        return self.append_grievance(
+        res = self.append_grievance(
             case_id=case_id,
             actor=actor,
             statement_text=statement,
             escalation_ref=escalation_ref or case_id,
-            logged_at=logged_at,
+            logged_at=log_ts,
+            _cloud_event_type=None,
         )
+        _emit_cloud_receipt(
+            self,
+            case_id=case_id,
+            event_type="SLA",
+            timestamp=log_ts,
+        )
+        return res
 
     def append_notice_log(
         self,
@@ -313,14 +454,42 @@ class AuditLedger:
         language: str,
         template_version: str,
         logged_at: Optional[str] = None,
+        notice_body_sha256: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Record the generation of a customer notice into the hash-chained audit log."""
+        log_ts = logged_at or datetime.now(timezone.utc).isoformat()
         statement = f"NOTICE_ISSUED: notice_id={notice_id}, language={language}, template_v={template_version}"
-        return self.append_grievance(
+        res = self.append_grievance(
             case_id=case_id,
             actor="OFFICER",
             statement_text=statement,
             escalation_ref=notice_id,
-            logged_at=logged_at,
+            logged_at=log_ts,
+            _cloud_event_type=None,
         )
+        _emit_cloud_receipt(
+            self,
+            case_id=case_id,
+            event_type="NOTICE",
+            timestamp=log_ts,
+            language_code=language,
+            notice_body_sha256=notice_body_sha256,
+        )
+        return res
+
+    def get_receipts(self, case_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Retrieve audit receipts from local ledger, optionally filtered by case_id."""
+        conn = self._get_connection()
+        _ensure_receipts_table(conn)
+        cur = conn.cursor()
+        if case_id:
+            cur.execute(
+                "SELECT * FROM audit_receipts WHERE case_id=? ORDER BY chain_index ASC;",
+                (case_id,),
+            )
+        else:
+            cur.execute("SELECT * FROM audit_receipts ORDER BY case_id ASC, chain_index ASC;")
+        rows = [dict(r) for r in cur.fetchall()]
+        conn.close()
+        return rows
 

@@ -28,6 +28,7 @@ Implements Guide Day 16 / PRD Section 2.1 (FR-5), Section 3 Layer 4 & Section 8:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -229,12 +230,14 @@ class NoticeEngine:
         conn.close()
 
         # 6. Log issuance event to audit ledger
+        body_sha256 = hashlib.sha256(notice_body.encode("utf-8")).hexdigest()
         self.ledger.append_notice_log(
             case_id=case_id,
             notice_id=nid,
             language=lang_upper,
             template_version=template["template_version"],
             logged_at=gen_ts,
+            notice_body_sha256=body_sha256,
         )
 
         return {
