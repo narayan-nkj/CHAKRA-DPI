@@ -81,4 +81,20 @@ In Phase 07, CHAKRA-DPI introduces a comparative compute lab benchmarking pseudo
 
 ---
 
+## 6. AWS KMS-Backed Epoch Keys (Optional Envelope Encryption Mode)
+
+CHAKRA-DPI supports an optional cloud key-management integration via **AWS Key Management Service (AWS KMS)**:
+
+* **Master Key Isolation:** The master Customer Master Key (CMK) lives strictly inside AWS KMS Hardware Security Modules (FIPS 140-3 / FIPS 140-2 Level 3 hardware security boundary). Master key material never leaves AWS infrastructure.
+* **Envelope Encryption Architecture:**
+  1. On `create_epoch()`, `MockHSMService` calls `kms.generate_data_key(KeyId=kms_key_id, KeySpec="AES_256")`.
+  2. The AWS KMS HSM returns a 256-bit data key in plaintext and an encrypted `CiphertextBlob`.
+  3. **Zero Plaintext on Disk:** Only the encrypted `CiphertextBlob` is stored on disk in SQLite (`epoch_keys.ciphertext_blob_hex`). The column `mock_secret_hex` is replaced with `"[KMS_ENCRYPTED]"`. Plaintext keys are NEVER written to disk.
+  4. **In-Memory HMAC Derivation:** The tokenization HMAC key is derived in volatile RAM via $\text{SHA-256}(\text{"CHAKRA-EPOCH-HMAC:"} \parallel \text{plaintext\_bytes})$.
+  5. **Restart & Fail-Closed Decrypt:** On process restart, `MockHSMService` decrypts the `CiphertextBlob` by calling `kms.decrypt()`. If KMS is unreachable, network connectivity fails, or IAM credentials are invalid, the service **fails closed**: tokenization requests are blocked, and an audit event (`KMS_DECRYPT`, status: `FAILED`) is logged to `kms_access_logs`.
+* **KMS Audit Trail & Zero Leakage:** Every KMS operation (`KMS_GENERATE_DATA_KEY`, `KMS_DECRYPT`) writes an immutable record to `kms_access_logs` capturing operation, masked key ID (`arn:.../key/1234...5678`), timestamp, and status. Key bytes are never logged or stored.
+* **Honest Scope Limitation:** *Tested with a mock (`moto`) only; requires an active AWS KMS key ARN and valid AWS credentials in production.*
+
+---
+
 *This document is maintained as part of the official transparency artifacts.*

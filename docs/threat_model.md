@@ -76,7 +76,8 @@ The table below catalogs the 9 critical threats identified across the CHAKRA-DPI
 - **Mitigation Architecture:**
   - Key lifetimes are strictly constrained to 24 hours. Once rotated, compromised older keys cannot be used to decrypt future traffic.
   - Salted account identifiers: account IDs are normalized with canonical bank prefixes, preventing cross-bank dictionary collision.
-- **Production Requirement:** In production, $K_{\text{epoch}}$ must be generated and sealed inside a PCI-PTS / FIPS 140-3 Level 3 HSM. The secret must never exist in host RAM outside the cryptographic boundary.
+  - **AWS KMS Envelope Encryption (Optional Layer):** When `aws.use_aws_kms: true` is enabled, the master key lives in AWS KMS HSMs (FIPS 140-3 Level 3). Only encrypted data keys (`CiphertextBlob`) reside in SQLite; plaintext keys exist strictly in volatile RAM. Process restarts decrypt keys on-demand and fail closed upon any network or IAM anomaly.
+- **Production Requirement:** In production, $K_{\text{epoch}}$ must be generated and sealed inside a PCI-PTS / FIPS 140-3 Level 3 HSM (or AWS KMS CMK). The secret must never exist on persistent disk storage. *(Tested with a mock [moto] only; requires an active AWS KMS key ARN in production).*
 
 ### Threat 2: Token Linkability & Topological De-anonymization
 - **Vulnerability:** Even if tokens are cryptographic pseudonyms, graph topology itself leaks metadata. If an attacker knows that a specific company pays 5,000 employees on the 1st of every month, an out-degree-5000 star node active on that day can be inferred to be that company.

@@ -36,6 +36,15 @@ def derive_demo_master_secret(seed: int = 42) -> bytes:
     return hashlib.sha256(f"CHAKRA-DEMO-MASTER-SEED-{seed}".encode("utf-8")).digest()
 
 
+def mask_kms_key_id(key_id: str) -> str:
+    """Return a masked representation of KMS key ARN or ID without leaking full path."""
+    if not key_id:
+        return "local-mock"
+    if len(key_id) <= 12:
+        return key_id
+    return f"{key_id[:8]}...{key_id[-4:]}"
+
+
 class TokenServiceError(Exception):
     """Base exception for Token Service errors."""
     pass
@@ -117,6 +126,33 @@ class MockHSMService:
                 self.seed,
             )
 
+        # Resolve AWS KMS configuration
+        self.use_aws_kms = False
+        self.kms_key_id = ""
+        self.aws_region = "ap-south-1"
+
+        if os.path.exists(config_path):
+            try:
+                with open(config_path, "r", encoding="utf-8") as f:
+                    cfg_all = yaml.safe_load(f) or {}
+                    aws_blk = cfg_all.get("aws", {})
+                    self.use_aws_kms = bool(aws_blk.get("use_aws_kms", False))
+                    self.kms_key_id = str(aws_blk.get("kms_key_id", ""))
+                    self.aws_region = str(aws_blk.get("region", "ap-south-1"))
+            except Exception:
+                pass
+
+        if "CHAKRA_USE_AWS_KMS" in os.environ:
+            self.use_aws_kms = os.environ["CHAKRA_USE_AWS_KMS"].strip().lower() in ("1", "true", "yes", "on")
+        if "CHAKRA_KMS_KEY_ID" in os.environ:
+            self.kms_key_id = os.environ["CHAKRA_KMS_KEY_ID"].strip()
+        if "AWS_REGION" in os.environ:
+            self.aws_region = os.environ["AWS_REGION"].strip()
+
+        # In-memory key cache: epoch_id -> plaintext 256-bit HMAC key
+        self._key_cache: Dict[str, bytes] = {}
+        self._kms_client = None
+
         # In-memory rate limiting tracker: bank_id -> deque of timestamps
         self._rate_trackers: Dict[str, collections.deque] = collections.defaultdict(collections.deque)
 
@@ -140,7 +176,10 @@ class MockHSMService:
             valid_from TEXT NOT NULL,
             valid_to TEXT NOT NULL,
             overlap_until TEXT NOT NULL,
-            is_revoked INTEGER DEFAULT 0
+            is_revoked INTEGER DEFAULT 0,
+            kms_backed INTEGER DEFAULT 0,
+            kms_key_id TEXT DEFAULT '',
+            ciphertext_blob_hex TEXT DEFAULT ''
         );
         """)
         cur.execute("""
@@ -150,11 +189,69 @@ class MockHSMService:
             epoch_id TEXT NOT NULL,
             operation TEXT NOT NULL,
             timestamp TEXT NOT NULL,
+            key_id TEXT DEFAULT '',
+            status TEXT DEFAULT 'SUCCESS',
             FOREIGN KEY(epoch_id) REFERENCES epoch_keys(epoch_id)
         );
         """)
+
+        # Incremental migrations if tables already existed
+        for col, col_def in [
+            ("kms_backed", "INTEGER DEFAULT 0"),
+            ("kms_key_id", "TEXT DEFAULT ''"),
+            ("ciphertext_blob_hex", "TEXT DEFAULT ''"),
+        ]:
+            try:
+                cur.execute(f"ALTER TABLE epoch_keys ADD COLUMN {col} {col_def};")
+            except sqlite3.OperationalError:
+                pass
+
+        for col, col_def in [("key_id", "TEXT DEFAULT ''"), ("status", "TEXT DEFAULT 'SUCCESS'")]:
+            try:
+                cur.execute(f"ALTER TABLE kms_access_logs ADD COLUMN {col} {col_def};")
+            except sqlite3.OperationalError:
+                pass
+
         conn.commit()
         conn.close()
+
+    def _get_kms_client(self) -> Any:
+        """Lazily initialize boto3 KMS client."""
+        if self._kms_client is None:
+            import boto3
+            from botocore.config import Config
+
+            b_cfg = Config(connect_timeout=3, read_timeout=5, retries={"max_attempts": 2})
+            self._kms_client = boto3.client("kms", region_name=self.aws_region, config=b_cfg)
+        return self._kms_client
+
+    def _log_kms_call(
+        self,
+        requesting_bank_id: str,
+        epoch_id: str,
+        operation: str,
+        key_id: str,
+        status: str = "SUCCESS",
+        conn: Optional[sqlite3.Connection] = None,
+    ) -> None:
+        """Log KMS operation with masked key ID, status, and zero secret material."""
+        should_close = False
+        if conn is None:
+            conn = self._get_connection()
+            should_close = True
+        cur = conn.cursor()
+        ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        masked = mask_kms_key_id(key_id)
+        cur.execute(
+            """
+            INSERT INTO kms_access_logs (requesting_bank_id, epoch_id, operation, timestamp, key_id, status)
+            VALUES (?, ?, ?, ?, ?, ?);
+            """,
+            (requesting_bank_id, epoch_id, operation, ts, masked, status),
+        )
+        if should_close:
+            conn.commit()
+            conn.close()
 
     def _log_access(self, requesting_bank_id: str, epoch_id: str, operation: str):
         """Append an immutable audit entry to kms_access_logs."""
@@ -162,8 +259,8 @@ class MockHSMService:
         cur = conn.cursor()
         ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
         cur.execute("""
-            INSERT INTO kms_access_logs (requesting_bank_id, epoch_id, operation, timestamp)
-            VALUES (?, ?, ?, ?);
+            INSERT INTO kms_access_logs (requesting_bank_id, epoch_id, operation, timestamp, key_id, status)
+            VALUES (?, ?, ?, ?, 'local-mock', 'SUCCESS');
         """, (requesting_bank_id, epoch_id, operation, ts))
         conn.commit()
         conn.close()
@@ -231,15 +328,50 @@ class MockHSMService:
             if cur.fetchone():
                 return ep_id
 
-            cur.execute("""
-                INSERT INTO epoch_keys (epoch_id, mock_secret_hex, valid_from, valid_to, overlap_until, is_revoked)
-                VALUES (?, ?, ?, ?, ?, 0);
-            """, (
-                ep_id, secret_hex,
-                t_from.isoformat(),
-                t_to.isoformat(),
-                t_overlap.isoformat()
-            ))
+            if self.use_aws_kms and self.kms_key_id:
+                try:
+                    kms = self._get_kms_client()
+                    resp = kms.generate_data_key(KeyId=self.kms_key_id, KeySpec="AES_256")
+                    plaintext_bytes = resp["Plaintext"]
+                    ciphertext_blob = resp["CiphertextBlob"]
+                    ciphertext_hex = ciphertext_blob.hex()
+                except Exception as exc:
+                    raise TokenServiceError(f"AWS KMS generate_data_key failed: {exc}") from exc
+
+                # Derive 256-bit HMAC key locally from KMS data key
+                epoch_hmac_key = hashlib.sha256(b"CHAKRA-EPOCH-HMAC:" + plaintext_bytes).digest()
+                self._key_cache[ep_id] = epoch_hmac_key
+
+                cur.execute("""
+                    INSERT INTO epoch_keys (epoch_id, mock_secret_hex, valid_from, valid_to, overlap_until, is_revoked, kms_backed, kms_key_id, ciphertext_blob_hex)
+                    VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?);
+                """, (
+                    ep_id,
+                    "[KMS_ENCRYPTED]",
+                    t_from.isoformat(),
+                    t_to.isoformat(),
+                    t_overlap.isoformat(),
+                    mask_kms_key_id(self.kms_key_id),
+                    ciphertext_hex,
+                ))
+                self._log_kms_call(
+                    requesting_bank_id,
+                    ep_id,
+                    "KMS_GENERATE_DATA_KEY",
+                    self.kms_key_id,
+                    "SUCCESS",
+                    conn=conn,
+                )
+            else:
+                cur.execute("""
+                    INSERT INTO epoch_keys (epoch_id, mock_secret_hex, valid_from, valid_to, overlap_until, is_revoked, kms_backed, kms_key_id, ciphertext_blob_hex)
+                    VALUES (?, ?, ?, ?, ?, 0, 0, 'local-mock', '');
+                """, (
+                    ep_id, secret_hex,
+                    t_from.isoformat(),
+                    t_to.isoformat(),
+                    t_overlap.isoformat()
+                ))
             conn.commit()
         finally:
             conn.close()
@@ -309,6 +441,34 @@ class MockHSMService:
         conn.close()
         return dict(row) if row else None
 
+    def _get_epoch_key_bytes(self, ep: Dict[str, Any], requesting_bank_id: str) -> bytes:
+        """Retrieve 256-bit epoch HMAC key, decrypting via AWS KMS if KMS-backed."""
+        ep_id = ep["epoch_id"]
+        # Check in-memory key cache first
+        if ep_id in self._key_cache:
+            return self._key_cache[ep_id]
+
+        if ep.get("kms_backed") == 1 or ep.get("mock_secret_hex") == "[KMS_ENCRYPTED]":
+            ciphertext_hex = ep.get("ciphertext_blob_hex", "")
+            if not ciphertext_hex:
+                raise TokenServiceError(f"Epoch '{ep_id}' is marked KMS-backed but missing ciphertext blob.")
+
+            try:
+                kms = self._get_kms_client()
+                ciphertext_bytes = bytes.fromhex(ciphertext_hex)
+                dec_resp = kms.decrypt(CiphertextBlob=ciphertext_bytes)
+                plaintext_bytes = dec_resp["Plaintext"]
+                key_id_used = str(dec_resp.get("KeyId", self.kms_key_id))
+                self._log_kms_call(requesting_bank_id, ep_id, "KMS_DECRYPT", key_id_used, "SUCCESS")
+                epoch_hmac_key = hashlib.sha256(b"CHAKRA-EPOCH-HMAC:" + plaintext_bytes).digest()
+                self._key_cache[ep_id] = epoch_hmac_key
+                return epoch_hmac_key
+            except Exception as exc:
+                self._log_kms_call(requesting_bank_id, ep_id, "KMS_DECRYPT", self.kms_key_id, "FAILED")
+                raise TokenServiceError(f"Fail-closed: KMS decrypt failed for epoch '{ep_id}': {exc}") from exc
+
+        return bytes.fromhex(ep["mock_secret_hex"])
+
     def tokenize(
         self,
         account_id: str,
@@ -344,7 +504,7 @@ class MockHSMService:
 
         # Canonical normalization
         canonical_id = normalize_account_identifier(account_id)
-        key_bytes = bytes.fromhex(ep["mock_secret_hex"])
+        key_bytes = self._get_epoch_key_bytes(ep, requesting_bank_id)
 
         # Compute HMAC-SHA-256
         token = hmac.new(key_bytes, canonical_id.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -397,7 +557,17 @@ class MockHSMService:
         if not ep1 or not ep2:
             return 0.0
 
-        if ep1["mock_secret_hex"] == ep2["mock_secret_hex"]:
+        if (
+            ep1["mock_secret_hex"] != "[KMS_ENCRYPTED]"
+            and ep1["mock_secret_hex"] == ep2["mock_secret_hex"]
+        ):
+            return 1.0
+        if (
+            ep1.get("kms_backed") == 1
+            and ep2.get("kms_backed") == 1
+            and ep1.get("ciphertext_blob_hex")
+            and ep1.get("ciphertext_blob_hex") == ep2.get("ciphertext_blob_hex")
+        ):
             return 1.0
 
         # Across disjoint epochs with different secrets, deterministic hashes never collide
