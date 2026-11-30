@@ -24,6 +24,7 @@ data/splits/*.csv
 data/splits/*.parquet
 data/ground_truth/
 data/cache/
+data/aws_outbox/
 data/*.db
 data/.bootstrap_ready
 data/.bootstrap.lock

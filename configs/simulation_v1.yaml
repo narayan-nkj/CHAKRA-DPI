@@ -127,3 +127,17 @@ scenarios:
         amount_per_mule_range: [14000, 21000]
         burst_window_sec: 500
         start_day_offset: 2.35  # Day 2 at 08:24 UTC
+
+# Optional AWS Integration Layer (cr12 - Default OFF)
+aws:
+  enabled: false
+  region: "ap-south-1"
+  s3_bucket: ""
+  s3_prefix: "chakra-dpi/"
+  use_aws_kms: false
+  kms_key_id: ""
+  model_backup: true
+  upload_audit_receipts: true
+  connect_timeout_sec: 3
+  read_timeout_sec: 5
+  max_attempts: 2
