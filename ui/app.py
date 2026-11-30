@@ -27,6 +27,7 @@ import streamlit as st
 
 from ui.data_service import DataService
 from ui.styles import THEME_CSS, render_scroll_to_top_if_needed
+from ui.components.aws_status import render_aws_cloud_status
 from ui.views.view1_privacy import render_view1
 from ui.views.view2_war_room import render_view2
 from ui.views.view3_notices import render_view3
@@ -115,6 +116,8 @@ with st.sidebar:
         {"<div style='margin-top: 6px;'><span style='color: #B45309; font-weight: 700;'>🔑 Demo keys: deterministic, not for production</span></div>" if sys_info.deterministic_demo_keys else ""}
     </div>
     """, unsafe_allow_html=True)
+
+    render_aws_cloud_status()
 
     st.markdown("---")
     st.caption(

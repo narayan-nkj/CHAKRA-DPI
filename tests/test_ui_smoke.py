@@ -753,4 +753,50 @@ def test_prototype_banner_on_every_view():
         ), f"Missing prototype banner in {view_name}"
 
 
+def test_ui_aws_status_badge_disabled():
+    """Verify that the UI displays 'AWS: not configured (local mode)' when AWS is disabled."""
+    from src.aws_sync import AwsSync, AwsConfig
+    AwsSync.reset_instance()
+    cfg = AwsConfig(enabled=False)
+    AwsSync.get_instance(config=cfg)
+
+    at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+    at.run()
+    assert not at.exception
+
+    all_md = " ".join(md.value for md in at.sidebar.markdown)
+    all_captions = " ".join(c.value for c in at.sidebar.caption)
+    assert "AWS: not configured (local mode)" in all_md
+    assert "Running entirely offline" in all_captions
+    AwsSync.reset_instance()
+
+
+def test_ui_aws_status_badge_connected_moto():
+    """Verify that the UI displays 'AWS: Connected' badge when AWS is enabled with reachable mock S3."""
+    from moto import mock_aws
+    import boto3
+    from src.aws_sync import AwsSync, AwsConfig
+
+    with mock_aws():
+        region = "ap-south-1"
+        bucket = "test-ui-chakra-bucket"
+        s3 = boto3.client("s3", region_name=region)
+        s3.create_bucket(Bucket=bucket, CreateBucketConfiguration={"LocationConstraint": region})
+
+        AwsSync.reset_instance()
+        cfg = AwsConfig(enabled=True, region=region, s3_bucket=bucket)
+        AwsSync.get_instance(config=cfg)
+
+        at = AppTest.from_file(APP_PATH, default_timeout=30.0)
+        at.run()
+        assert not at.exception
+
+        all_md = " ".join(md.value for md in at.sidebar.markdown)
+        assert "AWS: Connected" in all_md
+        assert "ap-south-1" in all_md
+
+        AwsSync.reset_instance()
+
+
+
 
