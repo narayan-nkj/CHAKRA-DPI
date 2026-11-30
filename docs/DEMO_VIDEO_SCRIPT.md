@@ -2,7 +2,7 @@
 
 **Document:** `docs/DEMO_VIDEO_SCRIPT.md`  
 **Phase:** 19D (Guide Day 29)  
-**Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate)  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
 **Theme:** Disaster Management & Community Safety (Community Cyber Safety)  
 **Target Duration:** Exactly 180 seconds (3:00)  
 **Target Audience:** Technical evaluators, banking regulators (RBI/FIU-IND), and public cyber safety adjudicators.
@@ -172,7 +172,7 @@ docker compose up -d
   > "To conclude with complete scientific honesty: CHAKRA-DPI is a synthetic-data prototype. It does not freeze accounts autonomously, it does not claim real-time processing or certified HSM hardware, and the SYN-0042 score is driven by dormancy, not velocity. It is an advisory decision-support system built to prove that community cyber safety and citizen livelihood can be defended together. Thank you."
 * **Optional Hindi Alternative (Closing Line):**
   > "चक्र-डीपीआई नागरिक सुरक्षा और आजीविका दोनों की रक्षा के लिए एक पारदर्शी और मानव-नियंत्रित ढांचा है। धन्यवाद।"
-* **Expected Result:** Clear, humble, academically rigorous conclusion adhering to SFIC standards.
+* **Expected Result:** Clear, humble, academically rigorous conclusion adhering to competition transparency standards.
 
 ---
 

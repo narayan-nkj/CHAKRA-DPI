@@ -1,8 +1,7 @@
 # CHAKRA-DPI: Product Requirements Document (PRD) & Technical Specification
 
 **Project Name:** CHAKRA-DPI (Cross-Bank Fraud Velocity & Citizen Protection Infrastructure)  
-**Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate)  
-**Application ID:** `SFIC-WB-3789`  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
 **Theme:** Disaster Management & Community Safety (Community Cyber Safety)  
 
 ---
@@ -17,7 +16,7 @@
 ### 1.2 Target Personas
 1. **Bank Nodal Officer (Fraud Operations):** Reviews flagged cases, verifies cross-bank coverage, inspects feature SHAP/coefficient explanations, and renders manual decisions.
 2. **Compliance & Audit Officer:** Tracks statutory compliance under RBI Draft (KYC) Amendment Directions 2026 (Annex III), manages statutory countdowns (20+10+30 days), generates vernacular notices, and inspects immutable audit trails.
-3. **Simulation Operator / SFIC Evaluator:** Triggers scenario-based attacks (e.g., Konnagar ₹5,00,000 scam, Durga Puja merchant surge, smurfing, unjoined bank leakage) to test model behavior, privacy boundaries, and system latency.
+3. **Simulation Operator / Hackathon Evaluator:** Triggers scenario-based attacks (e.g., Konnagar ₹5,00,000 scam, Durga Puja merchant surge, smurfing, unjoined bank leakage) to test model behavior, privacy boundaries, and system latency.
 
 ---
 

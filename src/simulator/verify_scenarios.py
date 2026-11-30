@@ -281,7 +281,7 @@ def verify_simulation_logs(
     md.extend([
         "",
         "---",
-        "*Verification completed and validated under SFIC 2026 Phase 04.*"
+        "*Verification completed and validated under Phase 04.*"
     ])
 
     report_text = "\n".join(md)

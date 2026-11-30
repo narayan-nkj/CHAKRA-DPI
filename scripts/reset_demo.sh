@@ -29,7 +29,10 @@ echo "=== [5/6] Training Baseline Logistic Regression & Fitting Platt/Isotonic C
 PYTHONPATH=. "$PYTHON_BIN" src/risk_service/baseline_model.py
 PYTHONPATH=. "$PYTHON_BIN" src/risk_service/calibration.py
 
-echo "=== [6/6] Executing 4-Pillar Evaluation Suite ==="
+echo "=== [6/7] Executing 4-Pillar Evaluation Suite ==="
 PYTHONPATH=. "$PYTHON_BIN" eval/run_all.py
+
+echo "=== [7/7] Seeding Demo Advisory Cases (SYN-0042 & SYN-0042-INNOCENT) ==="
+PYTHONPATH=. "$PYTHON_BIN" scripts/seed_advisory_cases.py
 
 echo "=== [✔] Demo State Reset Complete and Fresh ==="

@@ -352,7 +352,7 @@ def test_e2e_student_tuition_fee_passthrough(api_client):
 def test_e2e_absence_of_autonomous_enforcement(api_client):
     """Enforce strict architectural ban on autonomous fund freezes and liens.
 
-    PRD Mandate (Section 2.2 NFRs & CLAUDE.md Section 2):
+    PRD Mandate (Section 2.2 NFRs & Constitutional Safety Guardrails):
     - Under NO circumstances shall automated fund freeze, lien placement, or blocking code exist.
     - All enforcement requires independent human nodal officer review.
     - Any simulated or probe HTTP requests attempting to trigger freezes or debit funds must return HTTP 404.
@@ -516,15 +516,31 @@ def test_e2e_docker_compose_lifecycle():
         assert api_healthy, "Docker service 'chakra-dpi-api' did not report healthy on port 8000 within 90s"
         assert ui_healthy, "Docker service 'chakra-dpi-ui' did not report healthy on port 8501 within 90s"
 
-        # 5. Assert API health invariants
+        # 5. Assert API health invariants & populated graph state
         assert api_payload.get("status") == "healthy"
         assert api_payload.get("advisory_only") is True
         assert "graph_nodes" in api_payload
         assert "graph_edges" in api_payload
         assert api_payload["graph_nodes"] > 0
         assert api_payload["graph_edges"] > 0
+        assert 5 <= api_payload["graph_edges"] <= 50, f"Unexpected active graph edges: {api_payload['graph_edges']}"
 
-        # 6. Assert UI root page responds HTTP 200
+        # 6. Assert populated advisory cases (non-empty, SYN-0042 present)
+        with urllib.request.urlopen("http://localhost:8000/cases", timeout=5) as cases_resp:
+            assert cases_resp.status == 200
+            cases_data = json.loads(cases_resp.read().decode("utf-8"))
+            assert cases_data.get("total_cases", 0) >= 1
+            case_ids = [c["case_id"] for c in cases_data.get("cases", [])]
+            assert "SYN-0042" in case_ids, f"SYN-0042 missing from advisory cases: {case_ids}"
+
+        # Assert specific case detail endpoint responds with PRIORITY band
+        with urllib.request.urlopen("http://localhost:8000/cases/SYN-0042", timeout=5) as syn42_resp:
+            assert syn42_resp.status == 200
+            syn42_data = json.loads(syn42_resp.read().decode("utf-8"))
+            assert syn42_data["case_id"] == "SYN-0042"
+            assert syn42_data["score_band"] == "PRIORITY"
+
+        # 7. Assert UI root page responds HTTP 200
         with urllib.request.urlopen("http://localhost:8501", timeout=5) as root_resp:
             assert root_resp.status == 200
 

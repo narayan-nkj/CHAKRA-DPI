@@ -80,4 +80,4 @@ Hold time $\tau_{\text{hold}}$ is the primary input to Pass-Through Velocity $V_
 | **Kirana Merchants** | 514 | > 48.0h | > 48.0h | > 48.0h | > 48.0h | > 48.0h | High Retention ($S_{\text{sweep}} = 0.0\%$) |
 
 ---
-*Verification completed and validated under SFIC 2026 Phase 04.*
+*Verification completed and validated under Phase 04.*

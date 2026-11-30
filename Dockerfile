@@ -29,12 +29,13 @@ COPY configs/ ./configs/
 COPY eval/ ./eval/
 COPY scripts/ ./scripts/
 COPY tests/ ./tests/
+COPY docs/generated/ ./docs/generated/
 COPY data/models/ ./data/models/
 COPY data/splits/ ./data/splits/
 COPY pyproject.toml README.md Makefile ./
 COPY docker-entrypoint.sh ./
 
-RUN chmod +x docker-entrypoint.sh
+RUN chmod +x docker-entrypoint.sh scripts/*.py
 
 # Entrypoint initializes databases on first run if volume is empty
 ENTRYPOINT ["./docker-entrypoint.sh"]

@@ -1,7 +1,7 @@
 # CHAKRA-DPI: Nodal Officer War-Room Dashboard Guide
 
 **Version:** 1.0.0 (Phase 15 / PRD Section 8)  
-**Target Audience:** Bank Nodal Officers, SFIC Evaluators, Law Enforcement Liaison Officers  
+**Target Audience:** Bank Nodal Officers, Hackathon Evaluators, Law Enforcement Liaison Officers  
 **Mandatory Legal Notice:** **ADVISORY ONLY - SYNTHETIC DATA - Human officers make all decisions.**  
 
 ---
@@ -149,7 +149,7 @@ View 4 provides evaluators, data scientists, and regulatory auditors with empiri
 
 ## 6. Human Screenshot Capture Checklist
 
-For demonstration reports, SFIC submission slides, and audit dossiers, capture the following standard high-resolution screenshots from `http://localhost:8501`:
+For demonstration reports, hackathon submission slides, and audit dossiers, capture the following standard high-resolution screenshots from `http://localhost:8501`:
 
 ### View 1: Privacy Boundary Inspector
 - [ ] **Screenshot 01 — Top Advisory Banner & System Telemetry Sidebar**

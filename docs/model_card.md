@@ -4,7 +4,7 @@
 **Standard Compliance:** Mitchell et al. (2019), ACM FAT* Standards, PRD Section 5.2, Section 6 & Section 2.2  
 **Governance Classification:** `CALIBRATED_UNVERIFIED_ADVISORY_ONLY` (per ADR-011)  
 **Last Updated:** 2026-11-22  
-**Challenge Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (`SFIC-WB-3789`)  
+**Challenge Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
 
 ---
 

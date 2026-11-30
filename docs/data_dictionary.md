@@ -1,8 +1,8 @@
 # CHAKRA-DPI Data Dictionary & Privacy Boundary Matrix
 
 **Project Name:** CHAKRA-DPI (Cross-Bank Fraud Velocity & Citizen Protection Infrastructure)  
-**Application ID:** `SFIC-WB-3789`  
-**Governing Standard:** `docs/PRD.md` Section 4 & `CLAUDE.md` Section 3  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
+**Governing Standard:** `docs/PRD.md` Section 4 and Constitutional Guardrails  
 **Last Updated:** 2026-11-22  
 
 ---

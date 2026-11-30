@@ -20,8 +20,13 @@ data/banks/*.db
 data/kms/*.db
 data/central/*.db
 data/audit/*.db
+data/splits/*.csv
+data/splits/*.parquet
 data/ground_truth/
 data/cache/
+data/*.db
+data/.bootstrap_ready
+data/.bootstrap.lock
 
 # Private documentation & artifacts
 CLAUDE.md

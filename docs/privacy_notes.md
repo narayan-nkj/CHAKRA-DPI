@@ -1,8 +1,7 @@
 # CHAKRA-DPI Privacy Engineering & Residual Linkability Notes
 
 **Project Name:** CHAKRA-DPI (Cross-Bank Fraud Velocity & Citizen Protection Infrastructure)  
-**Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region  
-**Application ID:** `SFIC-WB-3789`  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
 **Governing Principles:** NFR Privacy Transparency & PRD Section 3 (Layer 2)  
 **Last Updated:** 2026-11-22  
 
@@ -82,4 +81,4 @@ In Phase 07, CHAKRA-DPI introduces a comparative compute lab benchmarking pseudo
 
 ---
 
-*This document is maintained as part of the official SFIC 2026 transparency artifacts.*
+*This document is maintained as part of the official transparency artifacts.*

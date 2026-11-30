@@ -110,16 +110,19 @@ flowchart LR
 An automated container orchestration test (`test_e2e_docker_compose_lifecycle` in `tests/test_e2e.py`) verified the complete multi-service stack using Docker Desktop (Engine 29.9.3, Compose v5.7.0 on macOS arm64):
 
 * **Execution Status:** **PASSED** (Executed live without skips).
-* **Build Duration:** **~1.4 seconds** (using cached layers from `Dockerfile` based on `python:3.12-slim`).
+* **Build Duration:** **~1.6 seconds** (using cached layers from `Dockerfile` based on `python:3.12-slim`).
+* **First-Start Cold Bootstrap Duration:** **~22.0 seconds** (measured from cold boot with empty volume to full deterministic initialization of 5 bank DBs, 19,873 edges, splits, baseline LR model, Platt calibration, demo advisory cases, and UI reports).
+* **Subsequent Restart Duration:** **< 1.5 seconds** (skips bootstrap when existing databases and `.bootstrap_ready` marker are detected in named volume `chakra_data`).
 * **Service Startup & Healthcheck:**
   * `chakra-dpi-api` (FastAPI, port 8000): Reported healthy via `curl http://localhost:8000/health`.
   * `chakra-dpi-ui` (Streamlit, port 8501): Reported healthy via `curl http://localhost:8501/_stcore/health` and responded HTTP 200 on root.
-* **API Health Payload from Container:**
+* **API Health & State Payload from Container:**
   * `status`: `"healthy"`
   * `service`: `"chakra-risk-relay"`
   * `advisory_only`: `True`
   * `graph_nodes`: `22`
   * `graph_edges`: `11`
+  * `advisory_cases`: Populated with 2 active cases (`SYN-0042` [PRIORITY, $p = 0.9997$] and `SYN-0042-INNOCENT` [NO_ELEVATED_ALERT, $p = 0.0412$]).
 * **Clean Teardown:** Both containers and the default network removed cleanly via `docker compose down` inside a guaranteed test `finally` block.
 
 > [!NOTE]

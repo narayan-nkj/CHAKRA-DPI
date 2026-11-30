@@ -1,7 +1,6 @@
 # CHAKRA-DPI: Requirements Traceability Matrix
 
-**Project Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region  
-**Application ID:** `SFIC-WB-3789`  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
 **Governing Specification:** `docs/PRD.md` (Single Source of Truth)  
 **Verification Target:** All Functional Requirements (FR-1 to FR-7) and Non-Functional Requirements (NFR-1 to NFR-4)  
 

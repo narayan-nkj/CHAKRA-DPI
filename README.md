@@ -1,7 +1,6 @@
 # CHAKRA-DPI: Cross-Bank Fraud Velocity & Citizen Protection Infrastructure
 
-**Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate)**  
-**Application ID:** `SFIC-WB-3789`  
+**Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)**  
 **Theme:** Disaster Management & Community Safety (Community Cyber Safety)  
 **Target Architecture:** CPU-First, Zero-GPU, Zero PII Leakage, Human-in-the-Loop Advisory  
 
@@ -19,6 +18,9 @@ CHAKRA-DPI addresses this through:
 3. **Local Merchant & Livelihood Safeguards ($M_{\text{local}}$):** Measures repeat customer stability and absence of rapid outward sweeps to actively suppress false positive alerts on legitimate commerce.
 4. **Surgical Disputed Lien Arithmetic:** Advises human officers to restrict only the specific disputed inflow (e.g., ₹2,500) while leaving the remaining balance (e.g., ₹85,000 of ₹87,500 (97.14 percent) unrestricted, ₹2,500 disputed (2.86 percent)) freely accessible for daily livelihood.
 5. **Vernacular Notices & Statutory Timeline Tracking:** Generates customer advisories in English, Bengali, and Hindi, and tracks the 60-day statutory resolution timeline ($t_0 \to 20\text{d} \to 30\text{d} \to 60\text{d}$) under an append-only, SHA-256 hash-chained compliance ledger.
+
+### Project History
+This prototype was originally prepared for another innovation challenge and has been adapted and extended for the Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS). The code and results in this repository are the same synthetic-data prototype described in this README.
 
 ---
 
@@ -116,9 +118,22 @@ make docker-up
 curl http://localhost:8000/health
 curl http://localhost:8501/_stcore/health
 
-# Stop and clean up containers and volumes
+# Stop and clean up containers (keeps data volume)
 make docker-down
+
+# To clean up containers AND wipe the persistent data volume:
+docker compose down -v
 ```
+
+On first boot with an empty volume, the container automatically initializes databases, generates synthetic data, trains and calibrates the baseline model, seeds demo advisory cases, and prepares evaluation reports (taking ~22 seconds). Persisted data resides in the named Docker volume `chakra_data`. Subsequent boots detect existing databases and start immediately without re-bootstrapping.
+
+To force a fresh data bootstrap without removing the volume, start with:
+```bash
+CHAKRA_BOOTSTRAP=force docker compose up -d
+```
+
+### 4.5 Deploy on AWS (Planned)
+Container image: runs with `docker compose up`; AWS deployment (for example ECS Fargate or EC2 with Docker) is a planned step and has not been tested here.
 
 ---
 

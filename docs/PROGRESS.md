@@ -1,8 +1,9 @@
 # CHAKRA-DPI: Master Progress Schedule & Tracking
 
 **Project Name:** CHAKRA-DPI (Cross-Bank Fraud Velocity & Citizen Protection Infrastructure)  
-**Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate)  
-**Application ID:** `SFIC-WB-3789`  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
+**Track (historical):** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate) (historical)  
+**Historical Application ID:** `SFIC-WB-3789` (historical)  
 **Master Plan Reference:** `docs/PRD.md` (Single Source of Truth; Sequencing tracked in `docs/PROGRESS.md`)  
 **Last Updated:** 2026-11-22  
 
@@ -70,7 +71,7 @@ As of **2026-11-22** (Post CR02-D Foundation Rebuild), all core simulation, math
 | **CR08** | Day 28 | Fix demo walkthrough findings (latency separation, telemetry labels, test counts) | `ui/views/`, `ui/data_service.py`, `tests/test_ui_smoke.py`, `docs/generated/demo_walkthrough.md` | **COMPLETE** | 149/149 tests passed. Separated in-memory scoring latency (0.140 ms) from service API latency (172.1 ms) in View 4 matching cpu_benchmark_report.md. Explicitly set Telemetry Freshness to 'Simulated feed' and coverage label to 'Consortium Coverage in Case'. Sanitized docstring real-time reference and ensured Calibrated is always accompanied by UNVERIFIED. (2026-11-24) |
 | **GitHub Push** | Day 28 | Create private GitHub repository and push main branch | `https://github.com/narayan-nkj/CHAKRA-DPI` | **COMPLETE** | Created private repository `narayan-nkj/CHAKRA-DPI` via `gh repo create`. Pushed `main` branch to remote `origin`. Verified zero forbidden files (*.pdf, *.zip, CLAUDE.md, ground_truth, execution_guide, *.db, *.env) in remote tree (145 files scanned). (2026-11-24) |
 | **Phase 19D** | Day 29 | 3-minute demonstration video script & storyboard | `docs/DEMO_VIDEO_SCRIPT.md` | **COMPLETE** | Authored timed 180s script across all 4 war-room consoles plus problem & honesty slides. Verified all cited figures against generated artifacts in a dedicated Number Sources table. Included pre/post recording checklists, bilingual lines (EN/HI), exact click flows, and 8 honest evaluator Q&As. (2026-11-24) |
-| **Phase 19E** | Day 30 | Repository submission checklist & final artifact audit | `docs/submission_checklist.md`, release build | NOT STARTED | Final quality gate for SFIC 2026 submission |
+| **Phase 19E** | Day 30 | Repository submission checklist & final artifact audit | `docs/submission_checklist.md`, release build | NOT STARTED | Final quality gate for SFIC 2026 submission (historical) / Campus to Cloud Hackathon |
 
 ---
 

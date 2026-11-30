@@ -52,7 +52,7 @@ def render_view4(data_service: DataService) -> None:
             </div>
             <div style="text-align: right;">
                 <span style="background-color: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700;">
-                    PERSONA: SFIC EVALUATOR & DATA SCIENTIST
+                    PERSONA: HACKATHON EVALUATOR & DATA SCIENTIST
                 </span>
             </div>
         </div>
@@ -471,7 +471,7 @@ def render_view4(data_service: DataService) -> None:
             • <b>Zero Real Citizen Data (Synthetic Only):</b> All accounts, amounts, Aadhaar, PAN, and phone formats are synthetically generated under AMLSim dynamics.<br>
             • <b>No Protected Demographic Attributes:</b> Strict feature engine blacklist forbidding gender, religion, caste, language, disability, sexual orientation, political affiliation, or geography.<br>
             • <b>Human-in-the-Loop Safeguards:</b> Certified bank nodal compliance officers and judicial authorities make all legal and banking determinations (reference - needs legal review: Article 14).<br>
-            • <b>Documentation:</b> Detailed specifications available in <a href="file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/docs/model_card.md">docs/model_card.md</a> and <a href="file:///Users/narayanjha/Documents/Git-Projects/SFIC/CHAKRA-DPI/docs/privacy_notes.md">docs/privacy_notes.md</a>.
+            • <b>Documentation:</b> Detailed specifications available in <a href="https://github.com/narayan-nkj/CHAKRA-DPI/blob/main/docs/model_card.md">docs/model_card.md</a> and <a href="https://github.com/narayan-nkj/CHAKRA-DPI/blob/main/docs/privacy_notes.md">docs/privacy_notes.md</a>.
         </div>
         """,
             unsafe_allow_html=True,

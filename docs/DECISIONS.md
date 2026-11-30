@@ -3,9 +3,10 @@
 Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day planning note that is not part of this repository; the PRD (docs/PRD.md) is the source of truth.
 
 **Project Name:** CHAKRA-DPI (Cross-Bank Fraud Velocity & Citizen Protection Infrastructure)  
-**Track:** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate)  
-**Application ID:** `SFIC-WB-3789`  
-**Governing Standard:** Document Precedence Rule (`CLAUDE.md`)  
+**Submission Context:** Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS)  
+**Track (historical):** Seva First Innovation Challenge (SFIC) 2026 – Eastern Region (Junior / Undergraduate) (historical)  
+**Historical Application ID:** `SFIC-WB-3789` (historical)  
+**Governing Standard:** Document Precedence Rule (`docs/PRD.md`)  
 **Last Updated:** 2026-11-22  
 
 ---
@@ -400,7 +401,7 @@ Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day plan
   * In `docs/generated/zdormancy_clipping_analysis.md`, the empirical effect of clipping $Z_{\text{dormancy}}$ to $[-10, 10]$ was evaluated across the test split ($N = 7,973$, 156 true mules).
   * Because $w_{v_p} = 0.0$ and $w_{z_{\text{dormancy}}} = 0.4753$ in the fitted regularized logistic regression, dormancy is the sole positive driver overcoming the negative intercept ($b = -2.5191$).
   * Clipping $Z_{\text{dormancy}}$ to $[-10, 10]$ caps the maximum possible predicted probability across the entire test split at $p = 0.0806$, causing Priority alert recall to drop from $10.26\%$ (calibrated) / $14.10\%$ (raw) to $0.0\%$, and Review band recall to drop from $12.18\%$ (calibrated) / $14.74\%$ (raw) to $0.0\%$.
-* **Precedence Rule Applied:** System Safety & Honest Disclosure (CLAUDE.md Section 2 / PRD Section 5).
+* **Precedence Rule Applied:** System Safety & Honest Disclosure (Constitutional Guardrails / PRD Section 5).
 * **Decision & Resolution:**
   * **Z_dormancy is an unbounded z-score. Clipping it to [-10, 10] reduces mule detection recall to 0.0% on the test split, which shows the current model depends almost entirely on extreme dormancy spikes on this synthetic data. Decision: no clipping in this version; the finding is disclosed. Recommended future work: log-compressed dormancy feature (Z_log) with retraining, recalibration and re-evaluation.**
   * The finding is cited exactly from `docs/generated/zdormancy_clipping_analysis.md` and disclosed in `docs/model_card.md` Section 8.
@@ -419,7 +420,7 @@ Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day plan
   * In the training split (`train.csv`), $88$ of $101$ mule rows have $V_p = 0.0$ and the remaining $13$ have mean $V_p = 0.0592$ (max $0.0791$), whereas innocent student tuition pass-throughs (`student_fee_passthrough`, label $= 0$) exhibit mean $V_p = 0.5611$ (max $0.7808$).
   * The unconstrained optimizer therefore selected a negative weight ($w_{v_p} = -0.1000$ at $\alpha = 0.1$; up to $-0.7764$ at $\alpha = 0.001$) to discount students, which the domain constraint $w_{v_p} \ge 0.0$ clamped to the boundary $0.0000$.
   * In addition, $Z_{\text{dormancy}}$ strongly correlates with mule labels in training ($r = 0.3089$), absorbing all positive variance. When fit without $Z_{\text{dormancy}}$, $V_p$ becomes active at $w_{v_p} = +0.2652$.
-* **Precedence Rule Applied:** Honest Scientific Disclosure (CLAUDE.md Section 2 / PRD Section 5).
+* **Precedence Rule Applied:** Honest Scientific Disclosure (Constitutional Guardrails / PRD Section 5).
 * **Decision & Resolution:**
   * **The baseline logistic regression assigns weight 0.0 to V_p (pass-through velocity), so on this synthetic data detection is driven mainly by Z_dormancy; the dashboard still displays V_p as an explanatory graph feature for officers, but it does not change the score in this model version.**
   * Decision: no change to model weights, training pipeline, or datasets in this version; the finding is fully disclosed in documentation and UI View 2.
