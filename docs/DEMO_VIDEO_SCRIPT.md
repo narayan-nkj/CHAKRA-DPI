@@ -87,6 +87,8 @@ docker compose up -d
 * **Expected Result:**
   - Audit output card appears in bright green:
     `✅ ZERO-PII INTEGRITY VERIFIED (PASS) — Deep audit of 1,191,462 database cells across 8 tables completed in 185.9ms. Zero raw account IDs, zero customer names, and zero balance figures leaked into central storage.`
+* **Optional 15-Second Talking Point (AWS Cloud Integration):**
+  > "Notice the AWS Cloud Status badge in the sidebar. When configured, append-only audit receipts sync asynchronously to Amazon S3 for tamper-evident cloud archival, while rotating epoch keys can be sealed inside AWS KMS hardware HSMs. Running offline without cloud credentials, it gracefully displays 'AWS: not configured (local mode)' with zero performance overhead."
 * **Fallback:** If the audit button was already clicked, toggle the key rotation switch off and on to refresh the pane cleanly.
 
 ---

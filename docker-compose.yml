@@ -13,6 +13,15 @@ services:
       - PYTHONUNBUFFERED=1
       - PYTHONPATH=/app
       - CHAKRA_BOOTSTRAP=auto
+      - CHAKRA_AWS_ENABLED=${CHAKRA_AWS_ENABLED:-false}
+      - AWS_REGION=${AWS_REGION:-ap-south-1}
+      - CHAKRA_S3_BUCKET=${CHAKRA_S3_BUCKET:-}
+      - CHAKRA_S3_PREFIX=${CHAKRA_S3_PREFIX:-chakra-dpi/}
+      - CHAKRA_USE_AWS_KMS=${CHAKRA_USE_AWS_KMS:-false}
+      - CHAKRA_KMS_KEY_ID=${CHAKRA_KMS_KEY_ID:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN:-}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
       interval: 10s
@@ -36,6 +45,15 @@ services:
       - PYTHONPATH=/app
       - CHAKRA_API_URL=http://api:8000
       - CHAKRA_BOOTSTRAP=auto
+      - CHAKRA_AWS_ENABLED=${CHAKRA_AWS_ENABLED:-false}
+      - AWS_REGION=${AWS_REGION:-ap-south-1}
+      - CHAKRA_S3_BUCKET=${CHAKRA_S3_BUCKET:-}
+      - CHAKRA_S3_PREFIX=${CHAKRA_S3_PREFIX:-chakra-dpi/}
+      - CHAKRA_USE_AWS_KMS=${CHAKRA_USE_AWS_KMS:-false}
+      - CHAKRA_KMS_KEY_ID=${CHAKRA_KMS_KEY_ID:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN:-}
     depends_on:
       api:
         condition: service_healthy

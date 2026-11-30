@@ -215,3 +215,54 @@ Every requirement specified in `docs/PRD.md` Section 2 is audited below against 
 * **Documentation & Reports:**
   * `docs/generated/cpu_benchmark_report.md`: Documents full CPU hardware profile (Apple M5, 10 cores) and throughput/latency figures.
 * **Audit Note:** Tested and verified on standard laptop hardware without external accelerator dependencies.
+
+---
+
+## 4. Optional Cloud Integration Traceability (AWS S3 & AWS KMS)
+
+### AWS-1: Tamper-Evident Cloud Audit Archival (Amazon S3)
+* **Objective:** Enable optional, non-blocking append-only archival of cryptographically hash-chained compliance receipts in Amazon S3, with zero customer PII and independent local chain verification.
+* **Status:** **MET** (Default: Disabled, Offline-First)
+* **Satisfying Code Files:**
+  * `src/aws_sync.py`: Asynchronous persistent outbox queue (`data/aws_outbox/`), strict privacy whitelist validation, non-blocking background drain worker, S3 append-only key mapping.
+  * `src/compliance/audit_ledger.py` & `src/compliance/notice_engine.py`: Receipt generation hooks for decisions, statutory notices, SLA transitions, and grievances.
+  * `scripts/aws_verify_archive.py`: Independent CLI auditing S3 hash chains against local SQLite ledgers.
+* **Verification Tests:**
+  * `tests/test_aws_sync.py` (4 tests) & `tests/test_aws_audit_archive.py` (4 tests): S3 receipt sync, schema compliance, zero forbidden keys, tamper detection, and zero PII leakage under `moto`.
+* **Documentation:** `docs/aws_integration.md` Section 1–2 & 4.
+
+---
+
+### AWS-2: Verified Model Artifact Backup & Restore (Amazon S3)
+* **Objective:** Provide opportunistic S3 model backup (`baseline_lr.json`) and cryptographic pre-write SHA-256 verified restore on startup.
+* **Status:** **MET**
+* **Satisfying Code Files:**
+  * `src/aws_sync.py`: `backup_model_artifact()` and `restore_model_artifact()` functions.
+  * `src/risk_service/api.py`: RiskServiceManager startup hooks for verified cloud restore and backup.
+* **Verification Tests:**
+  * `tests/test_aws_model_backup.py` (4 tests): Upload to mock S3, cold restore upon local deletion, corrupted remote weight rejection.
+* **Documentation:** `docs/aws_integration.md` Section 1.
+
+---
+
+### AWS-3: FIPS 140-3 Hardware Envelope Encryption (AWS KMS)
+* **Objective:** Provide optional envelope encryption for rotating epoch token secrets via AWS KMS Customer Master Keys (CMK), storing only encrypted data keys on disk and failing closed on decryption failure.
+* **Status:** **MET**
+* **Satisfying Code Files:**
+  * `src/token_service/hsm_mock.py`: `kms:GenerateDataKey` on epoch creation, `kms:Decrypt` on restart, in-memory volatile key caching, fail-closed handling, and audit logging to `kms_access_logs`.
+* **Verification Tests:**
+  * `tests/test_aws_kms.py` (4 tests): Data key generation, deterministic tokenization, restart decryption, fail-closed rejection on corrupted ciphertext, and offline untouched mode.
+* **Documentation:** `docs/aws_integration.md` Section 3, `docs/privacy_notes.md` Section 6, `docs/threat_model.md` Threat 1.
+
+---
+
+### AWS-4: Dashboard Cloud Status Telemetry
+* **Objective:** Display institutional cloud status in Streamlit sidebar with color-blind-safe badges and on-demand cloud archive verification.
+* **Status:** **MET**
+* **Satisfying Code Files:**
+  * `ui/components/aws_status.py`: Sidebar widget displaying "AWS: not configured (local mode)", "AWS: Connected", or "AWS: Local Fallback", region, shortened bucket name, outbox count, and verifier expander.
+  * `ui/app.py`: Integrated below System Telemetry.
+* **Verification Tests:**
+  * `tests/test_ui_smoke.py::test_ui_aws_status_*` (2 tests): UI rendering of disabled and connected badges.
+* **Documentation:** `docs/aws_integration.md` Section 1.
+

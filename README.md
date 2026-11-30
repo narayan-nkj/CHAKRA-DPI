@@ -66,6 +66,14 @@ flowchart TD
     Central -->|"Advisory Score Band + Explanations"| Audit
 ```
 
+### 3.1 Optional AWS Cloud Integration (Amazon S3 & AWS KMS)
+
+CHAKRA-DPI includes an optional, production-ready AWS cloud integration layer:
+* **Amazon S3:** Append-only cloud archival of cryptographically hash-chained audit receipts and verified model artifact backup/restore (`data/models/baseline_lr.json`).
+* **AWS KMS:** Optional FIPS 140-3 Level 3 hardware envelope encryption for rotating epoch token secrets (`CiphertextBlob` stored in SQLite; plaintext keys exist in volatile RAM only).
+* **Offline-Default Guarantee:** The AWS integration defaults to `false` (`aws.enabled: false`). Without credentials or cloud connectivity, the entire prototype functions 100% offline with zero exceptions and graceful local fallback.
+* **Full Documentation:** See [docs/aws_integration.md](docs/aws_integration.md) for IAM least-privilege policies, CLI setup commands, and verification tools (`scripts/aws_verify_archive.py`).
+
 ---
 
 ## 4. Quick Start Guide

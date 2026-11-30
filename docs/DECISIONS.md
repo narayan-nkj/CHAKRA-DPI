@@ -463,6 +463,23 @@ Note: entries that cite docs/EXECUTION_GUIDE.md refer to an internal 30-day plan
 
 ---
 
+### ADR-019: Optional AWS Cloud Integration Layer (Amazon S3 & AWS KMS) (CR12)
+* **Status:** ACCEPTED (Implemented per CR12)
+* **Context & Motivation:**
+  * Demonstrating cloud readiness for the Campus to Cloud Hackathon - Techfest, IIT Bombay (AWS) required adding Amazon S3 for tamper-evident audit archival and AWS KMS for hardware envelope encryption.
+  * Core constraints: must never break offline local mode, must never leak customer PII or raw officer text to the cloud, and must never require live credentials for automated tests.
+* **Decisions Adopted:**
+  1. **Default-Off & Graceful Local Fallback:** Configuration defaults to `aws.enabled: false`. If credentials, network, or bucket are unreachable, the entire system falls back to local SQLite operations with zero timeouts and zero unhandled exceptions.
+  2. **Strict Privacy Boundary:** Payloads uploaded to S3 conform to an explicit whitelist (`schema_version`, `receipt_id`, `case_id`, `event_type`, `decision_type`, `language_code`, `timestamp`, `chain_index`, `prev_hash`, `row_hash`, `notice_body_sha256`, `model_version`, `feature_version`, `run_id`, `advisory_only`, `disclaimer`, `environment_marker`). Raw accounts, citizen names, balances, officer reasoning, and notice bodies are strictly prohibited.
+  3. **AWS KMS Envelope Encryption:** When enabled, the master key lives in KMS HSMs (FIPS 140-3 Level 3). Only the encrypted `CiphertextBlob` is persisted on disk; plaintext HMAC keys reside strictly in volatile RAM. On cold start, the service calls `kms:Decrypt`; if decryption fails, tokenization fails closed.
+  4. **Mocked Testing Architecture:** Unit and integration test suites run against `moto==5.1.1` in `tests/test_aws_sync.py`, `tests/test_aws_audit_archive.py`, `tests/test_aws_model_backup.py`, and `tests/test_aws_kms.py`. Zero real AWS credentials are ever used, logged, or committed.
+* **Impact Analysis:**
+  * Adds 5 new test modules and 18 new automated tests, all passing with zero regressions on existing 163 tests.
+  * Pinned `boto3==1.37.9` and `moto==5.1.1` in `requirements.txt` and `pyproject.toml`.
+  * Preserved 100% offline functionality.
+
+---
+
 ## 3. ADR Template for Future Additions
 
 ```markdown
