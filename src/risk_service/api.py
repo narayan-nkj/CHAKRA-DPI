@@ -252,10 +252,24 @@ class RiskServiceManager:
                 stat_cfg = feat_cfg.get("statutory", {})
                 self.statutory_threshold_inr = float(stat_cfg.get("rbi_threshold_inr", 1000.0))
 
-        # 2. Load Trained Model
+        # 2. Load Trained Model (with optional verified S3 restore / backup)
+        if not os.path.exists(self.model_path):
+            try:
+                from src.aws_sync import restore_model_artifact
+
+                restore_model_artifact(self.model_path)
+            except Exception as exc:
+                logger.debug("Cloud model restore skipped: %s", exc)
+
         if os.path.exists(self.model_path):
             self.model = RegularizedLogisticRegression.load(self.model_path)
             logger.info("Loaded RegularizedLogisticRegression model from %s", self.model_path)
+            try:
+                from src.aws_sync import backup_model_artifact
+
+                backup_model_artifact(self.model_path)
+            except Exception as exc:
+                logger.debug("Cloud model backup skipped: %s", exc)
         else:
             logger.warning("Model file %s not found. Initializing unconstrained baseline.", self.model_path)
             self.model = RegularizedLogisticRegression(features=CORE_FEATURES)

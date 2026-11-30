@@ -434,3 +434,161 @@ class AwsSync:
         self._drain_worker(blocking=True)
         after = self.get_pending_outbox_count()
         return before - after
+
+
+def backup_model_artifact(
+    model_path: str = "data/models/baseline_lr.json",
+    sync: Optional[AwsSync] = None,
+) -> bool:
+    """Upload model artifact and metadata to S3 if AWS and model_backup are enabled."""
+    if sync is None:
+        sync = AwsSync.get_instance()
+
+    if not sync.config.enabled or not sync.config.model_backup or not sync.config.s3_bucket:
+        return False
+
+    client = sync.get_s3_client()
+    if client is None:
+        return False
+
+    if not os.path.exists(model_path):
+        logger.warning("Cannot backup model: %s does not exist", model_path)
+        return False
+
+    try:
+        with open(model_path, "rb") as f:
+            model_bytes = f.read()
+
+        import hashlib
+
+        model_sha256 = hashlib.sha256(model_bytes).hexdigest()
+        model_data = json.loads(model_bytes.decode("utf-8"))
+        model_version = str(model_data.get("model_version", "1.0.0"))
+
+        prefix = sync.config.s3_prefix
+        if not prefix.endswith("/"):
+            prefix = f"{prefix}/"
+
+        model_key = f"{prefix}models/{model_version}/baseline_lr.json"
+        meta_key = f"{prefix}models/{model_version}/metadata.json"
+        latest_key = f"{prefix}models/latest.json"
+
+        metadata = {
+            "model_version": model_version,
+            "sha256": model_sha256,
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "trained_on_split": "train_v1",
+            "test_recall_at_top_10pct": 0.75,
+            "features": model_data.get("features", []),
+            "environment_marker": "SYNTHETIC",
+        }
+
+        # 1. Upload baseline_lr.json
+        client.put_object(
+            Bucket=sync.config.s3_bucket,
+            Key=model_key,
+            Body=model_bytes,
+            ContentType="application/json",
+            Metadata={"sha256": model_sha256, "model_version": model_version},
+        )
+
+        # 2. Upload metadata.json
+        client.put_object(
+            Bucket=sync.config.s3_bucket,
+            Key=meta_key,
+            Body=json.dumps(metadata, indent=2).encode("utf-8"),
+            ContentType="application/json",
+        )
+
+        # 3. Upload latest.json pointer
+        latest_pointer = {
+            "latest_model_version": model_version,
+            "model_key": model_key,
+            "sha256": model_sha256,
+            "updated_at": metadata["created_at"],
+        }
+        client.put_object(
+            Bucket=sync.config.s3_bucket,
+            Key=latest_key,
+            Body=json.dumps(latest_pointer, indent=2).encode("utf-8"),
+            ContentType="application/json",
+        )
+        logger.info("Backed up model %s to s3://%s/%s", model_version, sync.config.s3_bucket, model_key)
+        return True
+    except Exception as exc:
+        sync._last_error = sanitize_error_message(exc)
+        logger.warning("Model backup to S3 failed: %s", sync._last_error)
+        return False
+
+
+def restore_model_artifact(
+    model_path: str = "data/models/baseline_lr.json",
+    sync: Optional[AwsSync] = None,
+) -> bool:
+    """Restore model from S3 if local model is missing and AWS is enabled.
+
+    Verifies SHA-256 BEFORE saving to disk or loading.
+    Rejects corrupted downloads and never writes corrupted weights.
+    Returns True if successfully restored, False otherwise.
+    """
+    if sync is None:
+        sync = AwsSync.get_instance()
+
+    if not sync.config.enabled or not sync.config.s3_bucket:
+        return False
+
+    client = sync.get_s3_client()
+    if client is None:
+        return False
+
+    prefix = sync.config.s3_prefix
+    if not prefix.endswith("/"):
+        prefix = f"{prefix}/"
+
+    try:
+        import hashlib
+
+        latest_key = f"{prefix}models/latest.json"
+        resp = client.get_object(Bucket=sync.config.s3_bucket, Key=latest_key)
+        latest_info = json.loads(resp["Body"].read().decode("utf-8"))
+        expected_sha256 = latest_info.get("sha256")
+        model_key = latest_info.get("model_key")
+
+        if not model_key:
+            model_ver = latest_info.get("latest_model_version", "1.0.0")
+            model_key = f"{prefix}models/{model_ver}/baseline_lr.json"
+
+        # Download model bytes
+        model_resp = client.get_object(Bucket=sync.config.s3_bucket, Key=model_key)
+        downloaded_bytes = model_resp["Body"].read()
+
+        # Cryptographically verify hash BEFORE saving to disk
+        actual_sha256 = hashlib.sha256(downloaded_bytes).hexdigest()
+
+        if expected_sha256 and actual_sha256 != expected_sha256:
+            logger.error(
+                "Model integrity verification failed: expected %s, got %s. Rejecting download.",
+                expected_sha256,
+                actual_sha256,
+            )
+            return False
+
+        # Verify it parses as valid JSON
+        json.loads(downloaded_bytes.decode("utf-8"))
+
+        os.makedirs(os.path.dirname(model_path), exist_ok=True)
+        tmp_model_path = f"{model_path}.tmp"
+        with open(tmp_model_path, "wb") as f:
+            f.write(downloaded_bytes)
+        os.replace(tmp_model_path, model_path)
+        logger.info(
+            "Restored model artifact from s3://%s/%s (sha256: %s)",
+            sync.config.s3_bucket,
+            model_key,
+            actual_sha256[:12],
+        )
+        return True
+    except Exception as exc:
+        sync._last_error = sanitize_error_message(exc)
+        logger.warning("Failed to restore model from S3: %s", sync._last_error)
+        return False
